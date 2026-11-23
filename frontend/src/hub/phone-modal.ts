@@ -1,0 +1,78 @@
+// "Use your phone camera": show a QR for this computer's phone page, then wait for a photo.
+import QRCode from "qrcode";
+import { getDoc, phoneInbox, phoneSession, type DocSummary } from "./api";
+import { icon } from "./icons";
+import { toast } from "./toast";
+
+export async function openPhoneModal(onDoc: (doc: DocSummary) => void) {
+  const scrim = document.createElement("div");
+  scrim.className = "scrim";
+  const modal = document.createElement("section");
+  modal.className = "modal";
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.setAttribute("aria-labelledby", "phone-title");
+  modal.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px">
+      <h2 id="phone-title" class="h3" style="margin-right:auto">Send a diagram from your phone</h2>
+      <button class="btn ghost icon" data-close aria-label="Close">${icon.close}</button>
+    </div>
+    <p class="body-sm">Scan with your phone camera, then take a photo of the diagram or pick one from your gallery. It opens here on its own.</p>
+    <div class="qr"><canvas aria-label="QR code for the phone upload page"></canvas><i class="qr-scan"></i></div>
+    <div class="url-box" data-url>Preparing a private link…</div>
+    <div class="waiting"><i class="pulse"></i><span data-status>Waiting for a photo</span></div>
+    <div class="note-box" data-lan hidden>Your phone can only reach this computer when the lab is started for your Wi-Fi. Close the lab and start it with <code>python manage.py serve --lan</code>, or run <code>run.ps1 -Lan</code>. Phone and computer must be on the same network.</div>`;
+  document.body.append(scrim, modal);
+  requestAnimationFrame(() => scrim.classList.add("on"));
+  let open = true;
+  const close = () => {
+    open = false;
+    scrim.remove();
+    modal.remove();
+    document.removeEventListener("keydown", onKey);
+  };
+  const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+  document.addEventListener("keydown", onKey);
+  scrim.onclick = close;
+  (modal.querySelector("[data-close]") as HTMLElement).onclick = close;
+  (modal.querySelector("[data-close]") as HTMLElement).focus();
+
+  let session: Awaited<ReturnType<typeof phoneSession>>;
+  try {
+    session = await phoneSession();
+  } catch {
+    (modal.querySelector("[data-url]") as HTMLElement).textContent =
+      "The lab server could not create a phone link.";
+    return;
+  }
+  const canvas = modal.querySelector("canvas") as HTMLCanvasElement;
+  await QRCode.toCanvas(canvas, session.url, {
+    width: 432,
+    margin: 0,
+    errorCorrectionLevel: "M",
+    color: { dark: "#0d0d0f", light: "#ffffff" },
+  });
+  (modal.querySelector("[data-url]") as HTMLElement).textContent = session.url;
+  (modal.querySelector("[data-lan]") as HTMLElement).hidden = session.lan_enabled;
+  let after = 0;
+  const status = modal.querySelector("[data-status]") as HTMLElement;
+  while (open) {
+    try {
+      const inbox = await phoneInbox(session.token, after);
+      after = inbox.next;
+      if (inbox.items.length) {
+        const item = inbox.items[inbox.items.length - 1];
+        status.textContent = `Received ${item.name}`;
+        const doc = await getDoc(item.doc_id);
+        close();
+        toast("Photo received from your phone");
+        onDoc(doc);
+        return;
+      }
+    } catch {
+      status.textContent = "The phone link expired. Close and open this again.";
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+}

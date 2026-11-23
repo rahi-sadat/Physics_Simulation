@@ -1,0 +1,741 @@
+// Page explorer: the uploaded page (or PDF page) with every figure found on it.
+// Each recognised figure is brought to life in place: its domain workspace runs in an
+// iframe laid exactly over the printed figure. Clicking a figure pops the same live
+// simulation out into a slot (parameters + worked formula); the slot can grow into
+// a full focus canvas. The iframe is never reloaded between these states.
+import {
+  DOMAIN_LABEL,
+  domainUrl,
+  findFigures,
+  type DocSummary,
+  type DomainId,
+  type Figure,
+} from "./api";
+import { icon } from "./icons";
+import { toast } from "./toast";
+
+type SimState = "idle" | "queued" | "analysing" | "live" | "failed";
+type Mode = "overlay" | "slot" | "focus";
+
+interface Geometry {
+  rect: { x: number; y: number; width: number; height: number };
+  frame: { width: number; height: number };
+}
+
+interface Sim {
+  fig: Figure;
+  domain: DomainId;
+  state: SimState;
+  message?: string;
+  frame?: HTMLIFrameElement;
+  geometry?: Geometry;
+  box: HTMLElement;
+  chip: HTMLElement;
+  row: HTMLElement;
+  frameSize: { width: number; height: number };
+  started?: number;
+  seconds?: number;
+}
+
+const STEPS = [
+  ["find", "Find every figure on the page"],
+  ["route", "Route each figure to its physics"],
+  ["read", "Read labels and values (OCR)"],
+  ["segment", "Segment movable parts"],
+  ["simulate", "Simulate with worked formulas"],
+] as const;
+
+const h = <K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  cls = "",
+  html = "",
+): HTMLElementTagNameMap[K] => {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (html) el.innerHTML = html;
+  return el;
+};
+
+const domainVar = (d: DomainId) => `var(--${d})`;
+
+// Overlay iframe height for a figure of the given aspect (height / width). Each domain
+// lays its canvas out differently: the circuit canvas uses at most 76% of the frame
+// height, mechanics pads its canvas for motion. The hub clips to the figure anyway.
+function frameHeight(domain: DomainId, width: number, aspect: number) {
+  const figure = width * aspect;
+  if (domain === "circuit") return Math.round(Math.max(figure / 0.74, 420)) + 8;
+  if (domain === "mechanics") return Math.round(figure) + 90;
+  return Math.round(figure) + 4;
+}
+
+export class Explorer {
+  root = h("section", "explorer");
+  private stage = h("div", "ex-stage");
+  private paper = h("div", "paper");
+  private paperImg = h("img");
+  private layer = h("div", "overlay-layer");
+  private pagesRail = h("nav", "ex-pages");
+  private side = h("aside", "ex-side");
+  private stepsList = h("ol", "steps");
+  private figList = h("div", "fig-list");
+  private title = h("div", "ex-title");
+  private zoomOut = h("output");
+  private lifeButton = h("button", "btn primary");
+  private originalButton = h("button", "btn");
+  private note = h("div", "empty-note");
+  private doc?: DocSummary;
+  private page = 0;
+  private sims: Sim[] = [];
+  private view = { scale: 1, x: 0, y: 0 };
+  private generation = 0;
+  private running = false;
+  private showOriginal = false;
+  private slot?: { sim: Sim; card: HTMLElement; scrim: HTMLElement; mode: Mode };
+  private stepState: Record<string, { state: "todo" | "doing" | "done"; t?: string }> = {};
+
+  constructor(private onClose: () => void) {
+    this.build();
+    window.addEventListener("message", (e) => this.onMessage(e));
+    window.addEventListener("resize", () => this.layout());
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && this.slot) this.closeSlot();
+    });
+  }
+
+  // ------------------------------------------------------------ structure
+  private build() {
+    const top = h("header", "ex-top");
+    const back = h("button", "btn ghost", `${icon.back}<span class="nav-label">Home</span>`);
+    back.onclick = () => this.close();
+    this.title.innerHTML = "<strong></strong><span></span>";
+    this.lifeButton.innerHTML = `${icon.play}<span class="nav-label">Bring all to life</span>`;
+    this.lifeButton.onclick = () => this.simulateAll(true);
+    this.originalButton.innerHTML = `${icon.eye}<span class="nav-label">Printed page</span>`;
+    this.originalButton.setAttribute("aria-pressed", "false");
+    this.originalButton.title = "Hide the simulations and look at the printed page";
+    this.originalButton.onclick = () => {
+      this.showOriginal = !this.showOriginal;
+      this.originalButton.setAttribute("aria-pressed", String(this.showOriginal));
+      this.originalButton.classList.toggle("primary", this.showOriginal);
+      this.layout();
+    };
+    top.append(back, this.title, this.originalButton, this.lifeButton);
+
+    this.paper.append(this.paperImg);
+    this.paperImg.alt = "Uploaded page";
+    this.stage.append(this.paper, this.layer, this.note);
+    this.note.hidden = true;
+    const zoom = h("div", "zoom-ctl");
+    const zin = h("button", "btn ghost", icon.plus);
+    zin.setAttribute("aria-label", "Zoom in");
+    const zout = h("button", "btn ghost", icon.minus);
+    zout.setAttribute("aria-label", "Zoom out");
+    const zfit = h("button", "btn ghost", icon.fit);
+    zfit.setAttribute("aria-label", "Fit page");
+    zin.onclick = () => this.zoomBy(1.25);
+    zout.onclick = () => this.zoomBy(0.8);
+    zfit.onclick = () => this.fit();
+    zoom.append(zout, this.zoomOut, zin, zfit);
+    this.stage.append(zoom);
+    this.bindPanZoom();
+
+    const stepsBlock = h("section", "side-block");
+    stepsBlock.append(h("h2", "", "Pipeline"), this.stepsList);
+    const figBlock = h("section", "side-block");
+    figBlock.append(h("h2", "", "Figures on this page"), this.figList);
+    const help = h(
+      "section",
+      "side-block",
+      `<h2>Explore</h2><p class="body-sm">Drag the parts of a live figure right on the page. Click a figure's <strong>Parameters</strong> to see its values and the worked solution, or <strong>Focus</strong> to study it on its own canvas.</p>`,
+    );
+    this.side.append(stepsBlock, figBlock, help);
+    this.root.append(top, this.pagesRail, this.stage, this.side);
+    this.root.hidden = true;
+  }
+
+  // ------------------------------------------------------------ open / close
+  async open(doc: DocSummary) {
+    this.reset();
+    this.doc = doc;
+    this.root.hidden = false;
+    document.body.style.overflow = "hidden";
+    (this.title.querySelector("strong") as HTMLElement).textContent = doc.name;
+    (this.title.querySelector("span") as HTMLElement).textContent =
+      `${doc.page_count} page${doc.page_count === 1 ? "" : "s"} · ${doc.source === "phone" ? "from your phone" : "uploaded"}`;
+    this.pagesRail.replaceChildren(
+      ...doc.pages.map((p) => {
+        const b = h("button", "thumb");
+        b.innerHTML = `<img alt="" loading="lazy" src="${p.url}"><span>Page ${p.index + 1}</span>`;
+        b.onclick = () => this.loadPage(p.index);
+        return b;
+      }),
+    );
+    this.root.classList.toggle("single", doc.page_count === 1);
+    await this.loadPage(0);
+  }
+
+  close() {
+    this.reset();
+    this.root.hidden = true;
+    document.body.style.overflow = "";
+    this.onClose();
+  }
+
+  private reset() {
+    this.generation++;
+    this.closeSlot(true);
+    for (const s of this.sims) s.frame?.remove();
+    this.sims = [];
+    this.layer.replaceChildren();
+    this.paper.querySelectorAll(".fig,.scan").forEach((e) => e.remove());
+    this.figList.replaceChildren();
+    this.running = false;
+  }
+
+  private async loadPage(index: number) {
+    if (!this.doc) return;
+    this.reset();
+    const generation = this.generation;
+    this.page = index;
+    this.pagesRail
+      .querySelectorAll(".thumb")
+      .forEach((t, i) => t.setAttribute("aria-current", String(i === index)));
+    const info = this.doc.pages[index];
+    this.paper.style.width = info.width + "px";
+    this.paper.style.height = info.height + "px";
+    this.paper.style.setProperty("--paper-h", info.height + "px");
+    this.paperImg.src = info.url;
+    await this.paperImg.decode().catch(() => {});
+    this.fit();
+    for (const [key] of STEPS) this.stepState[key] = { state: "todo" };
+    this.step("find", "doing");
+    this.note.hidden = true;
+    const scan = h("div", "scan");
+    this.paper.append(scan);
+    const started = performance.now();
+    let figures: Figure[];
+    try {
+      figures = await findFigures(this.doc.doc_id, index);
+    } catch (error) {
+      scan.remove();
+      this.step("find", "todo");
+      toast(`Figures could not be found: ${(error as Error).message}`, true);
+      return;
+    }
+    if (generation !== this.generation) return;
+    scan.remove();
+    const secs = ((performance.now() - started) / 1000).toFixed(1) + " s";
+    this.step("find", "done", secs);
+    this.step("route", "done", `${figures.filter((f) => f.domain !== "unknown").length}/${figures.length}`);
+    this.sims = figures.map((fig) => this.makeSim(fig));
+    this.sims.forEach((s, i) =>
+      setTimeout(() => {
+        s.box.classList.add("shown");
+        s.chip.classList.add("shown");
+      }, 120 * i),
+    );
+    this.layout();
+    if (!figures.some((f) => f.domain !== "unknown")) {
+      this.note.hidden = false;
+      this.note.textContent =
+        "No circuit, lens, mirror or mechanics figure was recognised. Pick a domain on a figure to try anyway.";
+    }
+    void this.simulateAll(false);
+  }
+
+  // ------------------------------------------------------------ figures
+  private makeSim(fig: Figure): Sim {
+    const [x0, y0, x1, y1] = fig.bbox;
+    const box = h("div", "fig");
+    Object.assign(box.style, {
+      left: x0 + "px",
+      top: y0 + "px",
+      width: x1 - x0 + "px",
+      height: y1 - y0 + "px",
+    });
+    box.style.setProperty("--d", domainVar(fig.domain));
+    this.paper.append(box);
+
+    const chip = h("div", "fig-chip");
+    chip.style.setProperty("--d", domainVar(fig.domain));
+    const row = h("button", "fig-row");
+    row.style.setProperty("--d", domainVar(fig.domain));
+    const width = Math.max(520, Math.min(900, x1 - x0));
+    const sim: Sim = {
+      fig,
+      domain: fig.domain,
+      state: "idle",
+      box,
+      chip,
+      row,
+      frameSize: {
+        width,
+        height: frameHeight(fig.domain, width, (y1 - y0) / (x1 - x0)),
+      },
+    };
+    row.onclick = () => this.reveal(sim);
+    this.layer.append(chip);
+    this.figList.append(row);
+    this.renderSim(sim);
+    return sim;
+  }
+
+  private renderSim(sim: Sim) {
+    const d = sim.domain;
+    const label = DOMAIN_LABEL[d];
+    const stateText: Record<SimState, string> = {
+      idle: d === "unknown" ? "choose a domain" : "ready",
+      queued: "queued",
+      analysing: "reading figure",
+      live: "live",
+      failed: "not simulated",
+    };
+    sim.box.style.setProperty("--d", domainVar(d));
+    sim.box.classList.toggle("live", sim.state === "live");
+    sim.box.classList.toggle("dim", d === "unknown");
+    sim.chip.style.setProperty("--d", domainVar(d));
+    sim.row.style.setProperty("--d", domainVar(d));
+    const busy = sim.state === "analysing" || sim.state === "queued";
+    sim.chip.innerHTML = `<span class="tag">${busy ? '<i class="pulse"></i>' : `<i class="dot"></i>`}${label}<span class="state">${stateText[sim.state]}</span></span>`;
+    const select = h("select");
+    select.setAttribute("aria-label", "Physics domain for this figure");
+    for (const id of ["circuit", "optics", "mechanics"] as DomainId[]) {
+      const o = new Option(DOMAIN_LABEL[id], id, false, id === d);
+      select.append(o);
+    }
+    if (d === "unknown") select.prepend(new Option("Choose…", "unknown", true, true));
+    select.onchange = () => this.switchDomain(sim, select.value as DomainId);
+    const action = (ic: string, text: string, run: () => void) => {
+      const b = h("button", "btn ghost icon", ic);
+      b.setAttribute("aria-label", text);
+      b.title = text;
+      b.onclick = run;
+      sim.chip.append(b);
+    };
+    if (sim.state === "live") {
+      action(icon.sliders, "Parameters and worked solution", () => this.openSlot(sim, "slot"));
+      action(icon.focus, "Open on its own focus canvas", () => this.openSlot(sim, "focus"));
+    } else if ((sim.state === "idle" || sim.state === "failed") && d !== "unknown") {
+      action(icon.play, sim.state === "failed" ? "Try again" : "Simulate this figure", () => {
+        this.enqueue(sim);
+        void this.run();
+      });
+    }
+    // the domain picker stays out of the way until the chip is hovered or focused
+    select.classList.toggle("pinned", d === "unknown" || sim.state === "failed");
+    sim.chip.append(select);
+    if (sim.state === "failed" && sim.message) sim.chip.title = sim.message;
+    const objects = Object.entries(sim.fig.objects || {})
+      .map(([k, n]) => `${n > 1 ? n + " × " : ""}${k.replace(/_/g, " ")}`)
+      .slice(0, 3)
+      .join(", ");
+    const pct = Math.round((sim.fig.confidence || 0) * 100);
+    sim.row.innerHTML = `<i class="dot"></i><div><strong>${sim.fig.id.toUpperCase()} · ${label}</strong><span>${objects || "no core objects found"}</span><div class="meter" title="Routing confidence ${pct}%"><i style="transform:scaleX(${(sim.fig.confidence || 0).toFixed(3)})"></i></div></div><span class="state ${sim.state}">${sim.state === "live" && sim.seconds ? sim.seconds.toFixed(0) + " s" : stateText[sim.state]}</span>`;
+    this.updatePipeline();
+  }
+
+  private switchDomain(sim: Sim, domain: DomainId) {
+    if (domain === sim.domain) return;
+    if (this.slot?.sim === sim) this.closeSlot(true);
+    sim.frame?.remove();
+    sim.frame = undefined;
+    sim.geometry = undefined;
+    sim.domain = domain;
+    sim.state = "idle";
+    const [x0, y0, x1, y1] = sim.fig.bbox;
+    sim.frameSize.height =
+      frameHeight(domain, sim.frameSize.width, (y1 - y0) / (x1 - x0));
+    this.renderSim(sim);
+    if (domain !== "unknown") {
+      this.enqueue(sim);
+      void this.run();
+    }
+  }
+
+  // ------------------------------------------------------------ simulation queue
+  private enqueue(sim: Sim) {
+    if (sim.domain === "unknown" || sim.state === "live" || sim.state === "analysing") return;
+    sim.state = "queued";
+    this.renderSim(sim);
+  }
+
+  async simulateAll(userAsked: boolean) {
+    const pending = this.sims.filter((s) => s.domain !== "unknown" && s.state !== "live");
+    if (userAsked && !pending.length) toast("Every recognised figure on this page is already live.");
+    pending.forEach((s) => this.enqueue(s));
+    await this.run();
+  }
+
+  private async run() {
+    if (this.running) return;
+    this.running = true;
+    const generation = this.generation;
+    try {
+      for (;;) {
+        const next = this.sims.find((s) => s.state === "queued");
+        if (!next || generation !== this.generation) break;
+        await this.analyse(next);
+      }
+    } finally {
+      if (generation === this.generation) this.running = false;
+    }
+  }
+
+  private analyse(sim: Sim): Promise<void> {
+    sim.state = "analysing";
+    sim.started = performance.now();
+    this.renderSim(sim);
+    const frame = h("iframe", "sim-frame");
+    frame.title = `${DOMAIN_LABEL[sim.domain]} simulation of ${sim.fig.id}`;
+    frame.width = String(sim.frameSize.width);
+    frame.height = String(sim.frameSize.height);
+    frame.style.width = sim.frameSize.width + "px";
+    frame.style.height = sim.frameSize.height + "px";
+    frame.src = domainUrl(sim.domain, sim.fig.crop_url, `${sim.fig.id}.png`);
+    sim.frame = frame;
+    this.layer.prepend(frame);
+    this.layout();
+    return new Promise((resolve) => {
+      const timeout = setTimeout(() => finish("failed", "The analysis took too long."), 240_000);
+      const finish = (state: SimState, message?: string) => {
+        clearTimeout(timeout);
+        if (sim.state !== "analysing") return resolve();
+        sim.state = state;
+        sim.message = message;
+        sim.seconds = (performance.now() - (sim.started || 0)) / 1000;
+        if (state === "failed") {
+          frame.remove();
+          sim.frame = undefined;
+        }
+        this.renderSim(sim);
+        this.layout();
+        resolve();
+      };
+      (frame as unknown as { finish: typeof finish }).finish = finish;
+    });
+  }
+
+  private onMessage(event: MessageEvent) {
+    if (event.origin !== location.origin || event.data?.source !== "phys-domain") return;
+    const sim = this.sims.find((s) => s.frame?.contentWindow === event.source);
+    if (!sim || !sim.frame) return;
+    const finish = (sim.frame as unknown as { finish?: (s: SimState, m?: string) => void }).finish;
+    switch (event.data.type) {
+      case "ready":
+        finish?.("live");
+        break;
+      case "failed":
+        finish?.("failed", event.data.message);
+        break;
+      case "geometry":
+        sim.geometry = { rect: event.data.rect, frame: event.data.frame };
+        this.layout();
+        break;
+    }
+  }
+
+  // ------------------------------------------------------------ pipeline panel
+  private step(key: string, state: "todo" | "doing" | "done", t?: string) {
+    this.stepState[key] = { state, t };
+    this.drawSteps();
+  }
+
+  private updatePipeline() {
+    const active = this.sims.filter((s) => s.domain !== "unknown");
+    if (!active.length) return;
+    const live = active.filter((s) => s.state === "live").length;
+    const busy = active.some((s) => s.state === "analysing");
+    const state = live === active.length ? "done" : busy || live ? "doing" : "todo";
+    for (const key of ["read", "segment", "simulate"])
+      this.stepState[key] = { state, t: key === "simulate" ? `${live}/${active.length}` : undefined };
+    this.drawSteps();
+  }
+
+  private drawSteps() {
+    this.stepsList.replaceChildren(
+      ...STEPS.map(([key, text]) => {
+        const s = this.stepState[key] || { state: "todo" };
+        const li = h("li", s.state);
+        li.innerHTML = `<span class="tick">${s.state === "done" ? "✓" : ""}</span><span>${text}</span><span class="t">${s.t || ""}</span>`;
+        return li;
+      }),
+    );
+  }
+
+  // ------------------------------------------------------------ view transform
+  private bindPanZoom() {
+    let drag: { x: number; y: number; vx: number; vy: number } | null = null;
+    this.stage.addEventListener("pointerdown", (e) => {
+      if ((e.target as HTMLElement).closest(".fig-chip,.zoom-ctl,iframe")) return;
+      drag = { x: e.clientX, y: e.clientY, vx: this.view.x, vy: this.view.y };
+      this.stage.setPointerCapture(e.pointerId);
+      this.stage.classList.add("panning");
+    });
+    this.stage.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      this.view.x = drag.vx + e.clientX - drag.x;
+      this.view.y = drag.vy + e.clientY - drag.y;
+      this.layout();
+    });
+    const end = () => {
+      drag = null;
+      this.stage.classList.remove("panning");
+    };
+    this.stage.addEventListener("pointerup", end);
+    this.stage.addEventListener("pointercancel", end);
+    this.stage.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        if (e.ctrlKey || e.metaKey) {
+          const r = this.stage.getBoundingClientRect();
+          this.zoomBy(Math.exp(-e.deltaY * 0.0022), e.clientX - r.left, e.clientY - r.top);
+        } else {
+          this.view.x -= e.deltaX;
+          this.view.y -= e.deltaY;
+          this.layout();
+        }
+      },
+      { passive: false },
+    );
+  }
+
+  private zoomBy(factor: number, cx?: number, cy?: number) {
+    const r = this.stage.getBoundingClientRect();
+    cx ??= r.width / 2;
+    cy ??= r.height / 2;
+    const next = Math.min(4, Math.max(0.15, this.view.scale * factor));
+    const k = next / this.view.scale;
+    this.view.x = cx - (cx - this.view.x) * k;
+    this.view.y = cy - (cy - this.view.y) * k;
+    this.view.scale = next;
+    this.layout();
+  }
+
+  private fit() {
+    if (!this.doc) return;
+    const info = this.doc.pages[this.page];
+    const r = this.stage.getBoundingClientRect();
+    const pad = 32;
+    const scale = Math.min((r.width - pad * 2) / info.width, (r.height - pad * 2) / info.height);
+    this.view.scale = Math.max(0.15, Math.min(2, scale));
+    this.view.x = (r.width - info.width * this.view.scale) / 2;
+    this.view.y = Math.max(pad, (r.height - info.height * this.view.scale) / 2);
+    this.layout();
+  }
+
+  private reveal(sim: Sim) {
+    const r = this.stage.getBoundingClientRect();
+    const [x0, y0, x1, y1] = sim.fig.bbox;
+    const scale = Math.min(2, (r.width * 0.7) / (x1 - x0), (r.height * 0.7) / (y1 - y0));
+    this.view.scale = Math.max(this.view.scale, Math.min(scale, 1.4));
+    this.view.x = r.width / 2 - ((x0 + x1) / 2) * this.view.scale;
+    this.view.y = r.height / 2 - ((y0 + y1) / 2) * this.view.scale;
+    this.paper.style.transition = "transform 500ms var(--ease)";
+    this.layout();
+    setTimeout(() => (this.paper.style.transition = ""), 520);
+    sim.box.animate(
+      [{ outlineOffset: "12px", opacity: 0.4 }, { outlineOffset: "2px", opacity: 1 }],
+      { duration: 600, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+  }
+
+  layout() {
+    const { scale, x, y } = this.view;
+    this.paper.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    this.zoomOut.textContent = Math.round(scale * 100) + "%";
+    // chips sit above their figure; a chip that would collide with an earlier one stacks above it
+    const placed: { l: number; t: number; r: number; b: number }[] = [];
+    const order = [...this.sims].sort((a, b) => a.fig.bbox[1] - b.fig.bbox[1] || a.fig.bbox[0] - b.fig.bbox[0]);
+    for (const sim of order) {
+      const [x0, y0] = sim.fig.bbox;
+      let l = x + x0 * scale,
+        t = y + y0 * scale;
+      const cw = sim.chip.offsetWidth || 200,
+        ch = (sim.chip.offsetHeight || 36) + 6;
+      // a chip occupies [t - ch, t] vertically (it is drawn above its anchor point)
+      for (let k = 0; k < 6; k++) {
+        const hit = placed.find((p) => l < p.r && l + cw > p.l && t - ch < p.b && t > p.t);
+        if (!hit) break;
+        t = hit.t; // stack directly above the chip it collides with
+      }
+      placed.push({ l, t: t - ch, r: l + cw, b: t });
+      sim.chip.style.left = l + "px";
+      sim.chip.style.top = t + "px";
+    }
+    for (const sim of this.sims) {
+      const [x0, y0, x1] = sim.fig.bbox;
+      const sx = x + x0 * scale,
+        sy = y + y0 * scale;
+      const frame = sim.frame;
+      if (!frame || this.slot?.sim === sim) continue;
+      const g = sim.geometry;
+      const visible = !!g && sim.state === "live" && !this.showOriginal;
+      frame.classList.toggle("on", visible);
+      frame.style.pointerEvents = visible ? "auto" : "none";
+      if (!g) {
+        frame.style.transform = `translate(${sx}px, ${sy}px) scale(${((x1 - x0) * scale) / sim.frameSize.width})`;
+        continue;
+      }
+      const s = ((x1 - x0) * scale) / g.rect.width;
+      frame.style.transform = `translate(${sx - g.rect.x * s}px, ${sy - g.rect.y * s}px) scale(${s})`;
+      // clip everything outside the figure so the page around it stays readable
+      const cx = g.rect.x,
+        cy = g.rect.y;
+      frame.style.clipPath = `inset(${cy}px ${sim.frameSize.width - cx - g.rect.width}px ${sim.frameSize.height - cy - g.rect.height}px ${cx}px)`;
+    }
+  }
+
+  // ------------------------------------------------------------ slot and focus
+  private slotRect(mode: Mode) {
+    if (mode === "focus") return { left: 0, top: 0, width: innerWidth, height: innerHeight };
+    const width = Math.min(1180, innerWidth - 48);
+    const height = Math.min(760, innerHeight - 48);
+    return { left: (innerWidth - width) / 2, top: (innerHeight - height) / 2, width, height };
+  }
+
+  openSlot(sim: Sim, mode: Mode) {
+    if (!sim.frame || sim.state !== "live") return;
+    if (this.slot && this.slot.sim !== sim) this.closeSlot(true);
+    if (this.slot) return this.setSlotMode(mode);
+    const frame = sim.frame;
+    const from = frame.getBoundingClientRect();
+    const scrim = h("div", "scrim");
+    scrim.onclick = () => this.closeSlot();
+    const card = h("section", "slot");
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-label", `${DOMAIN_LABEL[sim.domain]} figure ${sim.fig.id}`);
+    const head = h("header", "slot-head");
+    const title = h(
+      "div",
+      "title",
+      `<i class="dot" style="--d:${domainVar(sim.domain)}"></i>${DOMAIN_LABEL[sim.domain]} · ${sim.fig.id.toUpperCase()}`,
+    );
+    const focusBtn = h("button", "btn", `${icon.focus}<span>Focus canvas</span>`);
+    focusBtn.onclick = () => this.setSlotMode(this.slot?.mode === "focus" ? "slot" : "focus");
+    const close = h("button", "btn ghost icon", icon.close);
+    close.setAttribute("aria-label", "Back to the page");
+    close.onclick = () => this.closeSlot();
+    head.append(title, focusBtn, close);
+    const body = h("div", "slot-body");
+    card.append(head, body);
+    this.root.append(scrim, card);
+    this.slot = { sim, card, scrim, mode };
+    requestAnimationFrame(() => scrim.classList.add("on"));
+    this.placeSlot(mode, from);
+    close.focus();
+  }
+
+  private placeSlot(mode: Mode, from?: DOMRect) {
+    if (!this.slot) return;
+    const { card, sim } = this.slot;
+    const frame = sim.frame!;
+    const rect = this.slotRect(mode);
+    Object.assign(card.style, {
+      left: rect.left + "px",
+      top: rect.top + "px",
+      width: rect.width + "px",
+      height: rect.height + "px",
+      borderRadius: mode === "focus" ? "0" : "",
+    });
+    // the live iframe moves into the slot body (screen space, fixed position)
+    const bodyTop = rect.top + 56;
+    const bodyH = rect.height - 56;
+    frame.classList.add("on");
+    Object.assign(frame.style, {
+      position: "fixed",
+      zIndex: "61",
+      left: rect.left + "px",
+      top: bodyTop + "px",
+      width: rect.width + "px",
+      height: bodyH + "px",
+      clipPath: mode === "focus" ? "none" : `inset(0 round 0 0 24px 24px)`,
+      pointerEvents: "auto",
+      transformOrigin: `0 -56px`,
+    });
+    frame.width = String(Math.round(rect.width));
+    frame.height = String(Math.round(bodyH));
+    const figWidth = Math.round(rect.width * (rect.width > 900 ? 0.6 : 0.5));
+    frame.contentWindow?.postMessage(
+      { target: "phys-domain", type: "mode", mode, figWidth },
+      location.origin,
+    );
+    if (from) {
+      // FLIP: start as the figure on the page, grow into the slot
+      const sx = from.width / rect.width,
+        sy = from.height / rect.height;
+      const t = `translate(${from.left - rect.left}px, ${from.top - rect.top}px) scale(${sx}, ${sy})`;
+      for (const el of [card, frame]) {
+        el.style.transition = "none";
+        el.style.transform = t;
+      }
+      card.style.opacity = "0.4";
+      void card.offsetWidth;
+      for (const el of [card, frame]) {
+        el.style.transition = "transform 500ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms cubic-bezier(0.22, 1, 0.36, 1)";
+        el.style.transform = "none";
+      }
+      card.style.opacity = "1";
+    } else {
+      frame.style.transform = "none";
+    }
+  }
+
+  private setSlotMode(mode: Mode) {
+    if (!this.slot) return;
+    this.slot.mode = mode;
+    const { card, sim } = this.slot;
+    const frame = sim.frame!;
+    for (const el of [card, frame])
+      el.style.transition = "left 500ms var(--ease), top 500ms var(--ease), width 500ms var(--ease), height 500ms var(--ease)";
+    this.placeSlot(mode);
+    const label = card.querySelector(".slot-head .btn span");
+    if (label) label.textContent = mode === "focus" ? "Back to slot" : "Focus canvas";
+  }
+
+  closeSlot(immediate = false) {
+    const slot = this.slot;
+    if (!slot) return;
+    this.slot = undefined;
+    const { card, scrim, sim } = slot;
+    const frame = sim.frame;
+    const restore = () => {
+      card.remove();
+      scrim.remove();
+      if (!frame) return;
+      Object.assign(frame.style, {
+        position: "",
+        zIndex: "",
+        left: "0",
+        top: "0",
+        width: sim.frameSize.width + "px",
+        height: sim.frameSize.height + "px",
+        transition: "",
+        transformOrigin: "0 0",
+      });
+      frame.width = String(sim.frameSize.width);
+      frame.height = String(sim.frameSize.height);
+      frame.contentWindow?.postMessage(
+        { target: "phys-domain", type: "mode", mode: "overlay" },
+        location.origin,
+      );
+      this.layout();
+    };
+    if (immediate) return restore();
+    scrim.classList.remove("on");
+    card.style.transition = "opacity 300ms var(--ease), transform 300ms var(--ease)";
+    card.style.opacity = "0";
+    card.style.transform = "scale(0.98)";
+    if (frame) {
+      frame.style.transition = "opacity 300ms var(--ease)";
+      frame.style.opacity = "0";
+    }
+    setTimeout(() => {
+      restore();
+      if (frame) {
+        frame.style.opacity = "";
+        frame.style.transition = "";
+      }
+    }, 300);
+  }
+}
