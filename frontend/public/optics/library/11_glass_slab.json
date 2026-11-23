@@ -1,0 +1,131 @@
+{
+ "source": "11_glass_slab.png",
+ "title": "Fig. 11  Lateral shift through a parallel glass slab",
+ "generator": "tools/make_textbook_diagrams.py",
+ "scene": {
+  "version": 1,
+  "width": 1400,
+  "height": 820,
+  "units": "diagram pixels",
+  "elements": [
+   {
+    "id": "slab",
+    "kind": "slab",
+    "slope": 0.0,
+    "n1": 1.0,
+    "n2": 1.5,
+    "thickness": 230,
+    "rayOrigin": {
+     "x": 352.8752214814998,
+     "y": 100.82844478906571
+    },
+    "rayTarget": {
+     "x": 520.0,
+     "y": 300.0
+    },
+    "px_per_cm": 46
+   }
+  ]
+ },
+ "detections": [],
+ "readings": [
+  {
+   "id": "t0",
+   "text": "i",
+   "role": "angle_label",
+   "bbox": [
+    482.85010652738714,
+    195.86756986140256,
+    492.85010652738714,
+    227.4702174308469
+   ]
+  },
+  {
+   "id": "t1",
+   "text": "r",
+   "role": "angle_label",
+   "bbox": [
+    533.6447317009929,
+    375.90361094070045,
+    547.6447317009929,
+    407.5062585101449
+   ]
+  },
+  {
+   "id": "t2",
+   "text": "e",
+   "role": "angle_label",
+   "bbox": [
+    653.2340177885612,
+    602.5297825691532,
+    669.2340177885612,
+    634.1324301385976
+   ]
+  },
+  {
+   "id": "t3",
+   "text": "d",
+   "role": "angle_label",
+   "bbox": [
+    666.2039741851988,
+    484.2760633675719,
+    685.2039741851988,
+    518.4069227425719
+   ]
+  },
+  {
+   "id": "t4",
+   "text": "Glass slab  n = 1.50",
+   "role": "index_n2",
+   "bbox": [
+    922.5,
+    398.7531195746528,
+    1197.5,
+    431.2468804253473
+   ]
+  },
+  {
+   "id": "t5",
+   "text": "Air  n_1 = 1.00",
+   "role": "index_n1",
+   "bbox": [
+    963.0,
+    223.75311957465294,
+    1157.0,
+    256.2468804253473
+   ]
+  },
+  {
+   "id": "t6",
+   "text": "t = 5 cm",
+   "role": "thickness",
+   "bbox": [
+    1002.0,
+    574.2156304253472,
+    1118.0,
+    605.7843695746528
+   ]
+  },
+  {
+   "id": "t7",
+   "text": "bf{Fig. 11}   Lateral shift through a parallel glass slab",
+   "role": "caption",
+   "bbox": [
+    321.0,
+    757.0,
+    1079.0,
+    793.0
+   ]
+  }
+ ],
+ "truth": {
+  "model": "parallel slab",
+  "n": 1.5,
+  "i_deg": 40,
+  "r_deg": 25.373993939179407,
+  "e_deg": 40,
+  "lateral_shift_px": 64.27786296317207,
+  "lateral_shift_cm": 1.3973448470254797,
+  "t_cm": 5.0
+ }
+}

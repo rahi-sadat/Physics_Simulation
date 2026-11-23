@@ -1,0 +1,184 @@
+{
+ "source": "03_convex_lens_between_F_2F.png",
+ "title": "Fig. 3  Convex lens: object between F and 2F",
+ "generator": "tools/make_textbook_diagrams.py",
+ "scene": {
+  "version": 1,
+  "width": 1400,
+  "height": 820,
+  "units": "diagram pixels",
+  "elements": [
+   {
+    "id": "d0",
+    "kind": "convex_lens",
+    "x": 600,
+    "y": 400.0,
+    "slope": 0.0,
+    "focal": 180,
+    "aperture": 450,
+    "bbox": [
+     572.0,
+     171.0,
+     628.0,
+     629.0
+    ],
+    "object_arrow": {
+     "x": 330,
+     "height": -99.0
+    },
+    "image_arrow": {
+     "x": 1140.0,
+     "height": 198.0
+    },
+    "physical_focal": {
+     "value": 10,
+     "unit": "cm"
+    },
+    "px_per_cm": 18
+   }
+  ]
+ },
+ "detections": [
+  {
+   "kind": "convex_lens",
+   "bbox": [
+    572.0,
+    171.0,
+    628.0,
+    629.0
+   ],
+   "id": "d0"
+  },
+  {
+   "kind": "object_arrow",
+   "bbox": [
+    316.12,
+    298.0,
+    343.88,
+    403.0
+   ],
+   "id": "d1"
+  },
+  {
+   "kind": "image_arrow",
+   "bbox": [
+    1126.12,
+    397.0,
+    1153.88,
+    601.0
+   ],
+   "id": "d2"
+  }
+ ],
+ "readings": [
+  {
+   "id": "t0",
+   "text": "Object",
+   "role": "object_label",
+   "bbox": [
+    279.0,
+    247.453369140625,
+    381.0,
+    282.546630859375
+   ]
+  },
+  {
+   "id": "t1",
+   "text": "Image",
+   "role": "image_label",
+   "bbox": [
+    1160.0,
+    612.952880859375,
+    1256.0,
+    647.047119140625
+   ]
+  },
+  {
+   "id": "t2",
+   "text": "2F",
+   "role": "marker",
+   "bbox": [
+    219.0,
+    424.93457031250006,
+    261.0,
+    459.06542968750006
+   ]
+  },
+  {
+   "id": "t3",
+   "text": "F",
+   "role": "marker",
+   "bbox": [
+    408.5,
+    424.93457031250006,
+    431.5,
+    459.06542968750006
+   ]
+  },
+  {
+   "id": "t4",
+   "text": "F",
+   "role": "marker",
+   "bbox": [
+    746.5,
+    424.93457031250006,
+    769.5,
+    459.06542968750006
+   ]
+  },
+  {
+   "id": "t5",
+   "text": "2F",
+   "role": "marker",
+   "bbox": [
+    917.0,
+    424.93457031250006,
+    959.0,
+    459.06542968750006
+   ]
+  },
+  {
+   "id": "t6",
+   "text": "O",
+   "role": "center_label",
+   "bbox": [
+    546.0,
+    422.95288085937506,
+    574.0,
+    457.04711914062506
+   ]
+  },
+  {
+   "id": "t7",
+   "text": "f = 10 cm",
+   "role": "physical_focal",
+   "bbox": [
+    1118.0,
+    662.952880859375,
+    1262.0,
+    697.047119140625
+   ]
+  },
+  {
+   "id": "t8",
+   "text": "bf{Fig. 3}   Convex lens: object between F and 2F",
+   "role": "caption",
+   "bbox": [
+    348.0,
+    757.0,
+    1052.0,
+    793.0
+   ]
+  }
+ ],
+ "truth": {
+  "model": "thin lens, real-is-positive",
+  "f_cm": 10,
+  "u_cm": 15,
+  "v_cm": 30.0,
+  "m": -2.0,
+  "h_cm": 5.5,
+  "image_height_cm": -11.0,
+  "nature": "real, inverted"
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "source": "09_plane_mirror.png",
+ "title": "Fig. 9  Image formation by a plane mirror",
+ "generator": "tools/make_textbook_diagrams.py",
+ "scene": {
+  "version": 1,
+  "width": 1400,
+  "height": 820,
+  "units": "diagram pixels",
+  "elements": [
+   {
+    "id": "d0",
+    "kind": "plane_mirror",
+    "x": 700,
+    "y": 400.0,
+    "slope": 0.0,
+    "aperture": 460,
+    "bbox": [
+     694,
+     166.0,
+     726,
+     648.0
+    ],
+    "object_arrow": {
+     "x": 300,
+     "height": -120
+    },
+    "image_arrow": {
+     "x": 1100,
+     "height": -120.0
+    },
+    "px_per_cm": 20
+   }
+  ]
+ },
+ "detections": [
+  {
+   "kind": "plane_mirror",
+   "bbox": [
+    694,
+    166.0,
+    726,
+    648.0
+   ],
+   "id": "d0"
+  },
+  {
+   "kind": "object_arrow",
+   "bbox": [
+    286.12,
+    277.0,
+    313.88,
+    403.0
+   ],
+   "id": "d1"
+  },
+  {
+   "kind": "image_arrow",
+   "bbox": [
+    1086.12,
+    277.0,
+    1113.88,
+    403.0
+   ],
+   "id": "d2"
+  }
+ ],
+ "readings": [
+  {
+   "id": "t0",
+   "text": "Object",
+   "role": "object_label",
+   "bbox": [
+    249.0,
+    226.4533691406251,
+    351.0,
+    261.5466308593751
+   ]
+  },
+  {
+   "id": "t1",
+   "text": "Image",
+   "role": "image_label",
+   "bbox": [
+    1120.0,
+    262.952880859375,
+    1216.0,
+    297.047119140625
+   ]
+  },
+  {
+   "id": "t2",
+   "text": "P",
+   "role": "center_label",
+   "bbox": [
+    718.5,
+    420.95288085937506,
+    741.5,
+    455.04711914062506
+   ]
+  },
+  {
+   "id": "t3",
+   "text": "bf{Fig. 9}   Image formation by a plane mirror",
+   "role": "caption",
+   "bbox": [
+    376.0,
+    757.0,
+    1024.0,
+    793.0
+   ]
+  }
+ ],
+ "truth": {
+  "model": "plane mirror",
+  "f_cm": null,
+  "u_cm": 20,
+  "v_cm": -20,
+  "m": 1.0,
+  "h_cm": 6,
+  "image_height_cm": 6.0,
+  "nature": "virtual, upright"
+ }
+}

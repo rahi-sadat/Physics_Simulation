@@ -1,0 +1,162 @@
+{
+ "source": "06_concave_mirror_beyond_C.png",
+ "title": "Fig. 6  Concave mirror: object beyond C",
+ "generator": "tools/make_textbook_diagrams.py",
+ "scene": {
+  "version": 1,
+  "width": 1400,
+  "height": 820,
+  "units": "diagram pixels",
+  "elements": [
+   {
+    "id": "d0",
+    "kind": "concave_mirror",
+    "x": 1060,
+    "y": 400.0,
+    "slope": 0.0,
+    "aperture": 460,
+    "bbox": [
+     1043,
+     166.0,
+     1086,
+     648.0
+    ],
+    "object_arrow": {
+     "x": 560,
+     "height": -120
+    },
+    "image_arrow": {
+     "x": 726.6666666666666,
+     "height": 80.00000000000001
+    },
+    "px_per_cm": 20,
+    "focal": 200,
+    "physical_focal": {
+     "value": 10,
+     "unit": "cm"
+    }
+   }
+  ]
+ },
+ "detections": [
+  {
+   "kind": "concave_mirror",
+   "bbox": [
+    1043,
+    166.0,
+    1086,
+    648.0
+   ],
+   "id": "d0"
+  },
+  {
+   "kind": "object_arrow",
+   "bbox": [
+    546.12,
+    277.0,
+    573.88,
+    403.0
+   ],
+   "id": "d1"
+  },
+  {
+   "kind": "image_arrow",
+   "bbox": [
+    712.7866666666666,
+    397.0,
+    740.5466666666666,
+    483.0
+   ],
+   "id": "d2"
+  }
+ ],
+ "readings": [
+  {
+   "id": "t0",
+   "text": "Object",
+   "role": "object_label",
+   "bbox": [
+    509.0,
+    226.4533691406251,
+    611.0,
+    261.5466308593751
+   ]
+  },
+  {
+   "id": "t1",
+   "text": "Image",
+   "role": "image_label",
+   "bbox": [
+    610.6666666666666,
+    462.95288085937506,
+    706.6666666666666,
+    497.04711914062506
+   ]
+  },
+  {
+   "id": "t2",
+   "text": "F",
+   "role": "marker",
+   "bbox": [
+    848.5,
+    424.93457031250006,
+    871.5,
+    459.06542968750006
+   ]
+  },
+  {
+   "id": "t3",
+   "text": "C",
+   "role": "marker",
+   "bbox": [
+    647.0,
+    424.93457031250006,
+    673.0,
+    459.06542968750006
+   ]
+  },
+  {
+   "id": "t4",
+   "text": "f = 10 cm",
+   "role": "physical_focal",
+   "bbox": [
+    128.0,
+    662.952880859375,
+    272.0,
+    697.047119140625
+   ]
+  },
+  {
+   "id": "t5",
+   "text": "P",
+   "role": "center_label",
+   "bbox": [
+    1078.5,
+    420.95288085937506,
+    1101.5,
+    455.04711914062506
+   ]
+  },
+  {
+   "id": "t6",
+   "text": "bf{Fig. 6}   Concave mirror: object beyond C",
+   "role": "caption",
+   "bbox": [
+    384.5,
+    757.0,
+    1015.5,
+    793.0
+   ]
+  }
+ ],
+ "truth": {
+  "model": "spherical mirror (paraxial), real-is-positive",
+  "f_cm": 10,
+  "u_cm": 25,
+  "v_cm": 16.666666666666668,
+  "m": -0.6666666666666667,
+  "h_cm": 6,
+  "image_height_cm": -4.0,
+  "nature": "real, inverted"
+ }
+}

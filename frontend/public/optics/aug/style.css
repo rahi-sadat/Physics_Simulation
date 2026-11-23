@@ -1,0 +1,110 @@
+:root {
+  --bg: #eef0f3; --surface: #ffffff; --surface-2: #f6f7f9; --line: #d6dae1; --text: #1b2230; --muted: #5d6879;
+  --accent: #0f6f62; --accent-soft: #dff1ed;
+  --q-u: #12805c; --q-v: #7b3fb5; --q-f: #1f5fbf; --q-m: #b4561b; --q-h: #a1306b;
+  --paper: #ffffff;
+  font: 15px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11161d; --surface: #19202a; --surface-2: #1f2733; --line: #2f3a49; --text: #e6ebf1; --muted: #9fadbf;
+    --accent: #5fd3bd; --accent-soft: #19362f;
+    --q-u: #4fd19c; --q-v: #c19af0; --q-f: #7fb0ff; --q-m: #f0a061; --q-h: #f08cc0;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between;
+  padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.brand { display: grid; }
+.brand strong { font-size: 18px; }
+.brand span { color: var(--muted); font-size: 13px; }
+.sources { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.pick { display: flex; gap: 8px; align-items: center; color: var(--muted); }
+select, input[type=number], button, .upload {
+  font: inherit; color: inherit; background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; }
+#figure { max-width: 340px; }
+button, .upload, select { cursor: pointer; }
+button:hover, .upload:hover { border-color: var(--accent); }
+button:focus-visible, select:focus-visible, input:focus-visible, .upload:focus-within, canvas:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px; }
+.upload { position: relative; background: var(--accent); color: #fff; border-color: var(--accent); }
+.upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.classic { color: var(--muted); font-size: 13px; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "page panel" "formulas formulas";
+  gap: 16px; padding: 16px 20px 24px; max-width: 1500px; margin: 0 auto; }
+.page { grid-area: page; min-width: 0; }
+.panel { grid-area: panel; display: grid; gap: 14px; align-content: start; }
+.formulas { grid-area: formulas; }
+.stage { position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06); overflow: hidden; }
+canvas { display: block; width: 100%; height: auto; touch-action: none; background: #fff; }
+canvas.grab { cursor: grab; } canvas.grabbing { cursor: grabbing; }
+.busy { position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; text-align: center;
+  background: color-mix(in srgb, var(--surface) 82%, transparent); }
+[hidden] { display: none !important; }
+.hint { color: var(--muted); margin: 8px 2px 0; min-height: 1.4em; }
+
+.panel > section, .formulas { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+h2 { font-size: 16px; margin: 0 0 10px; text-transform: capitalize; }
+h3 { font-size: 13px; margin: 0 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+.seg button { border: 0; border-radius: 0; padding: 7px 4px; font-size: 13px; background: var(--surface-2); }
+.seg button[aria-pressed=true] { background: var(--accent); color: #fff; }
+.slider { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 8px 0; }
+.slider input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+.slider output { font-variant-numeric: tabular-nums; font-weight: 600; }
+.slider .name i { font-family: "Times New Roman", serif; font-size: 17px; }
+.check { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+.check input { accent-color: var(--accent); }
+.scale { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+.scale input { width: 82px; }
+.note { color: var(--muted); font-size: 12.5px; margin: 6px 0 10px; }
+#reset { width: 100%; }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin: 0; font-variant-numeric: tabular-nums; }
+dt { color: var(--muted); } dd { margin: 0; text-align: right; font-weight: 600; }
+
+.formulas-head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.formulas-head span { color: var(--muted); font-size: 13px; }
+#steps { display: grid; gap: 6px; font-size: 17px; }
+.step { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: center;
+  padding: 6px 0; border-top: 1px dashed var(--line); }
+.step:first-child { border-top: 0; }
+.step-label { color: var(--muted); font-size: 13.5px; }
+.step-math { font-family: "Cambria Math", "Times New Roman", serif; overflow-x: auto; white-space: nowrap; padding-bottom: 2px; }
+.step-math i { font-style: italic; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 2px; font-size: .92em; }
+.frac > span:first-child { border-bottom: 1.3px solid currentColor; padding: 0 3px; }
+.frac > span:last-child { padding: 0 3px; }
+.q { font-weight: 600; transition: background-color .4s; border-radius: 3px; }
+.q-u { color: var(--q-u); } .q-v { color: var(--q-v); } .q-f { color: var(--q-f); } .q-m { color: var(--q-m); } .q-h { color: var(--q-h); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { background: var(--accent-soft); color: var(--text); border-radius: 999px; padding: 3px 11px; font-size: 13px; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; grid-template-areas: "page" "formulas" "panel"; padding: 12px; }
+  .step { grid-template-columns: 1fr; gap: 2px; }
+}
+
+/* ---------------------------------------------------------------- Physics Lab embedding */
+/* overlay: the augmented figure alone, pixel-aligned with the printed page underneath */
+html[data-embed=overlay], html[data-embed=overlay] body { background: transparent; overflow: hidden; height: 100%; }
+html[data-embed=overlay] .top, html[data-embed=overlay] .hint { display: none; }
+html[data-embed=overlay] .layout { display: block; padding: 0; margin: 0; max-width: none; height: 100%; }
+html[data-embed=overlay] .stage { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+html[data-embed=overlay] .panel, html[data-embed=overlay] .formulas { display: none; }
+html[data-embed=overlay] canvas { background: transparent; }
+/* overlay with its slot open: figure keeps its exact size; parameters and worked formula beside it */
+html[data-embed=overlay][data-slot=open] body { overflow: hidden; }
+html[data-embed=overlay][data-slot=open] .layout { display: grid; grid-template-columns: var(--fig-w, 60%) minmax(0, 1fr);
+  grid-template-rows: auto 1fr; grid-template-areas: "page panel" "page formulas"; gap: 0; }
+html[data-embed=overlay][data-slot=open] .panel,
+html[data-embed=overlay][data-slot=open] .formulas { display: grid; overflow: auto; }
+html[data-embed=overlay][data-slot=open] .panel { padding: 12px 12px 0; gap: 12px; }
+html[data-embed=overlay][data-slot=open] .formulas { margin: 12px; display: block; }
+/* focus: full workspace without the standalone header */
+html[data-embed=focus] .top { display: none; }
+html[data-embed=focus] .layout { max-width: none; padding: 16px; }

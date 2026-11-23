@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optics Simulation</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Optics Simulation <small>(classic)</small></h1><span><a href="./" style="color:#74eed8">Augmented view</a> · <span id="model"></span></span></header>
+<main>
+<aside>
+<h2>Diagram</h2>
+<label class="upload">Upload a diagram<input id="file" type="file" accept="image/*"></label>
+<label class="toggle"><input id="bengali" type="checkbox"> Bengali OCR</label>
+<progress id="progress" max="100" value="0" hidden></progress>
+<p id="status" role="status">Choose a textbook diagram to begin.</p>
+<button id="cancel" hidden>Cancel analysis</button>
+<details><summary>Analysis evidence</summary><pre id="evidence"></pre></details>
+</aside>
+<section class="workspace">
+<div class="toolbar">
+<label>Zoom <input id="zoom" type="range" min="1" max="4" step=".1" value="1"></label>
+<label>Source <input id="opacity" type="range" min="0" max="1" step=".05" value=".45"></label>
+<button id="reset" disabled>Reset edits</button>
+</div>
+<div id="viewport"><div id="sheet"><canvas id="canvas" hidden aria-label="Optics diagram and simulated rays"></canvas></div>
+<p id="empty">Your diagram will appear here.</p></div>
+</section>
+<aside>
+<h2>Simulation</h2>
+<label>Detected element<select id="element" disabled></select></label>
+<label>Optical family<select id="kind" disabled>
+<option value="">Choose an optical family</option>
+<option value="convex_lens">Convex lens</option><option value="concave_lens">Concave lens</option>
+<option value="concave_mirror">Concave mirror</option><option value="convex_mirror">Convex mirror</option>
+<option value="plane_mirror">Plane mirror</option><option value="prism_body">Prism</option>
+<option value="interface">Plane interface</option><option value="slab">Parallel slab</option>
+</select></label>
+<div id="inputs"></div>
+<p id="instruction"></p>
+<dl id="results" aria-live="polite"></dl>
+</aside>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

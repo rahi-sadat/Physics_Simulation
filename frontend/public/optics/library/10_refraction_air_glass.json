@@ -1,0 +1,118 @@
+{
+ "source": "10_refraction_air_glass.png",
+ "title": "Fig. 10  Refraction of light from air into glass",
+ "generator": "tools/make_textbook_diagrams.py",
+ "scene": {
+  "version": 1,
+  "width": 1400,
+  "height": 820,
+  "units": "diagram pixels",
+  "elements": [
+   {
+    "id": "interface",
+    "kind": "interface",
+    "slope": 0.0,
+    "n1": 1.0,
+    "n2": 1.5,
+    "rayOrigin": {
+     "x": 466.6547622084393,
+     "y": 166.6547622084393
+    },
+    "rayTarget": {
+     "x": 700.0,
+     "y": 400.0
+    }
+   }
+  ]
+ },
+ "detections": [],
+ "readings": [
+  {
+   "id": "t0",
+   "text": "Normal",
+   "role": "static",
+   "bbox": [
+    660.5,
+    125.70274522569457,
+    755.5,
+    154.29725477430566
+   ]
+  },
+  {
+   "id": "t1",
+   "text": "Air  n_1 = 1.00",
+   "role": "index_n1",
+   "bbox": [
+    983.0,
+    313.7531195746528,
+    1177.0,
+    346.2468804253473
+   ]
+  },
+  {
+   "id": "t2",
+   "text": "Glass  n_2 = 1.50",
+   "role": "index_n2",
+   "bbox": [
+    967.5,
+    453.7531195746528,
+    1192.5,
+    486.2468804253473
+   ]
+  },
+  {
+   "id": "t3",
+   "text": "i",
+   "role": "angle_label",
+   "bbox": [
+    653.2875058722052,
+    283.49580717154754,
+    663.2875058722052,
+    315.09845474099194
+   ]
+  },
+  {
+   "id": "t4",
+   "text": "r",
+   "role": "angle_label",
+   "bbox": [
+    719.4853062194921,
+    489.93196593265935,
+    733.4853062194921,
+    521.5346135021039
+   ]
+  },
+  {
+   "id": "t5",
+   "text": "O",
+   "role": "center_label",
+   "bbox": [
+    656.0,
+    414.95288085937506,
+    684.0,
+    449.04711914062506
+   ]
+  },
+  {
+   "id": "t6",
+   "text": "bf{Fig. 10}   Refraction of light from air into glass",
+   "role": "caption",
+   "bbox": [
+    346.0,
+    757.0,
+    1054.0,
+    793.0
+   ]
+  }
+ ],
+ "truth": {
+  "model": "Snell's law n1 sin i = n2 sin r",
+  "n1": 1.0,
+  "n2": 1.5,
+  "i_deg": 45,
+  "tir": false,
+  "r_deg": 28.12550570205571,
+  "deviation_deg": 16.87449429794429,
+  "critical_deg": null
+ }
+}

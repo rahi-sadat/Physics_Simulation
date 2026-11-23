@@ -1,0 +1,128 @@
+{
+ "source": "13_total_internal_reflection.png",
+ "title": "Fig. 13  Total internal reflection: glass to air",
+ "generator": "tools/make_textbook_diagrams.py",
+ "scene": {
+  "version": 1,
+  "width": 1400,
+  "height": 820,
+  "units": "diagram pixels",
+  "elements": [
+   {
+    "id": "interface",
+    "kind": "interface",
+    "slope": 0.0,
+    "n1": 1.5,
+    "n2": 1.0,
+    "rayOrigin": {
+     "x": 447.2053337707373,
+     "y": 187.88008880344202
+    },
+    "rayTarget": {
+     "x": 700.0,
+     "y": 400.0
+    }
+   }
+  ]
+ },
+ "detections": [],
+ "readings": [
+  {
+   "id": "t0",
+   "text": "Normal",
+   "role": "static",
+   "bbox": [
+    660.5,
+    125.70274522569457,
+    755.5,
+    154.29725477430566
+   ]
+  },
+  {
+   "id": "t1",
+   "text": "Glass  n_1 = 1.50",
+   "role": "index_n1",
+   "bbox": [
+    967.5,
+    313.7531195746528,
+    1192.5,
+    346.2468804253473
+   ]
+  },
+  {
+   "id": "t2",
+   "text": "Air  n_2 = 1.00",
+   "role": "index_n2",
+   "bbox": [
+    983.0,
+    453.7531195746528,
+    1177.0,
+    486.2468804253473
+   ]
+  },
+  {
+   "id": "t3",
+   "text": "i",
+   "role": "angle_label",
+   "bbox": [
+    648.9346094702638,
+    285.41112742828295,
+    658.9346094702638,
+    317.01377499772735
+   ]
+  },
+  {
+   "id": "t4",
+   "text": "i",
+   "role": "angle_label",
+   "bbox": [
+    741.0653905297362,
+    285.41112742828295,
+    751.0653905297362,
+    317.01377499772735
+   ]
+  },
+  {
+   "id": "t5",
+   "text": "i > c = 41.8\u00b0 : total internal reflection",
+   "role": "tir_note",
+   "bbox": [
+    80.0,
+    584.4029947916666,
+    580.0,
+    615.5970052083334
+   ]
+  },
+  {
+   "id": "t6",
+   "text": "O",
+   "role": "center_label",
+   "bbox": [
+    656.0,
+    414.95288085937506,
+    684.0,
+    449.04711914062506
+   ]
+  },
+  {
+   "id": "t7",
+   "text": "bf{Fig. 13}   Total internal reflection: glass to air",
+   "role": "caption",
+   "bbox": [
+    359.0,
+    757.0,
+    1041.0,
+    793.0
+   ]
+  }
+ ],
+ "truth": {
+  "model": "Snell's law n1 sin i = n2 sin r",
+  "n1": 1.5,
+  "n2": 1.0,
+  "i_deg": 50,
+  "tir": true,
+  "critical_deg": 41.810314895778596,
+  "r_deg": null
+ }
+}

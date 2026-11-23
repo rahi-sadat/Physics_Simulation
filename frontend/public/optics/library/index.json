@@ -1,0 +1,80 @@
+[
+ {
+  "file": "01_convex_lens_beyond_2F.png",
+  "json": "01_convex_lens_beyond_2F.json",
+  "title": "Fig. 1  Convex lens: object beyond 2F",
+  "kind": "convex_lens"
+ },
+ {
+  "file": "02_convex_lens_at_2F.png",
+  "json": "02_convex_lens_at_2F.json",
+  "title": "Fig. 2  Convex lens: object at 2F",
+  "kind": "convex_lens"
+ },
+ {
+  "file": "03_convex_lens_between_F_2F.png",
+  "json": "03_convex_lens_between_F_2F.json",
+  "title": "Fig. 3  Convex lens: object between F and 2F",
+  "kind": "convex_lens"
+ },
+ {
+  "file": "04_convex_lens_magnifier.png",
+  "json": "04_convex_lens_magnifier.json",
+  "title": "Fig. 4  Convex lens as a magnifier: object inside F",
+  "kind": "convex_lens"
+ },
+ {
+  "file": "05_concave_lens.png",
+  "json": "05_concave_lens.json",
+  "title": "Fig. 5  Image formation by a concave lens",
+  "kind": "concave_lens"
+ },
+ {
+  "file": "06_concave_mirror_beyond_C.png",
+  "json": "06_concave_mirror_beyond_C.json",
+  "title": "Fig. 6  Concave mirror: object beyond C",
+  "kind": "concave_mirror"
+ },
+ {
+  "file": "07_concave_mirror_inside_F.png",
+  "json": "07_concave_mirror_inside_F.json",
+  "title": "Fig. 7  Concave mirror: object between P and F",
+  "kind": "concave_mirror"
+ },
+ {
+  "file": "08_convex_mirror.png",
+  "json": "08_convex_mirror.json",
+  "title": "Fig. 8  Image formation by a convex mirror",
+  "kind": "convex_mirror"
+ },
+ {
+  "file": "09_plane_mirror.png",
+  "json": "09_plane_mirror.json",
+  "title": "Fig. 9  Image formation by a plane mirror",
+  "kind": "plane_mirror"
+ },
+ {
+  "file": "10_refraction_air_glass.png",
+  "json": "10_refraction_air_glass.json",
+  "title": "Fig. 10  Refraction of light from air into glass",
+  "kind": "interface"
+ },
+ {
+  "file": "11_glass_slab.png",
+  "json": "11_glass_slab.json",
+  "title": "Fig. 11  Lateral shift through a parallel glass slab",
+  "kind": "slab"
+ },
+ {
+  "file": "12_prism_min_deviation.png",
+  "json": "12_prism_min_deviation.json",
+  "title": "Fig. 12  Refraction through a prism (minimum deviation)",
+  "kind": "prism_body"
+ },
+ {
+  "file": "13_total_internal_reflection.png",
+  "json": "13_total_internal_reflection.json",
+  "title": "Fig. 13  Total internal reflection: glass to air",
+  "kind": "interface"
+ }
+]

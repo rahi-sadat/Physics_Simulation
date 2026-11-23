@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Augmented Optics</title>
+<link rel="stylesheet" href="aug/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><strong>Augmented Optics</strong><span>Drag the printed diagram. The formula below updates as you move it.</span></div>
+  <div class="sources">
+    <label class="pick">Textbook figure <select id="figure"><option>Loading…</option></select></label>
+    <label class="upload">Upload a diagram<input id="file" type="file" accept="image/*"></label>
+    <a class="classic" href="classic.html">Classic editor</a>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="page" aria-label="Textbook figure">
+    <div id="stage" class="stage">
+      <canvas id="canvas" aria-label="Augmented textbook diagram. Drag the object, lens or mirror, focal points or image." tabindex="0"></canvas>
+      <div id="busy" class="busy" hidden><progress id="progress" max="100" value="0"></progress><span id="busyText">Analysing…</span></div>
+    </div>
+    <p id="hint" class="hint" role="status"></p>
+  </section>
+
+  <aside class="panel" aria-label="Simulation controls">
+    <section>
+      <h2 id="elementName">—</h2>
+      <div class="seg" role="radiogroup" aria-label="Sign convention" id="conventionBox">
+        <button data-convention="real" aria-pressed="true">Real-is-positive</button>
+        <button data-convention="cartesian" aria-pressed="false">New Cartesian</button>
+      </div>
+      <div id="sliders"></div>
+    </section>
+    <section>
+      <h3>View</h3>
+      <label class="check"><input type="checkbox" id="augmented" checked> Augment the printed figure</label>
+      <label class="check"><input type="checkbox" id="ghost"> Show the original print faintly</label>
+      <label class="check" id="thirdRayBox"><input type="checkbox" id="thirdRay"> Third principal ray</label>
+      <label class="check" id="guidesBox"><input type="checkbox" id="guides" checked> Distance guides (u, v, f)</label>
+      <label class="check" id="anglesBox"><input type="checkbox" id="angleValues" checked> Angle values on the figure</label>
+      <label class="scale">Scale <input type="number" id="scale" min="0.1" step="any"> px per <select id="unit"><option>cm</option><option>mm</option><option>m</option><option value="px">px (no scale)</option></select></label>
+      <p id="scaleNote" class="note"></p>
+      <button id="reset" type="button">Reset to the printed figure</button>
+    </section>
+    <section>
+      <h3>Readout</h3>
+      <dl id="readout"></dl>
+    </section>
+  </aside>
+
+  <section class="formulas" aria-label="Formula and worked numerical" aria-live="polite">
+    <div class="formulas-head"><h2>Formula</h2><span id="conventionNote"></span></div>
+    <div id="steps"></div>
+  </section>
+</main>
+<script type="module" src="aug/app.js"></script>
+</body>
+</html>

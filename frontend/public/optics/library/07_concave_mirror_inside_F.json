@@ -1,0 +1,162 @@
+{
+ "source": "07_concave_mirror_inside_F.png",
+ "title": "Fig. 7  Concave mirror: object between P and F",
+ "generator": "tools/make_textbook_diagrams.py",
+ "scene": {
+  "version": 1,
+  "width": 1400,
+  "height": 820,
+  "units": "diagram pixels",
+  "elements": [
+   {
+    "id": "d0",
+    "kind": "concave_mirror",
+    "x": 800,
+    "y": 400.0,
+    "slope": 0.0,
+    "aperture": 460,
+    "bbox": [
+     783,
+     166.0,
+     826,
+     648.0
+    ],
+    "object_arrow": {
+     "x": 660,
+     "height": -63.0
+    },
+    "image_arrow": {
+     "x": 1220.0,
+     "height": -189.0
+    },
+    "px_per_cm": 14,
+    "focal": 210,
+    "physical_focal": {
+     "value": 15,
+     "unit": "cm"
+    }
+   }
+  ]
+ },
+ "detections": [
+  {
+   "kind": "concave_mirror",
+   "bbox": [
+    783,
+    166.0,
+    826,
+    648.0
+   ],
+   "id": "d0"
+  },
+  {
+   "kind": "object_arrow",
+   "bbox": [
+    646.12,
+    334.0,
+    673.88,
+    403.0
+   ],
+   "id": "d1"
+  },
+  {
+   "kind": "image_arrow",
+   "bbox": [
+    1206.12,
+    208.0,
+    1233.88,
+    403.0
+   ],
+   "id": "d2"
+  }
+ ],
+ "readings": [
+  {
+   "id": "t0",
+   "text": "Object",
+   "role": "object_label",
+   "bbox": [
+    609.0,
+    283.453369140625,
+    711.0,
+    318.546630859375
+   ]
+  },
+  {
+   "id": "t1",
+   "text": "Image",
+   "role": "image_label",
+   "bbox": [
+    1240.0,
+    193.9528808593751,
+    1336.0,
+    228.0471191406251
+   ]
+  },
+  {
+   "id": "t2",
+   "text": "F",
+   "role": "marker",
+   "bbox": [
+    578.5,
+    424.93457031250006,
+    601.5,
+    459.06542968750006
+   ]
+  },
+  {
+   "id": "t3",
+   "text": "C",
+   "role": "marker",
+   "bbox": [
+    367.0,
+    424.93457031250006,
+    393.0,
+    459.06542968750006
+   ]
+  },
+  {
+   "id": "t4",
+   "text": "f = 15 cm",
+   "role": "physical_focal",
+   "bbox": [
+    128.0,
+    662.952880859375,
+    272.0,
+    697.047119140625
+   ]
+  },
+  {
+   "id": "t5",
+   "text": "P",
+   "role": "center_label",
+   "bbox": [
+    818.5,
+    420.95288085937506,
+    841.5,
+    455.04711914062506
+   ]
+  },
+  {
+   "id": "t6",
+   "text": "bf{Fig. 7}   Concave mirror: object between P and F",
+   "role": "caption",
+   "bbox": [
+    333.0,
+    757.0,
+    1067.0,
+    793.0
+   ]
+  }
+ ],
+ "truth": {
+  "model": "spherical mirror (paraxial), real-is-positive",
+  "f_cm": 15,
+  "u_cm": 10,
+  "v_cm": -30.0,
+  "m": 3.0,
+  "h_cm": 4.5,
+  "image_height_cm": 13.5,
+  "nature": "virtual, upright"
+ }
+}

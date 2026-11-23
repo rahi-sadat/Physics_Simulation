@@ -1,0 +1,184 @@
+{
+ "source": "01_convex_lens_beyond_2F.png",
+ "title": "Fig. 1  Convex lens: object beyond 2F",
+ "generator": "tools/make_textbook_diagrams.py",
+ "scene": {
+  "version": 1,
+  "width": 1400,
+  "height": 820,
+  "units": "diagram pixels",
+  "elements": [
+   {
+    "id": "d0",
+    "kind": "convex_lens",
+    "x": 740,
+    "y": 400.0,
+    "slope": 0.0,
+    "focal": 200,
+    "aperture": 450,
+    "bbox": [
+     712.0,
+     171.0,
+     768.0,
+     629.0
+    ],
+    "object_arrow": {
+     "x": 140,
+     "height": -120
+    },
+    "image_arrow": {
+     "x": 1040.0,
+     "height": 60.0
+    },
+    "physical_focal": {
+     "value": 10,
+     "unit": "cm"
+    },
+    "px_per_cm": 20
+   }
+  ]
+ },
+ "detections": [
+  {
+   "kind": "convex_lens",
+   "bbox": [
+    712.0,
+    171.0,
+    768.0,
+    629.0
+   ],
+   "id": "d0"
+  },
+  {
+   "kind": "object_arrow",
+   "bbox": [
+    126.12,
+    277.0,
+    153.88,
+    403.0
+   ],
+   "id": "d1"
+  },
+  {
+   "kind": "image_arrow",
+   "bbox": [
+    1026.12,
+    397.0,
+    1053.88,
+    463.0
+   ],
+   "id": "d2"
+  }
+ ],
+ "readings": [
+  {
+   "id": "t0",
+   "text": "Object",
+   "role": "object_label",
+   "bbox": [
+    89.0,
+    226.4533691406251,
+    191.0,
+    261.5466308593751
+   ]
+  },
+  {
+   "id": "t1",
+   "text": "Image",
+   "role": "image_label",
+   "bbox": [
+    1060.0,
+    474.95288085937506,
+    1156.0,
+    509.04711914062506
+   ]
+  },
+  {
+   "id": "t2",
+   "text": "2F",
+   "role": "marker",
+   "bbox": [
+    319.0,
+    424.93457031250006,
+    361.0,
+    459.06542968750006
+   ]
+  },
+  {
+   "id": "t3",
+   "text": "F",
+   "role": "marker",
+   "bbox": [
+    528.5,
+    424.93457031250006,
+    551.5,
+    459.06542968750006
+   ]
+  },
+  {
+   "id": "t4",
+   "text": "F",
+   "role": "marker",
+   "bbox": [
+    906.5,
+    424.93457031250006,
+    929.5,
+    459.06542968750006
+   ]
+  },
+  {
+   "id": "t5",
+   "text": "2F",
+   "role": "marker",
+   "bbox": [
+    1097.0,
+    424.93457031250006,
+    1139.0,
+    459.06542968750006
+   ]
+  },
+  {
+   "id": "t6",
+   "text": "O",
+   "role": "center_label",
+   "bbox": [
+    686.0,
+    422.95288085937506,
+    714.0,
+    457.04711914062506
+   ]
+  },
+  {
+   "id": "t7",
+   "text": "f = 10 cm",
+   "role": "physical_focal",
+   "bbox": [
+    1118.0,
+    662.952880859375,
+    1262.0,
+    697.047119140625
+   ]
+  },
+  {
+   "id": "t8",
+   "text": "bf{Fig. 1}   Convex lens: object beyond 2F",
+   "role": "caption",
+   "bbox": [
+    402.5,
+    757.0,
+    997.5,
+    793.0
+   ]
+  }
+ ],
+ "truth": {
+  "model": "thin lens, real-is-positive",
+  "f_cm": 10,
+  "u_cm": 30,
+  "v_cm": 15.0,
+  "m": -0.5,
+  "h_cm": 6,
+  "image_height_cm": -3.0,
+  "nature": "real, inverted"
+ }
+}
