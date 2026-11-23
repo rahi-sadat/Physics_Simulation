@@ -1,0 +1,28 @@
+{
+  "name": "living-physics",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "test": "tsx --test --test-concurrency=1 tests/*.test.ts tests/mechanics/*.test.ts",
+    "test:optics": "node tests/optics/unit/test_optics_engines.js && node tests/optics/unit/test_scene.js && node tests/optics/unit/test_augmented_view.js",
+    "test:all": "npm run test && npm run test:optics"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "1.56.1",
+    "@types/node": "22.15.30",
+    "@types/qrcode": "^1.5.5",
+    "prettier": "3.6.2",
+    "tsx": "4.20.5",
+    "typescript": "5.9.2",
+    "vite": "6.4.5"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.2.5",
+    "@fontsource/geist-mono": "^5.2.5",
+    "qrcode": "^1.5.4"
+  }
+}

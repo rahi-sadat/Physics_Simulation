@@ -1,0 +1,453 @@
+/* Mechanics workspace. Colours come from the shell theme (--ink, --paper, --bg,
+   --line, --muted, --accent, --danger), so light and dark follow the app toggle. */
+.mechanics-workspace {
+  --m-gap: 8px;
+  --m-pad: 16px;
+  --m-radius: 8px;
+  --m-small: 0.8125rem;
+  --m-touch: 44px;
+  --m-focus: #0072bc;
+  --m-active: #00689d;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: var(--m-pad) 24px;
+  color: var(--ink);
+  font-family: "Segoe UI", "Noto Sans Bengali", sans-serif;
+}
+.mechanics-workspace * {
+  box-sizing: border-box;
+}
+.mechanics-workspace [hidden] {
+  display: none !important;
+}
+.mechanics-workspace h1 {
+  font-size: 1.25rem;
+  margin: 0 0 var(--m-gap);
+}
+.mechanics-workspace h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+.mechanics-workspace h3 {
+  font-size: 0.9375rem;
+  margin: var(--m-pad) 0 var(--m-gap);
+}
+.mechanics-workspace p {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+.mechanics-workspace small {
+  display: block;
+  margin: 4px 0;
+}
+
+/* Controls */
+.mechanics-workspace :is(button, select, input:not([type="checkbox"])) {
+  min-height: var(--m-touch);
+  max-width: 100%;
+  font: inherit;
+  padding: 8px 12px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.mechanics-workspace button {
+  cursor: pointer;
+}
+.mechanics-workspace button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.mechanics-workspace :is(button, canvas, input, select, summary):focus-visible {
+  outline: 3px solid var(--m-focus);
+  outline-offset: 2px;
+}
+.mechanics-workspace [aria-pressed="true"],
+.mechanics-workspace [role="tab"][aria-selected="true"] {
+  color: #fff;
+  background: var(--m-active);
+  border-color: var(--m-active);
+}
+.mechanics-workspace label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.mechanics-workspace label:has(> input[type="checkbox"]) {
+  flex-direction: row;
+  align-items: center;
+  min-height: var(--m-touch);
+}
+.mechanics-workspace input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+}
+.mechanics-workspace input[type="range"] {
+  width: 100%;
+}
+.mechanics-workspace .mech-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--m-gap);
+  align-items: end;
+}
+
+/* Two columns on desktop: the moving diagram, then parameters and Inspect. */
+.mechanics-workspace .mech-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  gap: var(--m-pad);
+  align-items: start;
+}
+.mechanics-workspace :is(.mech-main, .mech-params, .mech-inspect) {
+  min-width: 0;
+  padding: var(--m-pad);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 12px);
+  box-shadow: var(--shadow, none);
+}
+.mechanics-workspace .mech-side {
+  display: grid;
+  gap: var(--m-pad);
+  min-width: 0;
+}
+
+/* Source bar: compact drop target next to the sample picker. */
+.mechanics-workspace .mech-sourcebar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--m-gap);
+  align-items: end;
+}
+.mechanics-workspace .mech-sourcebar .dropzone {
+  flex: 1 1 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: var(--m-touch);
+  padding: 8px 12px;
+  text-align: start;
+  color: var(--ink);
+  background: var(--bg);
+  border: 2px dashed var(--line);
+}
+.mechanics-workspace .mech-sourcebar .dropzone.drag {
+  border-color: var(--accent);
+}
+.mechanics-workspace .mech-sourcebar .dropzone span {
+  font-size: var(--m-small);
+  color: var(--muted);
+}
+.mechanics-workspace .mech-sourcebar > label {
+  flex: 0 1 220px;
+  font-size: var(--m-small);
+}
+
+/* Status: what was recognised, how, what was assumed, and the one fix action. */
+.mechanics-workspace .mech-status {
+  margin-top: var(--m-gap);
+  font-size: var(--m-small);
+}
+.mechanics-workspace .mech-status .banner {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--m-radius);
+  font-size: 0.875rem;
+}
+.mechanics-workspace .mech-recognizer {
+  color: var(--muted);
+}
+.mechanics-workspace .mech-assumptions {
+  padding: 6px 10px;
+  color: var(--ink);
+  border-inline-start: 4px solid #b56500;
+  background: color-mix(in srgb, #b56500 10%, transparent);
+}
+.mechanics-workspace .mech-readiness {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--m-gap);
+  align-items: center;
+}
+.mechanics-workspace .mech-readiness p {
+  flex: 1 1 200px;
+}
+.mechanics-workspace .mech-alternatives {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.mechanics-workspace .mech-analysis progress {
+  width: 100%;
+}
+.mechanics-workspace [data-testid="mechanics-notice"] {
+  color: var(--danger);
+}
+.mechanics-workspace
+  :is(
+    [data-testid="mechanics-notice"],
+    [data-testid="mechanics-validation"],
+    [data-testid="mechanics-analysis-status"]
+  ):empty {
+  display: none;
+}
+
+/* The diagram. */
+.mechanics-workspace .mech-viewport {
+  width: 100%;
+  max-height: 72vh;
+  margin-top: var(--m-gap);
+  overflow: auto;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--m-radius);
+}
+.mechanics-workspace .mech-viewport canvas {
+  display: block;
+  touch-action: none;
+}
+.mechanics-workspace .mech-playback {
+  margin-top: var(--m-gap);
+  align-items: center;
+}
+.mechanics-workspace .mech-playback label {
+  flex-direction: row;
+  align-items: center;
+}
+.mechanics-workspace .mech-timeline {
+  display: grid;
+  grid-template-columns: auto minmax(80px, 1fr) auto;
+  align-items: center;
+  gap: var(--m-gap);
+  margin-top: var(--m-gap);
+}
+
+/* Parameters. */
+.mechanics-workspace .mech-params {
+  display: grid;
+  gap: var(--m-gap);
+}
+.mechanics-workspace .mech-secondary-action {
+  justify-self: start;
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: var(--m-small);
+}
+.mechanics-workspace fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--m-radius);
+}
+.mechanics-workspace legend {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.mechanics-workspace fieldset input[type="number"] {
+  width: 100%;
+}
+/* Parameter rows: name and status, then slider and number on one line. */
+.mechanics-workspace .mech-params fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem;
+  gap: 4px var(--m-gap);
+  align-items: center;
+}
+.mechanics-workspace .mech-params fieldset > :is(small, button) {
+  grid-column: 1 / -1;
+}
+.mechanics-workspace .mech-params fieldset input[type="number"] {
+  min-height: 36px;
+  padding: 4px 8px;
+}
+.mechanics-workspace[data-mode="explore"] .mech-params fieldset > small {
+  display: none;
+}
+.mechanics-workspace .sim-badge {
+  display: inline-block;
+  padding: 1px 5px;
+  font-size: 0.75rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+/* Inspect drawer. */
+.mechanics-workspace .mech-inspect > summary {
+  min-height: var(--m-touch);
+  display: flex;
+  gap: var(--m-gap);
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.mechanics-workspace .mech-inspect > summary::before {
+  content: "▸";
+  color: var(--accent);
+}
+.mechanics-workspace .mech-inspect[open] > summary::before {
+  content: "▾";
+}
+.mechanics-workspace .mech-inspect-body {
+  display: grid;
+  gap: var(--m-gap);
+  margin-top: var(--m-gap);
+  font-size: var(--m-small);
+}
+.mechanics-workspace .mech-modebar,
+.mechanics-workspace .mech-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.mechanics-workspace [role="tabpanel"] {
+  max-height: 50vh;
+  overflow: auto;
+  padding: 4px;
+}
+.mechanics-workspace :is(.mech-evidence, .mech-setup) summary {
+  min-height: 32px;
+  padding: 6px 0;
+  cursor: pointer;
+  color: var(--muted);
+}
+.mechanics-workspace .upload-preview img,
+.mechanics-workspace .upload-preview canvas {
+  max-width: 100%;
+  height: auto;
+}
+.mechanics-workspace .stepper {
+  display: grid;
+  gap: 3px;
+  padding: 0;
+  list-style: none;
+}
+.mechanics-workspace .stepper li {
+  padding: 4px;
+  border-bottom: 2px solid var(--line);
+}
+.mechanics-workspace .stepper :is(.partial, .blocked, .failed) {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.mechanics-workspace .stepper :is(.partial, .blocked, .failed)::before {
+  content: "! ";
+}
+.mechanics-workspace .stepper .skipped {
+  opacity: 0.65;
+  text-decoration: line-through;
+}
+.mechanics-workspace .mech-filebar > *,
+.mechanics-workspace .mech-authoring-setup > * {
+  flex: 1 1 100%;
+}
+.mechanics-workspace .mech-authoring-setup {
+  display: grid;
+  gap: var(--m-gap);
+}
+.mechanics-workspace .mech-editor {
+  border-top: 1px solid var(--line);
+}
+.mechanics-workspace .mech-editor :is(input, select) {
+  width: 100%;
+}
+.mechanics-workspace .mech-editor label {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.mechanics-workspace[data-mode="fix"]
+  .mech-editor
+  :is(
+    label:has([data-field="box"]),
+    label:has([data-field="sprite_mask"]),
+    label:has([data-field="paper_color"]),
+    label:has([data-field="ink_color"]),
+    label:has([data-field="stroke_px"]),
+    label:has([data-field="repair_segments"]),
+    label:has([data-field="tool"]),
+    [data-action="finish_shape"],
+    [data-action="cancel_shape"]
+  ) {
+  display: none;
+}
+.mechanics-workspace [data-testid="mechanics-graphs"] {
+  width: 100%;
+  background: #fff;
+}
+
+@media (max-width: 900px) {
+  .mechanics-workspace {
+    padding: var(--m-gap) 12px;
+  }
+  .mechanics-workspace .mech-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mechanics-workspace :is(.mech-main, .mech-params, .mech-inspect) {
+    padding: 12px;
+  }
+  .mechanics-workspace .mech-viewport {
+    max-height: 60vh;
+  }
+}
+@media (max-width: 600px) {
+  .mechanics-workspace .mech-timeline {
+    grid-template-columns: auto minmax(80px, 1fr);
+  }
+  .mechanics-workspace .mech-timeline output {
+    grid-column: 1 / -1;
+  }
+  .mechanics-workspace .mech-sourcebar > label {
+    flex: 1 1 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mechanics-workspace * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Worked solution under the diagram (updates on every edit or drag). */
+.mechanics-workspace .mech-worked {
+  margin-top: var(--m-gap);
+  padding: 10px 14px;
+  background: var(--surface, var(--bg));
+  border: 1px solid var(--line);
+  border-radius: var(--m-radius);
+}
+.mechanics-workspace .mech-worked h3 {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+}
+.mechanics-workspace .mech-worked dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 14px;
+  margin: 0;
+}
+.mechanics-workspace .mech-worked dt {
+  color: var(--muted, inherit);
+  font-size: 0.85rem;
+}
+.mechanics-workspace .mech-worked dd {
+  margin: 0;
+  font-family: "Cambria Math", "Times New Roman", serif;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .mechanics-workspace .mech-worked dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mechanics-workspace .mech-worked dd {
+    margin-bottom: 6px;
+  }
+}
