@@ -1,0 +1,13 @@
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: convex_lens
+  1: concave_lens
+  2: concave_mirror
+  3: convex_mirror
+  4: plane_mirror
+  5: prism_body
+  6: object_arrow
+  7: image_arrow
+  8: light_source

@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "ocr_backend": "hybrid",
+  "inference_threads": 2,
+  "models": [
+    {
+      "path": "models/v2_original.pt",
+      "bytes": 5530043,
+      "sha256": "e0ddbfcb025a526d2ee6cdbdc1bb9aca2b8bd1f5dd99cadb0a863830c4521032",
+      "role": "Circuit detector",
+      "source": "Local fine-tuned Ultralytics YOLO26 checkpoint; see MODEL_CARD.md",
+      "license": "Ultralytics AGPL-3.0 / applicable Enterprise terms"
+    },
+    {
+      "path": "models/mechanics.pt",
+      "bytes": 20460575,
+      "sha256": "a9b8e818e3ae78ac24c3e7d8456a43c693aad161f2120ec300f060eb46509dd7",
+      "role": "Mechanics detector (yolo26s, 960 px, synthetic + 60 CVAT images, 2026-11-21)",
+      "source": "Local fine-tuned Ultralytics YOLO26 checkpoint; see mechanics-yolo26s-20261121.MODEL_CARD.md",
+      "license": "Ultralytics AGPL-3.0 / applicable Enterprise terms"
+    },
+    {
+      "path": "models/ocr/rapidocr/PP-OCRv6_det_small.onnx",
+      "bytes": 9929594,
+      "sha256": "090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f",
+      "role": "Text detector",
+      "source": "https://modelscope.cn/models/RapidAI/RapidOCR",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "models/ocr/rapidocr/PP-OCRv6_rec_small.onnx",
+      "bytes": 21234383,
+      "sha256": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884",
+      "role": "English/numeric text recognition",
+      "source": "https://modelscope.cn/models/RapidAI/RapidOCR",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "models/ocr/rapidocr/ch_ppocr_mobile_v2.0_cls_mobile.onnx",
+      "bytes": 585532,
+      "sha256": "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c",
+      "role": "Text orientation",
+      "source": "https://github.com/RapidAI/RapidOCR",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "models/ocr/easyocr/bengali.pth",
+      "bytes": 215369934,
+      "sha256": "28d10d7dab96bf38c1d190d09a65a732130f5f34b28dcbd7e51aba3366146896",
+      "role": "Bengali text recognition",
+      "source": "https://github.com/JaidedAI/EasyOCR/releases/tag/v1.1.8",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "models/optics.pt",
+      "bytes": 5541237,
+      "sha256": "87824cefedbdbd5c505a74d95f4f3be328061c0afc1a5c7d2cf4eb293edf0349",
+      "role": "Optics detector (lenses, mirrors, prism, object/image arrows, light source; 960 px)",
+      "source": "Local fine-tuned Ultralytics YOLO checkpoint from optics-sim; classes in models/optics_data.yaml",
+      "license": "Ultralytics AGPL-3.0 / applicable Enterprise terms"
+    },
+    {
+      "path": "models/sam2/sam2.1_hiera_tiny.pt",
+      "bytes": 156008466,
+      "sha256": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
+      "role": "SAM 2.1 (Hiera tiny) segmenter for movable optics parts",
+      "source": "https://github.com/facebookresearch/sam2",
+      "license": "Apache-2.0"
+    }
+  ]
+}
