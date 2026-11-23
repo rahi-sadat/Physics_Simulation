@@ -1,0 +1,84 @@
+.ph {
+  min-height: 100dvh;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  max-width: 480px;
+  margin: 0 auto;
+}
+.ph-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+.ph-card {
+  display: grid;
+  gap: 16px;
+  padding: 24px 16px;
+  border-radius: var(--r-2xl);
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  animation: rise-card 500ms var(--ease);
+}
+@keyframes rise-card {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.ph-big {
+  position: relative;
+  width: 100%;
+  min-height: 56px;
+}
+.ph-big input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.ph-card img {
+  width: 100%;
+  max-height: 50dvh;
+  object-fit: contain;
+  border-radius: var(--r-lg);
+  background: #fff;
+}
+.ph-progress {
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.ph-progress i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 300ms var(--ease);
+}
+.ph-check {
+  width: 64px;
+  height: 64px;
+  justify-self: center;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ph-check path {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: draw 600ms var(--ease) 150ms forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ph-note {
+  text-align: center;
+}
