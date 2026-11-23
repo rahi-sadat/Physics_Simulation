@@ -1,0 +1,60 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+*.pt
+*.pth
+*.onnx
+*.npz
+*.ckpt
+*.safetensors
+# Runtime models are distributed with Git LFS; training outputs remain local.
+!models/**/*.pt
+!models/**/*.pth
+!models/**/*.onnx
+models/orientation.json
+models/v3/
+data/raw/
+data/merged/
+data/corrections/
+data/tmp/
+data/generated*/
+data/prelabels/
+docs/recon_samples/
+docs/environment.json
+docs/smoke_first.json
+docs/ocr_diagnostic.json
+docs/browser*.png
+.cache/
+*.log
+*.zip
+# The shared config.local.yaml contains portable runtime settings, no credentials.
+.env
+.env.*
+!.env.example
+*.egg-info/
+/test-results/
+# Mechanics real data/gold are HUMAN-supplied and never committed.
+data/real_pool/**
+!data/real_pool/README.md
+data/eval/mechanics/**
+!data/eval/mechanics/README.md
+!data/eval/mechanics/printed/
+!data/eval/mechanics/printed/README.md
+!data/eval/mechanics/handwritten/
+!data/eval/mechanics/handwritten/README.md
+# Living Physics
+.venv-sam/
+frontend/.vite/
+# Optics evaluation runs (126 MB of scans/renders) and dataset archives ship as
+# GitHub Release assets: tools/fetch_datasets.ps1 downloads and unpacks them.
+data/eval/optics/**
+!data/eval/optics/README.md
+data/datasets/**
+!data/datasets/README.md
+dist-data/
