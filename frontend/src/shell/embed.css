@@ -1,0 +1,116 @@
+/* Lab inside the page explorer.
+   overlay: only the live simulation, transparent around it, so it sits on the printed page.
+   overlay + slot open: the simulation keeps its place; parameters and worked solution appear beside it.
+   focus: the full workspace without the standalone header. */
+
+html[data-embed] body {
+  min-width: 0;
+}
+html[data-embed] #app > header,
+html[data-embed] #app > .intro,
+html[data-embed] #app > footer {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------- overlay: circuit */
+html[data-embed="overlay"],
+html[data-embed="overlay"] body {
+  background: transparent !important;
+  overflow: hidden;
+  margin: 0;
+}
+html[data-embed="overlay"][data-domain="circuit"] main.layout {
+  display: block !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+}
+html[data-embed="overlay"][data-domain="circuit"] main.layout > aside,
+html[data-embed="overlay"][data-domain="circuit"] section.center > :not(.panel),
+html[data-embed="overlay"][data-domain="circuit"] section.center > .panel > :not(.stage-area) {
+  display: none !important;
+}
+html[data-embed="overlay"][data-domain="circuit"] section.center > .panel {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+html[data-embed="overlay"][data-domain="circuit"] .stage-area {
+  padding: 0 !important;
+  min-height: 0 !important;
+  background: transparent !important;
+  overflow: hidden !important;
+  display: block !important;
+}
+html[data-embed="overlay"][data-domain="circuit"] .canvas-shell {
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* ---------------------------------------------------------------- overlay: mechanics */
+html[data-embed="overlay"][data-domain="mechanics"] .mechanics-workspace {
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+  background: transparent !important;
+}
+html[data-embed="overlay"][data-domain="mechanics"] .mechanics-workspace > h1,
+html[data-embed="overlay"][data-domain="mechanics"] .mech-main > :not(.mech-viewport),
+html[data-embed="overlay"][data-domain="mechanics"] .mech-side {
+  display: none !important;
+}
+html[data-embed="overlay"][data-domain="mechanics"] .mech-shell {
+  display: block !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+html[data-embed="overlay"][data-domain="mechanics"] .mech-main {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-embed="overlay"][data-domain="mechanics"] .mech-viewport {
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+/* ---------------------------------------------------------------- overlay with slot open */
+html[data-embed="overlay"][data-slot="open"],
+html[data-embed="overlay"][data-slot="open"] body {
+  overflow: hidden;
+}
+html[data-embed="overlay"][data-slot="open"][data-domain="circuit"] main.layout {
+  display: grid !important;
+  grid-template-columns: var(--fig-w, 60%) minmax(0, 1fr);
+  height: 100vh;
+}
+html[data-embed="overlay"][data-slot="open"][data-domain="circuit"] main.layout > aside.right {
+  display: block !important;
+  overflow: auto;
+  height: 100vh;
+  padding: 12px !important;
+  background: var(--bg, #fff);
+}
+html[data-embed="overlay"][data-slot="open"][data-domain="mechanics"] .mech-shell {
+  display: grid !important;
+  grid-template-columns: var(--fig-w, 60%) minmax(0, 1fr);
+  height: 100vh;
+}
+html[data-embed="overlay"][data-slot="open"][data-domain="mechanics"] .mech-side {
+  display: block !important;
+  overflow: auto;
+  height: 100vh;
+  padding: 12px !important;
+}
+html[data-embed="overlay"][data-slot="open"][data-domain="mechanics"] .mech-main > .mech-playback {
+  display: flex !important;
+}
+
+/* ---------------------------------------------------------------- focus */
+html[data-embed="focus"] #app > header {
+  display: none !important;
+}
