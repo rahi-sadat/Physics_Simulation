@@ -1,0 +1,774 @@
+{
+  "version": 1,
+  "domain": "mechanics",
+  "image": {
+    "path": "table_pulley_mirrored.png",
+    "width": 800,
+    "height": 520
+  },
+  "archetype": "table_pulley",
+  "frame": {
+    "gravity": [
+      0.0,
+      1.0
+    ],
+    "px_per_m": {
+      "number": 100.0,
+      "unit": "px/m",
+      "status": "assumed",
+      "source": "prior",
+      "confidence": 1.0
+    },
+    "paper_color": "#fffef7",
+    "ink_color": "#202c3a",
+    "stroke_px": 2.0
+  },
+  "bodies": [
+    {
+      "id": "B1",
+      "type": "block",
+      "bbox": [
+        490.0,
+        220.0,
+        550.0,
+        260.0
+      ],
+      "mask": [
+        [
+          550.0,
+          220.0
+        ],
+        [
+          490.0,
+          220.0
+        ],
+        [
+          490.0,
+          260.0
+        ],
+        [
+          550.0,
+          260.0
+        ]
+      ],
+      "anchor": [
+        520.0,
+        240.0
+      ],
+      "label_ids": [
+        "label_B1"
+      ],
+      "mass": {
+        "number": 2.0,
+        "unit": "kg",
+        "status": "given",
+        "source": "user",
+        "confidence": 1.0
+      },
+      "radius_m": null,
+      "on_surface": "S1",
+      "initial": {
+        "position": {
+          "x": {
+            "number": -0.0,
+            "unit": "m",
+            "status": "given",
+            "source": "user",
+            "confidence": 1.0
+          },
+          "y": {
+            "number": 0.0,
+            "unit": "m",
+            "status": "given",
+            "source": "user",
+            "confidence": 1.0
+          }
+        },
+        "velocity": {
+          "x": {
+            "number": -0.0,
+            "unit": "m/s",
+            "status": "given",
+            "source": "user",
+            "confidence": 1.0
+          },
+          "y": {
+            "number": 0.0,
+            "unit": "m/s",
+            "status": "given",
+            "source": "user",
+            "confidence": 1.0
+          }
+        }
+      }
+    },
+    {
+      "id": "B2",
+      "type": "block",
+      "bbox": [
+        160.0,
+        340.0,
+        220.0,
+        380.0
+      ],
+      "mask": [
+        [
+          220.0,
+          340.0
+        ],
+        [
+          160.0,
+          340.0
+        ],
+        [
+          160.0,
+          380.0
+        ],
+        [
+          220.0,
+          380.0
+        ]
+      ],
+      "anchor": [
+        190.0,
+        360.0
+      ],
+      "label_ids": [
+        "label_B2"
+      ],
+      "mass": {
+        "number": 1.0,
+        "unit": "kg",
+        "status": "given",
+        "source": "user",
+        "confidence": 1.0
+      },
+      "radius_m": null,
+      "on_surface": null,
+      "initial": {
+        "position": {
+          "x": {
+            "number": -3.3,
+            "unit": "m",
+            "status": "given",
+            "source": "user",
+            "confidence": 1.0
+          },
+          "y": {
+            "number": 1.2,
+            "unit": "m",
+            "status": "given",
+            "source": "user",
+            "confidence": 1.0
+          }
+        },
+        "velocity": {
+          "x": {
+            "number": -0.0,
+            "unit": "m/s",
+            "status": "given",
+            "source": "user",
+            "confidence": 1.0
+          },
+          "y": {
+            "number": 0.0,
+            "unit": "m/s",
+            "status": "given",
+            "source": "user",
+            "confidence": 1.0
+          }
+        }
+      }
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "S1",
+      "type": "floor",
+      "polyline": [
+        [
+          730.0,
+          260.0
+        ],
+        [
+          220.0,
+          260.0
+        ]
+      ],
+      "angle_deg": null,
+      "length_m": null,
+      "mu_s": {
+        "number": 0.15,
+        "unit": "1",
+        "status": "given",
+        "source": "user",
+        "confidence": 1.0
+      },
+      "mu_k": {
+        "number": 0.1,
+        "unit": "1",
+        "status": "given",
+        "source": "user",
+        "confidence": 1.0
+      }
+    },
+    {
+      "id": "S2",
+      "type": "floor",
+      "polyline": [
+        [
+          220.0,
+          480.0
+        ],
+        [
+          50.0,
+          480.0
+        ]
+      ],
+      "angle_deg": null,
+      "length_m": null,
+      "mu_s": {
+        "number": 0.0,
+        "unit": "1",
+        "status": "given",
+        "source": "user",
+        "confidence": 1.0
+      },
+      "mu_k": {
+        "number": 0.0,
+        "unit": "1",
+        "status": "given",
+        "source": "user",
+        "confidence": 1.0
+      }
+    },
+    {
+      "id": "S3",
+      "type": "wall",
+      "polyline": [
+        [
+          220.0,
+          260.0
+        ],
+        [
+          220.0,
+          480.0
+        ]
+      ],
+      "angle_deg": null,
+      "length_m": null,
+      "mu_s": {
+        "number": 0.0,
+        "unit": "1",
+        "status": "given",
+        "source": "user",
+        "confidence": 1.0
+      },
+      "mu_k": {
+        "number": 0.0,
+        "unit": "1",
+        "status": "given",
+        "source": "user",
+        "confidence": 1.0
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "L1",
+      "type": "rope",
+      "a": {
+        "ref": "B1",
+        "point": [
+          490.0,
+          240.0
+        ]
+      },
+      "b": {
+        "ref": "B2",
+        "point": [
+          190.0,
+          340.0
+        ]
+      },
+      "polyline": [
+        [
+          490.0,
+          240.0
+        ],
+        [
+          220.0,
+          240.0
+        ],
+        [
+          218.822205527228,
+          240.0231289127783
+        ],
+        [
+          217.6462271281647,
+          240.09247998800618
+        ],
+        [
+          216.4738780762649,
+          240.20794629135221
+        ],
+        [
+          215.30696604879313,
+          240.36934978214586
+        ],
+        [
+          214.1472903395162,
+          240.57644158790308
+        ],
+        [
+          212.99663908432285,
+          240.8289023880697
+        ],
+        [
+          211.85678650404782,
+          241.1263429063906
+        ],
+        [
+          210.72949016875157,
+          241.4683045111454
+        ],
+        [
+          209.61648828767522,
+          241.85425992232547
+        ],
+        [
+          208.51949702904733,
+          242.2836140246614
+        ],
+        [
+          207.44020787387717,
+          242.75570478524756
+        ],
+        [
+          206.38028500781354,
+          243.26980427434896
+        ],
+        [
+          205.34136275509138,
+          243.82511978781608
+        ],
+        [
+          204.3250430585215,
+          244.42079506937722
+        ],
+        [
+          203.33289300941192,
+          245.05591163092365
+        ],
+        [
+          202.36644243122578,
+          245.72949016875157
+        ],
+        [
+          201.42718152070495,
+          246.44049207357764
+        ],
+        [
+          200.5165585500945,
+          247.18782103199908
+        ],
+        [
+          199.63597763401174,
+          247.97032471692944
+        ],
+        [
+          198.78679656440363,
+          248.78679656440357
+        ],
+        [
+          197.97032471692944,
+          249.63597763401174
+        ],
+        [
+          197.18782103199908,
+          250.5165585500945
+        ],
+        [
+          196.44049207357762,
+          251.42718152070498
+        ],
+        [
+          195.72949016875157,
+          252.3664424312258
+        ],
+        [
+          195.05591163092367,
+          253.33289300941192
+        ],
+        [
+          194.42079506937728,
+          254.32504305852154
+        ],
+        [
+          193.8251197878161,
+          255.34136275509135
+        ],
+        [
+          193.26980427434899,
+          256.3802850078136
+        ],
+        [
+          192.75570478524753,
+          257.44020787387717
+        ],
+        [
+          192.28361402466135,
+          258.51949702904733
+        ],
+        [
+          191.85425992232547,
+          259.6164882876752
+        ],
+        [
+          191.46830451114545,
+          260.72949016875157
+        ],
+        [
+          191.12634290639062,
+          261.85678650404776
+        ],
+        [
+          190.82890238806965,
+          262.99663908432285
+        ],
+        [
+          190.5764415879031,
+          264.14729033951613
+        ],
+        [
+          190.36934978214583,
+          265.3069660487931
+        ],
+        [
+          190.2079462913522,
+          266.4738780762649
+        ],
+        [
+          190.09247998800618,
+          267.64622712816464
+        ],
+        [
+          190.02312891277836,
+          268.82220552722794
+        ],
+        [
+          190.0,
+          270.0
+        ],
+        [
+          190.0,
+          340.0
+        ]
+      ],
+      "length_m": null,
+      "k": null,
+      "rest_length_m": null,
+      "coils": null,
+      "damping": null
+    }
+  ],
+  "pulleys": [
+    {
+      "id": "P1",
+      "center": [
+        220.0,
+        270.0
+      ],
+      "radius_px": 30.0,
+      "mass": null
+    }
+  ],
+  "forces": [],
+  "annotations": [
+    {
+      "id": "title",
+      "type": "label",
+      "geometry": {
+        "points": [],
+        "bbox": [
+          40.0,
+          16.0,
+          780.0,
+          40.0
+        ],
+        "text": "SYNTHETIC / AUTHORED: table pulley, mirrored",
+        "radius_px": null,
+        "start_deg": null,
+        "end_deg": null
+      },
+      "text_id": null,
+      "bound_to": null
+    },
+    {
+      "id": "label_B1",
+      "type": "label",
+      "geometry": {
+        "points": [],
+        "bbox": [
+          498.0,
+          232.0,
+          538.0,
+          252.0
+        ],
+        "text": "2 kg",
+        "radius_px": null,
+        "start_deg": null,
+        "end_deg": null
+      },
+      "text_id": null,
+      "bound_to": null
+    },
+    {
+      "id": "label_B2",
+      "type": "label",
+      "geometry": {
+        "points": [],
+        "bbox": [
+          168.0,
+          352.0,
+          208.0,
+          372.0
+        ],
+        "text": "1 kg",
+        "radius_px": null,
+        "start_deg": null,
+        "end_deg": null
+      },
+      "text_id": null,
+      "bound_to": null
+    },
+    {
+      "id": "param_mu",
+      "type": "label",
+      "geometry": {
+        "points": [],
+        "bbox": [
+          10.0,
+          65.0,
+          230.0,
+          86.0
+        ],
+        "text": "mu: 0.1 1",
+        "radius_px": null,
+        "start_deg": null,
+        "end_deg": null
+      },
+      "text_id": null,
+      "bound_to": "surfaces.S1.mu_k"
+    },
+    {
+      "id": "param_mu_static",
+      "type": "label",
+      "geometry": {
+        "points": [],
+        "bbox": [
+          10.0,
+          88.0,
+          230.0,
+          109.0
+        ],
+        "text": "mu_static: 0.15 1",
+        "radius_px": null,
+        "start_deg": null,
+        "end_deg": null
+      },
+      "text_id": null,
+      "bound_to": "surfaces.S1.mu_s"
+    }
+  ],
+  "repairs": [
+    {
+      "surface_or_line_id": "S1",
+      "segments": [
+        [
+          [
+            555.0,
+            260.0
+          ],
+          [
+            485.0,
+            260.0
+          ]
+        ],
+        [
+          [
+            258.0,
+            260.0
+          ],
+          [
+            220.0,
+            260.0
+          ]
+        ]
+      ]
+    },
+    {
+      "surface_or_line_id": "S3",
+      "segments": [
+        [
+          [
+            220.0,
+            335.0
+          ],
+          [
+            220.0,
+            385.0
+          ]
+        ],
+        [
+          [
+            220.0,
+            260.0
+          ],
+          [
+            220.0,
+            308.0
+          ]
+        ]
+      ]
+    }
+  ],
+  "constants": {
+    "g": {
+      "number": 9.81,
+      "unit": "m/s^2",
+      "status": "assumed",
+      "source": "prior",
+      "confidence": 0.0
+    }
+  },
+  "params": {
+    "initial_speed": {
+      "number": 0.0,
+      "unit": "m/s",
+      "status": "given",
+      "source": "user",
+      "confidence": 1.0
+    },
+    "direction": {
+      "number": -1.0,
+      "unit": "1",
+      "status": "given",
+      "source": "user",
+      "confidence": 1.0
+    }
+  },
+  "bindings": [
+    {
+      "id": "mu",
+      "path": "surfaces.S1.mu_k",
+      "class": "physics",
+      "control": {
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.01,
+        "unit": "1",
+        "locked": false
+      },
+      "labels": [
+        "param_mu"
+      ],
+      "handle": null,
+      "drives": [
+        "layout",
+        "solver",
+        "label"
+      ]
+    },
+    {
+      "id": "mu_static",
+      "path": "surfaces.S1.mu_s",
+      "class": "physics",
+      "control": {
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.01,
+        "unit": "1",
+        "locked": false
+      },
+      "labels": [
+        "param_mu_static"
+      ],
+      "handle": null,
+      "drives": [
+        "layout",
+        "solver",
+        "label"
+      ]
+    },
+    {
+      "id": "mass_B1",
+      "path": "bodies.B1.mass",
+      "class": "physics",
+      "control": {
+        "min": 0.1,
+        "max": 10.0,
+        "step": 0.1,
+        "unit": "kg",
+        "locked": false
+      },
+      "labels": [
+        "label_B1"
+      ],
+      "handle": null,
+      "drives": [
+        "layout",
+        "solver",
+        "label"
+      ]
+    },
+    {
+      "id": "mass_B2",
+      "path": "bodies.B2.mass",
+      "class": "physics",
+      "control": {
+        "min": 0.1,
+        "max": 10.0,
+        "step": 0.1,
+        "unit": "kg",
+        "locked": false
+      },
+      "labels": [
+        "label_B2"
+      ],
+      "handle": null,
+      "drives": [
+        "layout",
+        "solver",
+        "label"
+      ]
+    },
+    {
+      "id": "g",
+      "path": "constants.g",
+      "class": "physics",
+      "control": {
+        "min": 0.1,
+        "max": 20.0,
+        "step": 0.01,
+        "unit": "m/s^2",
+        "locked": false
+      },
+      "labels": [],
+      "handle": null,
+      "drives": [
+        "layout",
+        "solver",
+        "label"
+      ]
+    }
+  ],
+  "constraints": [],
+  "warnings": [],
+  "meta": {
+    "language": "en",
+    "style": "printed",
+    "provenance": "authored",
+    "region": null
+  }
+}
