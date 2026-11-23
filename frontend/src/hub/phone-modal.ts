@@ -21,7 +21,7 @@ export async function openPhoneModal(onDoc: (doc: DocSummary) => void) {
     <div class="qr"><canvas aria-label="QR code for the phone upload page"></canvas><i class="qr-scan"></i></div>
     <div class="url-box" data-url>Preparing a private link…</div>
     <div class="waiting"><i class="pulse"></i><span data-status>Waiting for a photo</span></div>
-    <div class="note-box" data-lan hidden>Your phone can only reach this computer when the lab is started for your Wi-Fi. Close the lab and start it with <code>python manage.py serve --lan</code>, or run <code>run.ps1 -Lan</code>. Phone and computer must be on the same network.</div>`;
+    <div class="note-box" data-lan hidden>Your phone can only reach this computer when the lab is started for your Wi-Fi. Close the lab and start it again with <code>run.ps1 -Lan</code>. Phone and computer must be on the same network.</div>`;
   document.body.append(scrim, modal);
   requestAnimationFrame(() => scrim.classList.add("on"));
   let open = true;

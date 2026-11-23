@@ -165,7 +165,7 @@ tools/            setup and dataset scripts
 | `models/ocr/easyocr/bengali.pth` | Bengali text recognition |
 | `models/sam2/sam2.1_hiera_tiny.pt` | SAM 2.1 segmentation |
 
-`python manage.py doctor` checks every model against the sizes and SHA-256 hashes in
+`.\.venv\Scripts\python.exe manage.py doctor` checks every model against the sizes and SHA-256 hashes in
 `models/manifest.json`. Licenses and notices are in `models/NOTICE.md` and
 `models/licenses/`.
 
@@ -181,7 +181,9 @@ overrides (no credentials). Useful environment variables:
 | `OPTICS_SAM=0` | Turn SAM 2 off |
 | `CIRCUIT_OCR_BACKEND` | `hybrid` (default) or `legacy` OCR |
 
-`python manage.py serve --port 8001` serves on another port.
+`.\.venv\Scripts\python.exe manage.py serve --port 8001` serves on another port.
+Use the project's `.venv` Python for every `manage.py` command: it runs its steps with
+the interpreter that started it, and the system Python lacks the project's packages.
 
 ## Tests
 
@@ -193,14 +195,14 @@ overrides (no credentials). Useful environment variables:
 cd frontend; npm run test:all
 ```
 
-Browser tests run against a running server: `python manage.py browser`.
+Browser tests run against a running server: `.\.venv\Scripts\python.exe manage.py browser`.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 | --- | --- |
 | "Checkpoint is incompatible" or tiny model files | Models were cloned without LFS: run `git lfs install` then `git lfs pull` |
-| "Only one usage of each socket address" | Another server uses port 8000: stop it, or `python manage.py serve --port 8001` |
+| "Only one usage of each socket address" | Another server uses port 8000: stop it, or `.\.venv\Scripts\python.exe manage.py serve --port 8001` |
 | "OpenBLAS error: Memory allocation still failed" | Too little free memory: run only one copy of the app and close heavy programs |
 | An old page appears | Press Ctrl + Shift + R |
 | Setup fails installing PyTorch | The clone path is too long: clone to a short path such as `D:\lp` |
