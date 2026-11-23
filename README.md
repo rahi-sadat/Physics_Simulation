@@ -1,1 +1,219 @@
-# Physics_Simulation
+# Living Physics
+
+**Your textbook diagrams, moving.**
+
+Upload a textbook page, a PDF chapter or a photo from your phone. Living Physics
+finds every diagram on the page, works out whether it is a circuit, an optics setup
+or a mechanics problem, reads its printed labels and values, and turns it into a live
+simulation drawn right on top of the printed figure. One click opens the figure's
+parameters and the worked formula; another opens it on its own canvas to explore.
+
+Everything runs locally on your computer. Uploads stay in memory and are never sent
+anywhere.
+
+---
+
+## What students can do
+
+* **Drop a whole page.** Pages with several figures and paragraphs of text work.
+  Each figure is found, labelled with its physics domain and brought to life in place.
+* **Upload a PDF chapter.** Every page is available from the page rail on the left.
+* **Move the physics.** Drag the object in front of a lens, the bob of a pendulum or
+  a value slider, and the simulation, the drawing and the numbers update together.
+* **Open the slot.** The sliders icon on a live figure opens its parameters, readouts
+  and the worked solution step by step.
+* **Open the focus canvas.** The focus icon gives the figure the whole screen.
+* **Send from a phone.** Press **Phone camera**, scan the QR code, take a photo of a
+  diagram, and it opens on the computer.
+* **English and Bangla.** Printed and handwritten labels in both scripts are read, and
+  the workspaces switch language and digits.
+
+Values that cannot be read are never hidden: they are marked as assumed or inferred,
+with their confidence, so the student can confirm or correct them.
+
+## Physics covered
+
+| Domain | Figures | Simulation and formulas |
+| --- | --- | --- |
+| **Electric circuits** | Resistors, DC sources, capacitors, switches; series, parallel and mixed networks | Modified nodal analysis: node voltages, branch currents, power balance, equivalent resistance, RC transients, animated current flow, step-by-step reduction |
+| **Ray optics** | Convex and concave lenses, concave, convex and plane mirrors, refraction at a plane surface, glass slabs, prisms, total internal reflection | Lens and mirror formula, magnification, Snell's law, lateral shift, prism deviation; real-is-positive and New Cartesian sign conventions; principal rays redrawn on the print |
+| **Mechanics** | Pendulums, blocks and rolling bodies on inclines, single, Atwood, table and incline pulleys, spring–mass systems, projectiles, 1-D collisions | Exact equations of motion integrated in time, force arrows, energy and motion readouts, worked solutions |
+
+## How a figure becomes a simulation
+
+```
+page or PDF ─▶ find figures ─▶ route to domain ─▶ detect parts ─▶ read labels ─▶ associate
+                                                                                      │
+                     live overlay on the page ◀─ simulate + formulas ◀─ segment ◀─────┘
+```
+
+1. **Find figures.** Ink is grouped into figures; long strokes seed a figure and
+   nearby labels join it, while paragraph text never does.
+2. **Route.** Each figure is scored by three detectors (circuit, optics, mechanics);
+   the domain whose own objects are found with the most confidence wins. The student
+   can switch it.
+3. **Detect parts.** YOLO detectors trained for each domain locate resistors, sources,
+   lenses, mirrors, prisms, object and image arrows, blocks, pulleys, bobs and more.
+4. **Read labels.** RapidOCR (English and numbers) and a Bengali recognizer read every
+   printed or handwritten label, on a fixed time budget.
+5. **Associate.** Each value is matched to the part it describes (R₁ = 10 Ω,
+   f = 15 cm, θ = 15°), with explicit reasons for every rejected candidate.
+6. **Segment.** SAM 2.1 cuts out the parts a student can move (optics), so the
+   printed drawing itself moves instead of a cartoon replacement.
+7. **Simulate.** The domain engine solves and animates the scene and shows its formulas.
+
+## Requirements
+
+* Windows 10 or 11
+* [Git for Windows](https://git-scm.com/download/win) (includes Git LFS)
+* [Python 3.12](https://www.python.org/downloads/) with the `py` launcher
+* [Node.js 22.12 or newer](https://nodejs.org/)
+* About 7 GB of free disk on the drive you clone to, and 8 GB of RAM or more
+* Optional: an NVIDIA GPU for faster SAM 2 segmentation
+
+## Getting started
+
+Clone with Git LFS (the trained models are stored with LFS), into a short path on a
+drive with enough space:
+
+```powershell
+git lfs install
+```
+
+```powershell
+git clone https://github.com/rahi-sadat/Physics_Simulation.git D:\lp
+```
+
+```powershell
+cd D:\lp; powershell -ExecutionPolicy Bypass -File .\run.ps1
+```
+
+The first run checks every model, creates the Python environment, installs the
+pinned dependencies, builds the frontend and starts the server. Later runs start
+straight away. Open <http://127.0.0.1:8000>.
+
+### Phone camera
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run.ps1 -Lan
+```
+
+Then press **Phone camera** in the app and scan the QR code. Phone and computer must
+be on the same Wi-Fi; allow Python on private networks if Windows asks. In this mode
+other devices can reach only the photo upload page, nothing else.
+
+### Optional: SAM 2 segmentation
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\setup_sam.ps1
+```
+
+Add `-Cpu` on a computer without an NVIDIA GPU. Without SAM 2, optics uses classical
+segmentation and everything else works the same.
+
+### Optional: training and evaluation data
+
+The datasets are published as a GitHub Release, not in git. With the
+[GitHub CLI](https://cli.github.com/) signed in:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\fetch_datasets.ps1
+```
+
+## Pages in the app
+
+| Address | What it is |
+| --- | --- |
+| `/` | Page explorer: upload, live overlays, slot and focus canvas |
+| `/lab.html` | Circuit and mechanics workspaces (also used inside the focus canvas) |
+| `/optics/` | Augmented optics view with a library of textbook figures |
+| `/phone.html` | Phone capture page (opened from the QR code) |
+
+## Project structure
+
+```
+backend/
+  app/            FastAPI server, analysis jobs, LAN guard
+  core/           image decoding, hybrid OCR workers, model leases, shared config
+  domains/
+    circuit/      detection, wire tracing, label association, MNA solver
+    mechanics/    perception, scene understanding, parameters
+    optics/       optical elements, axis and prism geometry, ray vectorizer, SAM 2 worker
+  page/           page store, multi-figure layout, domain routing, phone hand-off
+  tests/          backend test suites
+  tools/          training, evaluation and dataset tools
+frontend/
+  src/hub/        page explorer (home, explorer, slot, focus canvas, phone modal)
+  src/phone/      phone capture page
+  src/domains/    circuit and mechanics workspaces
+  src/shell/      shared workspace shell and the embed bridge
+  public/optics/  augmented optics view, ray engines, textbook library
+models/           trained detectors, OCR models, SAM 2.1 checkpoint (Git LFS)
+fixtures/         test pages and circuits
+docs/             design notes and measured results
+tools/            setup and dataset scripts
+```
+
+## Models
+
+| File | Purpose |
+| --- | --- |
+| `models/v2_original.pt` | Circuit component detector |
+| `models/mechanics.pt` | Mechanics detector (21 classes, 960 px) |
+| `models/optics.pt` | Optics detector (lenses, mirrors, prism, object and image arrows, light source) |
+| `models/ocr/rapidocr/*.onnx` | Text detection, orientation and English/number recognition |
+| `models/ocr/easyocr/bengali.pth` | Bengali text recognition |
+| `models/sam2/sam2.1_hiera_tiny.pt` | SAM 2.1 segmentation |
+
+`python manage.py doctor` checks every model against the sizes and SHA-256 hashes in
+`models/manifest.json`. Licenses and notices are in `models/NOTICE.md` and
+`models/licenses/`.
+
+## Configuration
+
+Defaults live in `config.example.yaml`; `config.local.yaml` holds shared local
+overrides (no credentials). Useful environment variables:
+
+| Variable | Effect |
+| --- | --- |
+| `CIRCUIT_MODEL`, `OPTICS_MODEL` | Use different detector weights |
+| `SAM2_PYTHON`, `SAM2_ROOT`, `SAM2_CHECKPOINT` | Point to another SAM 2 environment |
+| `OPTICS_SAM=0` | Turn SAM 2 off |
+| `CIRCUIT_OCR_BACKEND` | `hybrid` (default) or `legacy` OCR |
+
+`python manage.py serve --port 8001` serves on another port.
+
+## Tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest backend/tests
+```
+
+```powershell
+cd frontend; npm run test:all
+```
+
+Browser tests run against a running server: `python manage.py browser`.
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| "Checkpoint is incompatible" or tiny model files | Models were cloned without LFS: run `git lfs install` then `git lfs pull` |
+| "Only one usage of each socket address" | Another server uses port 8000: stop it, or `python manage.py serve --port 8001` |
+| "OpenBLAS error: Memory allocation still failed" | Too little free memory: run only one copy of the app and close heavy programs |
+| An old page appears | Press Ctrl + Shift + R |
+| Setup fails installing PyTorch | The clone path is too long: clone to a short path such as `D:\lp` |
+| The phone cannot connect | Start with `run.ps1 -Lan`, use the same Wi-Fi, allow Python through the firewall |
+
+## Privacy
+
+Uploads live in memory and expire after an hour. Nothing is uploaded to any service.
+Saving corrections for training is off unless the student opts in.
+
+## Notes
+
+Recognition can be wrong, especially on small, blurred or handwritten diagrams.
+Every value the app could not read with confidence is shown as assumed or inferred,
+and connections can be fixed in the workspace's Edit mode. A simulation is a model of
+the figure as read, so check it against the problem before relying on the result.
