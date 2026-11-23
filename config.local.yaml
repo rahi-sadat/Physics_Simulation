@@ -1,0 +1,3 @@
+mechanics:
+  weights: models/mechanics.pt
+  validation_status: synthetic_only
