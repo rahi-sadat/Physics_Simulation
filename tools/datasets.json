@@ -1,0 +1,28 @@
+{
+  "release": "data-2026-11-23",
+  "archives": [
+    {
+      "file": "generated_mechanics.zip",
+      "source": "data/generated_mechanics/*",
+      "unpack_to": "data/generated_mechanics",
+      "note": "Synthetic mechanics detector training sets (v2, v2-rebox, v3)."
+    },
+    {
+      "file": "real_pool_mechanics_cvat60.zip",
+      "source": "data/real_pool/*",
+      "unpack_to": "data/real_pool",
+      "note": "60 reviewed real mechanics figures with CVAT labels. Textbook scans: keep the repository private."
+    },
+    {
+      "file": "optics_eval.zip",
+      "source": "data/eval/optics/*",
+      "unpack_to": "data/eval/optics",
+      "note": "Optics per-image detections, OCR, geometry, scenes and renders."
+    },
+    {
+      "file": "mechanics_annotated_from_cvat_20261120.zip",
+      "copy": "data/datasets/mechanics_annotated_from_cvat_20261120.zip",
+      "note": "Original CVAT export."
+    }
+  ]
+}
