@@ -18,6 +18,9 @@ export interface Region {
 }
 
 const REACH = 48;
+/** A stroke is continued across a hole only over a short gap: dark hatching or text
+ * on both far sides of a large hole is not one line passing behind the body. */
+const STROKE_GAP = 40;
 const INK_DELTA = 60;
 const CONTINUE_DELTA = 70;
 
@@ -25,27 +28,30 @@ function luminance(p: Uint8ClampedArray, i: number) {
   return (p[i] * 299 + p[i + 1] * 587 + p[i + 2] * 114) / 1000;
 }
 
-/** Paper luminance from the image border, as the renderer's style measurement does. */
+/** Paper luminance: the dominant brightness of the page. Sampled over the whole image
+ * (paper is most of a diagram), not its border: a photographed book's border is the
+ * table or the page edge, far darker than the paper the figure is printed on. */
 export function paperLuminance(
   p: Uint8ClampedArray,
   width: number,
   height: number,
 ) {
-  const samples: number[] = [];
-  for (let x = 0; x < width; x += Math.max(1, Math.floor(width / 64))) {
-    samples.push(
-      luminance(p, x * 4),
-      luminance(p, ((height - 1) * width + x) * 4),
-    );
+  const histogram = new Float64Array(256);
+  const step = Math.max(1, Math.floor(Math.sqrt((width * height) / 40000)));
+  for (let y = 0; y < height; y += step)
+    for (let x = 0; x < width; x += step)
+      histogram[Math.round(luminance(p, (y * width + x) * 4))]++;
+  let best = 255,
+    bestCount = -1;
+  for (let v = 60; v < 256; v++) {
+    let count = 0;
+    for (let d = -4; d <= 4; d++) count += histogram[Math.min(255, Math.max(0, v + d))];
+    if (count > bestCount) {
+      bestCount = count;
+      best = v;
+    }
   }
-  for (let y = 0; y < height; y += Math.max(1, Math.floor(height / 64))) {
-    samples.push(
-      luminance(p, y * width * 4),
-      luminance(p, (y * width + width - 1) * 4),
-    );
-  }
-  samples.sort((a, b) => a - b);
-  return samples[Math.floor(samples.length / 2)] ?? 255;
+  return bestCount > 0 ? best : 255;
 }
 
 interface Sample {
@@ -72,7 +78,14 @@ function estimate(
   b: Sample | null,
 ): { rgb: [number, number, number]; ink: boolean } | null {
   if (!a && !b) return null;
-  if (a && b && a.ink && b.ink && similar(a, b)) {
+  if (
+    a &&
+    b &&
+    a.ink &&
+    b.ink &&
+    similar(a, b) &&
+    a.distance + b.distance <= STROKE_GAP
+  ) {
     return {
       rgb: [
         (a.rgb[0] + b.rgb[0]) / 2,
@@ -95,11 +108,95 @@ function estimate(
       ink: false,
     };
   }
-  const only = left ?? right ?? a ?? b;
-  return {
-    rgb: [...only!.rgb],
-    ink: only!.ink && !(left ?? right),
+  const only = left ?? right;
+  // Ink alone on the sides of a long gap says nothing about the paper inside.
+  if (!only) return null;
+  return { rgb: [...only.rgb], ink: false };
+}
+
+/** Fill pixels no row or column sample reached, from the outside in: each takes the
+ * mean of its already-known neighbours (paper preferred over ink). Large holes on
+ * shaded or stained paper keep its colour instead of a flat grey. */
+function diffuse(
+  p: Uint8ClampedArray,
+  width: number,
+  height: number,
+  region: Region,
+  output: Float32Array,
+  unknown: Uint8Array,
+  inkLimit: number,
+) {
+  const rw = region.width,
+    rh = region.height;
+  const known = (x: number, y: number) => {
+    if (x < 0 || y < 0 || x >= width || y >= height) return null;
+    const lx = x - region.x,
+      ly = y - region.y;
+    const inside = lx >= 0 && ly >= 0 && lx < rw && ly < rh;
+    if (inside && region.mask[ly * rw + lx]) {
+      if (unknown[ly * rw + lx]) return null;
+      const o = (ly * rw + lx) * 3;
+      return [output[o], output[o + 1], output[o + 2]];
+    }
+    const i = (y * width + x) * 4;
+    return [p[i], p[i + 1], p[i + 2]];
   };
+  let frontier: number[] = [];
+  for (let k = 0; k < unknown.length; k++) if (unknown[k]) frontier.push(k);
+  while (frontier.length) {
+    const next: number[] = [],
+      filled: [number, number[]][] = [],
+      inkOnly: [number, number[]][] = [];
+    for (const k of frontier) {
+      const x = region.x + (k % rw),
+        y = region.y + Math.floor(k / rw);
+      let paper = [0, 0, 0],
+        np = 0,
+        ink = [0, 0, 0],
+        ni = 0;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const c = known(x + dx, y + dy);
+          if (!c) continue;
+          const lum = (c[0] * 299 + c[1] * 587 + c[2] * 114) / 1000;
+          if (lum < inkLimit) {
+            ink = [ink[0] + c[0], ink[1] + c[1], ink[2] + c[2]];
+            ni++;
+          } else {
+            paper = [paper[0] + c[0], paper[1] + c[1], paper[2] + c[2]];
+            np++;
+          }
+        }
+      if (np) filled.push([k, paper.map((v) => v / np)]);
+      else {
+        // Wait for paper to reach this pixel from another side; ink spreads only
+        // when nothing else can (a hole enclosed by ink).
+        if (ni) inkOnly.push([k, ink.map((v) => v / ni)]);
+        next.push(k);
+      }
+    }
+    if (!filled.length && inkOnly.length) {
+      const done = new Set(inkOnly.map(([k]) => k));
+      filled.push(...inkOnly);
+      for (let i = next.length - 1; i >= 0; i--) if (done.has(next[i])) next.splice(i, 1);
+    }
+    if (!filled.length) {
+      // isolated from every known pixel (cannot happen for a bounded hole)
+      for (const k of next) {
+        unknown[k] = 0;
+        output.fill(255, k * 3, k * 3 + 3);
+      }
+      break;
+    }
+    for (const [k, rgb] of filled) {
+      unknown[k] = 0;
+      output[k * 3] = rgb[0];
+      output[k * 3 + 1] = rgb[1];
+      output[k * 3 + 2] = rgb[2];
+    }
+    frontier = next;
+  }
 }
 
 /** Fill the region's hole pixels in place from their surroundings. */
@@ -158,7 +255,8 @@ export function reconstruct(
     return null;
   };
   const output = new Float32Array(region.width * region.height * 3),
-    inked = new Uint8Array(region.width * region.height);
+    inked = new Uint8Array(region.width * region.height),
+    unknown = new Uint8Array(region.width * region.height);
   for (let y = region.y; y < region.y + region.height; y++)
     for (let x = region.x; x < region.x + region.width; x++) {
       if (!hole(x, y)) continue;
@@ -176,12 +274,17 @@ export function reconstruct(
             (row.rgb[1] + column.rgb[1]) / 2,
             (row.rgb[2] + column.rgb[2]) / 2,
           ];
-      } else rgb = (row ?? column)?.rgb ?? [paper, paper, paper];
+      } else {
+        const one = (row ?? column)?.rgb;
+        if (!one) unknown[(y - region.y) * region.width + (x - region.x)] = 1;
+        rgb = one ?? [paper, paper, paper];
+      }
       const o = ((y - region.y) * region.width + (x - region.x)) * 3;
       output[o] = rgb[0];
       output[o + 1] = rgb[1];
       output[o + 2] = rgb[2];
     }
+  diffuse(p, width, height, region, output, unknown, inkLimit);
   smoothPaper(output, inked, region);
   for (let y = region.y; y < region.y + region.height; y++)
     for (let x = region.x; x < region.x + region.width; x++) {
@@ -323,5 +426,50 @@ function smoothPaper(output: Float32Array, inked: Uint8Array, region: Region) {
         output[i * 3 + 1] = g / n;
         output[i * 3 + 2] = b / n;
       }
+  }
+}
+
+/** After a lift, the only ink allowed inside a vacated region is a static line passing
+ * beneath it (slope, floor, wall: `keep` is nonzero there, image-sized). Any other
+ * rebuilt ink (a smeared corner, hatching continued across) becomes paper again. */
+export function clearStrayInk(
+  p: Uint8ClampedArray,
+  width: number,
+  height: number,
+  region: Region,
+  keep: Uint8Array,
+  paper = paperLuminance(p, width, height),
+) {
+  // Anything clearly darker than paper (a smeared half-tone included) is not paper.
+  const inkLimit = paper - 20;
+  const unknown = new Uint8Array(region.width * region.height);
+  let any = false;
+  for (let y = 0; y < region.height; y++)
+    for (let x = 0; x < region.width; x++) {
+      const k = y * region.width + x;
+      if (!region.mask[k]) continue;
+      const gx = region.x + x,
+        gy = region.y + y;
+      if (keep[gy * width + gx]) continue;
+      if (luminance(p, (gy * width + gx) * 4) < inkLimit) {
+        unknown[k] = 1;
+        any = true;
+      }
+    }
+  if (!any) return;
+  const output = new Float32Array(region.width * region.height * 3);
+  for (let k = 0; k < unknown.length; k++) {
+    const i = ((region.y + Math.floor(k / region.width)) * width + region.x + (k % region.width)) * 4;
+    output[k * 3] = p[i];
+    output[k * 3 + 1] = p[i + 1];
+    output[k * 3 + 2] = p[i + 2];
+  }
+  diffuse(p, width, height, region, output, unknown.slice(), inkLimit);
+  for (let k = 0; k < unknown.length; k++) {
+    if (!unknown[k]) continue;
+    const i = ((region.y + Math.floor(k / region.width)) * width + region.x + (k % region.width)) * 4;
+    p[i] = output[k * 3];
+    p[i + 1] = output[k * 3 + 1];
+    p[i + 2] = output[k * 3 + 2];
   }
 }
