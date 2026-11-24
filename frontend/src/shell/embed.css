@@ -77,6 +77,11 @@ html[data-embed="overlay"][data-domain="mechanics"] .mech-viewport {
   border: 0 !important;
   border-radius: 0 !important;
 }
+html[data-embed="overlay"]:not([data-slot="open"])[data-domain="mechanics"] .mech-viewport {
+  background: transparent !important;
+  overflow: hidden !important;
+  max-height: none !important;
+}
 
 /* ---------------------------------------------------------------- overlay with slot open */
 html[data-embed="overlay"][data-slot="open"],
@@ -113,4 +118,98 @@ html[data-embed="overlay"][data-slot="open"][data-domain="mechanics"] .mech-main
 /* ---------------------------------------------------------------- focus */
 html[data-embed="focus"] #app > header {
   display: none !important;
+}
+
+/* ---------------------------------------------------------------- explorer look
+   The lab's own tokens mapped onto the page explorer's palette and type. */
+html[data-embed][data-hub-theme="dark"],
+html[data-embed][data-hub-theme="dark"][data-theme] {
+  --bg: #0d0d0f;
+  --paper: #181818;
+  --surface: #1f1f1f;
+  --ink: #f2f2f0;
+  --muted: #b4b4b0;
+  --line: #313131;
+  --accent: #4fd1c1;
+  --danger: #ff8a7a;
+  color-scheme: dark;
+}
+html[data-embed][data-hub-theme="light"],
+html[data-embed][data-hub-theme="light"][data-theme] {
+  --bg: #f7f7f5;
+  --paper: #ffffff;
+  --surface: #efefec;
+  --ink: #121212;
+  --muted: #4a4a47;
+  --line: #dcdcd7;
+  --accent: #0f8a7c;
+  --danger: #c0392b;
+  color-scheme: light;
+}
+html[data-embed] body,
+html[data-embed] .mechanics-workspace {
+  font-family: "Manrope Variable", "Segoe UI", "Noto Sans Bengali", sans-serif;
+}
+html[data-embed="focus"],
+html[data-embed="focus"] body,
+html[data-embed][data-slot="open"],
+html[data-embed][data-slot="open"] body {
+  background: var(--bg) !important;
+  color: var(--ink);
+}
+html[data-embed][data-slot="open"] .mech-main,
+html[data-embed][data-slot="open"] .mech-shell {
+  background: var(--bg) !important;
+}
+html[data-embed] .mechanics-workspace button,
+html[data-embed] .mechanics-workspace select,
+html[data-embed] .mechanics-workspace input:not([type="range"]):not([type="checkbox"]) {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: none;
+}
+html[data-embed] .mechanics-workspace button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+html[data-embed] .mechanics-workspace button:disabled {
+  opacity: 0.45;
+}
+html[data-embed] .mechanics-workspace input[type="range"],
+html[data-embed] .mechanics-workspace input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+html[data-embed] .mechanics-workspace section,
+html[data-embed] .mechanics-workspace .mech-side > *,
+html[data-embed] .mechanics-workspace .mech-main {
+  border-color: var(--line);
+}
+
+/* ---------------------------------------------------------------- whole figure in view
+   The figure fits the space it is given (width and height) instead of scrolling. */
+html[data-embed][data-domain="mechanics"] .mech-viewport {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: var(--bg);
+}
+html[data-embed="overlay"][data-slot="open"][data-domain="mechanics"] .mech-viewport {
+  max-height: calc(100vh - 132px) !important;
+  overflow: hidden;
+}
+html[data-embed="focus"][data-domain="mechanics"] .mech-viewport {
+  max-height: calc(100vh - 260px) !important;
+  min-height: 320px;
+}
+
+/* Inside the explorer the figure comes from the page: the lab's own uploader and the
+   synthetic fixture picker would only push the figure down. */
+html[data-embed][data-domain="mechanics"] [data-testid="mechanics-dropzone"],
+html[data-embed][data-domain="mechanics"] label:has(> [data-testid="mechanics-fixture"]),
+html[data-embed][data-domain="mechanics"] [data-testid="mechanics-fixture"] {
+  display: none !important;
+}
+html[data-embed="focus"][data-domain="mechanics"] .mech-viewport {
+  max-height: calc(100vh - 200px) !important;
 }

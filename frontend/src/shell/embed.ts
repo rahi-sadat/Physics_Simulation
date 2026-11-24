@@ -4,7 +4,27 @@
 //   ?src=<url>      a figure crop to analyse on load
 // Messages to the parent: {source:"phys-domain", domain, type:"busy"|"ready"|"failed"|"geometry"}.
 // Loaded by lab.html after main.ts; the imported lab files stay untouched.
+import "@fontsource-variable/manrope";
 import "./embed.css";
+
+// Inside the page explorer the lab wears the explorer's look (palette, type, light or
+// dark), so the parameters slot and focus canvas read as one product with the page.
+function followHubTheme() {
+  if (!new URLSearchParams(location.search).get("embed")) return;
+  let hub: HTMLElement | undefined;
+  try {
+    hub = window.parent !== window ? window.parent.document.documentElement : undefined;
+  } catch {
+    hub = undefined;
+  }
+  const apply = () => {
+    document.documentElement.dataset.hubTheme =
+      hub?.dataset.theme === "light" ? "light" : "dark";
+  };
+  apply();
+  if (hub) new MutationObserver(apply).observe(hub, { attributes: true, attributeFilter: ["data-theme"] });
+}
+followHubTheme();
 
 // The circuit result shown first is the analysis response's netlist. Observe responses
 // (read-only) so the overlay knows which region of the crop the lab is displaying.
@@ -137,12 +157,79 @@ function report(domain: Domain) {
   });
 }
 
+interface MechanicsPlayback {
+  playing?: boolean;
+  time?: number;
+  supported?: boolean;
+}
+const mechanicsState = () =>
+  (window as unknown as { mechanicsWorkspace?: MechanicsPlayback }).mechanicsWorkspace;
+// Play, Pause, Reset, Step: the workspace's own transport buttons, as a student uses them.
+const transport = (index: number) =>
+  document.querySelectorAll<HTMLButtonElement>(".mech-playback button")[index];
+
 function play(domain: Domain) {
   if (domain !== "mechanics") return;
-  const buttons = [...document.querySelectorAll<HTMLButtonElement>(".mech-playback button")];
-  const state = (window as unknown as { mechanicsWorkspace?: { playing?: boolean } })
-    .mechanicsWorkspace;
-  if (!state?.playing) buttons[0]?.click();
+  if (!mechanicsState()?.playing) transport(0)?.click();
+}
+
+// On the page the figure keeps moving: when a run ends it rests a moment at its
+// final state, then starts again from the printed position. A student's pause stops
+// the loop until they press play again.
+const loop = { on: false, endedAt: 0, lastTime: -1, timer: 0 };
+
+function startLoop(domain: Domain) {
+  if (domain !== "mechanics") return;
+  loop.on = true;
+  if (loop.timer) return;
+  loop.timer = window.setInterval(() => {
+    const state = mechanicsState();
+    if (!loop.on || !state?.supported) return;
+    if (state.playing) {
+      loop.endedAt = 0;
+      loop.lastTime = state.time ?? -1;
+      return;
+    }
+    // stopped by the end of the run, not by a pause or a reset
+    const scrub = document.querySelector<HTMLInputElement>('[data-testid="mechanics-time"]');
+    const duration = Number(scrub?.max) || 0;
+    if (!(duration > 0 && (state.time ?? 0) >= duration - 1e-3)) return;
+    if (!loop.endedAt) loop.endedAt = performance.now();
+    else if (performance.now() - loop.endedAt > 1400) {
+      loop.endedAt = 0;
+      transport(0)?.click(); // play() restarts a finished run from t = 0
+    }
+  }, 200);
+}
+
+/** On the printed page the moving print speaks for itself: the live force arrows
+ * and their numbers are shown only in the parameters slot and the focus canvas. */
+function pageOverlays(domain: Domain, onPage: boolean) {
+  if (domain !== "mechanics") return;
+  const box = document.querySelector<HTMLInputElement>('input[data-overlay="forces"]');
+  if (box && box.checked === onPage) {
+    box.checked = !onPage;
+    box.dispatchEvent(new Event("change"));
+  }
+}
+
+function control(domain: Domain, action: string) {
+  if (domain !== "mechanics") return;
+  if (action === "play") {
+    loop.on = true;
+    play(domain);
+  } else if (action === "pause") {
+    loop.on = false;
+    transport(1)?.click();
+  } else if (action === "reset") {
+    transport(2)?.click();
+    if (loop.on) setTimeout(() => play(domain), 300);
+  }
+  tellPlayback(domain);
+}
+
+function tellPlayback(domain: Domain) {
+  setTimeout(() => tell(domain, "playback", { playing: loop.on }), 50);
 }
 
 function summary(domain: Domain) {
@@ -177,12 +264,13 @@ async function startEmbedBridge() {
       const mode = String(event.data.mode);
       document.documentElement.dataset.embed = mode === "focus" ? "focus" : "overlay";
       document.documentElement.dataset.slot = mode === "slot" ? "open" : "";
+      pageOverlays(domain, mode === "overlay");
       if (event.data.figWidth)
         document.documentElement.style.setProperty("--fig-w", event.data.figWidth + "px");
       window.dispatchEvent(new Event("resize"));
       setTimeout(() => report(domain), 120);
     }
-    if (event.data.type === "play") play(domain);
+    if (["play", "pause", "reset"].includes(event.data.type)) control(domain, event.data.type);
   });
   new ResizeObserver(() => report(domain)).observe(document.documentElement);
   const src = params.get("src");
@@ -221,7 +309,12 @@ async function startEmbedBridge() {
     if (error) tell(domain, "failed", { message: error });
     else {
       tell(domain, "ready", { summary: summary(domain) });
-      if (embed === "overlay") play(domain);
+      if (embed === "overlay") {
+        pageOverlays(domain, true);
+        play(domain);
+        startLoop(domain);
+        tellPlayback(domain);
+      }
       setTimeout(() => report(domain), 60);
       setTimeout(() => report(domain), 600);
     }

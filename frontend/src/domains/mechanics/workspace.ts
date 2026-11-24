@@ -1430,10 +1430,17 @@ export class MechanicsWorkspace implements DomainHandle {
         '[data-field="zoom"]',
       )!.value,
       w = this.canvas.width / r.dpr;
+    // "fit" shows the whole figure: limited by the viewport's width and by the
+    // height it may grow to (its max-height, not its current height, which follows
+    // the canvas and would shrink it frame after frame).
+    let fitWidth = Math.min(w, Math.max(200, this.viewport.clientWidth - 4));
+    const maxH = parseFloat(getComputedStyle(this.viewport).maxHeight);
+    if (Number.isFinite(maxH) && maxH > 120) {
+      const h = this.canvas.height / r.dpr;
+      fitWidth = Math.min(fitWidth, Math.max(200, ((maxH - 4) * w) / h));
+    }
     this.canvas.style.width =
-      zoom === "fit"
-        ? `${Math.min(w, Math.max(200, this.viewport.clientWidth - 4))}px`
-        : `${w * Number(zoom)}px`;
+      zoom === "fit" ? `${fitWidth}px` : `${w * Number(zoom)}px`;
     this.canvas.style.height = "auto";
     this.time.textContent = `${numberText(this.clock.displayTime)} / ${numberText(run.duration)} s`;
     this.scrub.value = String(this.clock.displayTime);

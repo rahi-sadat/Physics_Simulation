@@ -35,6 +35,8 @@ interface Sim {
   frameSize: { width: number; height: number };
   started?: number;
   seconds?: number;
+  /** Mechanics on the page loops its motion; the chip pauses or resumes it. */
+  playing?: boolean;
 }
 
 const STEPS = [
@@ -87,6 +89,9 @@ export class Explorer {
   private page = 0;
   private sims: Sim[] = [];
   private view = { scale: 1, x: 0, y: 0 };
+  /** The page is shown fitted until the student zooms or pans it themselves. */
+  private fitted = true;
+  private fitScale = 1;
   private generation = 0;
   private running = false;
   private showOriginal = false;
@@ -96,7 +101,17 @@ export class Explorer {
   constructor(private onClose: () => void) {
     this.build();
     window.addEventListener("message", (e) => this.onMessage(e));
-    window.addEventListener("resize", () => this.layout());
+    window.addEventListener("resize", () => {
+      if (this.fitted) this.fit();
+      else this.layout();
+      if (this.slot) this.placeSlot(this.slot.mode); // the open slot follows the window
+    });
+    // The stage changes size when the explorer opens, the side panel wraps or the
+    // window resizes; a fitted page refits so it is never left at a stale zoom.
+    new ResizeObserver(() => {
+      if (!this.root.hidden && this.fitted) this.fit();
+      else this.layout();
+    }).observe(this.stage);
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && this.slot) this.closeSlot();
     });
@@ -134,6 +149,7 @@ export class Explorer {
     zfit.setAttribute("aria-label", "Fit page");
     zin.onclick = () => this.zoomBy(1.25);
     zout.onclick = () => this.zoomBy(0.8);
+    this.zoomOut.title = "Double-click the page to fit it";
     zfit.onclick = () => this.fit();
     zoom.append(zout, this.zoomOut, zin, zfit);
     this.stage.append(zoom);
@@ -206,6 +222,7 @@ export class Explorer {
     this.paper.style.setProperty("--paper-h", info.height + "px");
     this.paperImg.src = info.url;
     await this.paperImg.decode().catch(() => {});
+    this.fitted = true;
     this.fit();
     for (const [key] of STEPS) this.stepState[key] = { state: "todo" };
     this.step("find", "doing");
@@ -312,6 +329,14 @@ export class Explorer {
       b.onclick = run;
       sim.chip.append(b);
     };
+    if (sim.state === "live" && d === "mechanics") {
+      action(
+        sim.playing === false ? icon.play : icon.pause,
+        sim.playing === false ? "Play the motion" : "Pause the motion",
+        () => this.transport(sim, sim.playing === false ? "play" : "pause"),
+      );
+      action(icon.reset, "Back to the printed position", () => this.transport(sim, "reset"));
+    }
     if (sim.state === "live") {
       action(icon.sliders, "Parameters and worked solution", () => this.openSlot(sim, "slot"));
       action(icon.focus, "Open on its own focus canvas", () => this.openSlot(sim, "focus"));
@@ -350,6 +375,12 @@ export class Explorer {
       this.enqueue(sim);
       void this.run();
     }
+  }
+
+  private transport(sim: Sim, type: "play" | "pause" | "reset") {
+    if (type !== "reset") sim.playing = type === "play";
+    sim.frame?.contentWindow?.postMessage({ target: "phys-domain", type }, location.origin);
+    this.renderSim(sim);
   }
 
   // ------------------------------------------------------------ simulation queue
@@ -427,6 +458,12 @@ export class Explorer {
       case "failed":
         finish?.("failed", event.data.message);
         break;
+      case "playback":
+        if (sim.playing !== !!event.data.playing) {
+          sim.playing = !!event.data.playing;
+          this.renderSim(sim);
+        }
+        break;
       case "geometry":
         sim.geometry = { rect: event.data.rect, frame: event.data.frame };
         this.layout();
@@ -473,9 +510,14 @@ export class Explorer {
     });
     this.stage.addEventListener("pointermove", (e) => {
       if (!drag) return;
+      this.fitted = false;
       this.view.x = drag.vx + e.clientX - drag.x;
       this.view.y = drag.vy + e.clientY - drag.y;
       this.layout();
+    });
+    this.stage.addEventListener("dblclick", (e) => {
+      if ((e.target as HTMLElement).closest(".fig-chip,.zoom-ctl,iframe")) return;
+      this.fit();
     });
     const end = () => {
       drag = null;
@@ -491,6 +533,7 @@ export class Explorer {
           const r = this.stage.getBoundingClientRect();
           this.zoomBy(Math.exp(-e.deltaY * 0.0022), e.clientX - r.left, e.clientY - r.top);
         } else {
+          this.fitted = false;
           this.view.x -= e.deltaX;
           this.view.y -= e.deltaY;
           this.layout();
@@ -504,7 +547,10 @@ export class Explorer {
     const r = this.stage.getBoundingClientRect();
     cx ??= r.width / 2;
     cy ??= r.height / 2;
-    const next = Math.min(4, Math.max(0.15, this.view.scale * factor));
+    // From half the fitted size (the whole page with room around it) to 4x.
+    const next = Math.min(4, Math.max(this.fitScale * 0.5, this.view.scale * factor));
+    if (next === this.view.scale) return;
+    this.fitted = false;
     const k = next / this.view.scale;
     this.view.x = cx - (cx - this.view.x) * k;
     this.view.y = cy - (cy - this.view.y) * k;
@@ -516,11 +562,20 @@ export class Explorer {
     if (!this.doc) return;
     const info = this.doc.pages[this.page];
     const r = this.stage.getBoundingClientRect();
-    const pad = 32;
-    const scale = Math.min((r.width - pad * 2) / info.width, (r.height - pad * 2) / info.height);
-    this.view.scale = Math.max(0.15, Math.min(2, scale));
+    if (r.width < 80 || r.height < 80) return; // not laid out yet; the observer refits
+    // room for the figure chips above the page and the zoom control below it
+    const padX = 32,
+      padTop = 56,
+      padBottom = 72;
+    const scale = Math.min(
+      (r.width - padX * 2) / info.width,
+      (r.height - padTop - padBottom) / info.height,
+    );
+    this.fitScale = Math.max(0.05, Math.min(2, scale));
+    this.view.scale = this.fitScale;
     this.view.x = (r.width - info.width * this.view.scale) / 2;
-    this.view.y = Math.max(pad, (r.height - info.height * this.view.scale) / 2);
+    this.view.y = padTop + Math.max(0, (r.height - padTop - padBottom - info.height * this.view.scale) / 2);
+    this.fitted = true;
     this.layout();
   }
 
@@ -529,6 +584,7 @@ export class Explorer {
     const [x0, y0, x1, y1] = sim.fig.bbox;
     const scale = Math.min(2, (r.width * 0.7) / (x1 - x0), (r.height * 0.7) / (y1 - y0));
     this.view.scale = Math.max(this.view.scale, Math.min(scale, 1.4));
+    this.fitted = false;
     this.view.x = r.width / 2 - ((x0 + x1) / 2) * this.view.scale;
     this.view.y = r.height / 2 - ((y0 + y1) / 2) * this.view.scale;
     this.paper.style.transition = "transform 500ms var(--ease)";
@@ -540,7 +596,22 @@ export class Explorer {
     );
   }
 
+  /** Keep at least a third of the page on screen: the canvas is not infinite. */
+  private clampView() {
+    if (!this.doc) return;
+    const info = this.doc.pages[this.page];
+    const r = this.stage.getBoundingClientRect();
+    if (r.width < 80) return;
+    const w = info.width * this.view.scale,
+      h = info.height * this.view.scale;
+    const keepX = Math.min(w, r.width) / 3,
+      keepY = Math.min(h, r.height) / 3;
+    this.view.x = Math.min(r.width - keepX, Math.max(keepX - w, this.view.x));
+    this.view.y = Math.min(r.height - keepY, Math.max(keepY - h, this.view.y));
+  }
+
   layout() {
+    this.clampView();
     const { scale, x, y } = this.view;
     this.paper.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
     this.zoomOut.textContent = Math.round(scale * 100) + "%";
@@ -579,10 +650,15 @@ export class Explorer {
       }
       const s = ((x1 - x0) * scale) / g.rect.width;
       frame.style.transform = `translate(${sx - g.rect.x * s}px, ${sy - g.rect.y * s}px) scale(${s})`;
-      // clip everything outside the figure so the page around it stays readable
-      const cx = g.rect.x,
-        cy = g.rect.y;
-      frame.style.clipPath = `inset(${cy}px ${sim.frameSize.width - cx - g.rect.width}px ${sim.frameSize.height - cy - g.rect.height}px ${cx}px)`;
+      // Clip to the figure so the page around it stays readable; mechanics keeps a
+      // margin (its room for motion is transparent) so a body sliding off the edge
+      // of the figure is still seen.
+      const m = sim.domain === "mechanics" ? Math.round(0.12 * Math.max(g.rect.width, g.rect.height)) : 0;
+      const top = Math.max(0, g.rect.y - m),
+        left = Math.max(0, g.rect.x - m),
+        right = Math.max(0, sim.frameSize.width - g.rect.x - g.rect.width - m),
+        bottom = Math.max(0, sim.frameSize.height - g.rect.y - g.rect.height - m);
+      frame.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px)`;
     }
   }
 
