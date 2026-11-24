@@ -1,4 +1,4 @@
-import { inclineOf } from "./archetypes/common";
+import { inclineOf, halfAlongSlope } from "./archetypes/common";
 import type { Scene, Params, Point, Binding, Trajectory, State } from "./types";
 import { archetypes } from "./archetypes";
 import { read, scale, RAD } from "./archetypes/common";
@@ -160,12 +160,7 @@ export class BindingEngine {
     const sf = inclineOf(s);
     if (binding.path === "params.start_position" && sf) {
       const L = read(s, this.params, `surfaces.${sf.id}.length_m`);
-      const half =
-        Math.hypot(
-          s.bodies[0].mask[1][0] - s.bodies[0].mask[0][0],
-          s.bodies[0].mask[1][1] - s.bodies[0].mask[0][1],
-        ) /
-        (2 * S);
+      const half = halfAlongSlope(s.bodies[0], sf) / S;
       min = Math.max(min, half);
       max = Math.min(max, L - half);
     }

@@ -12,6 +12,7 @@ import {
   motion,
   info,
   scale,
+  halfAlongSlope,
 } from "./common";
 import { layout } from "../layout";
 
@@ -52,9 +53,7 @@ export const inclineBlock: ArchetypeModule = {
         F = read(s, p, "params.applied_force", 0);
       const q0 = read(s, p, "params.start_position"),
         v0 = read(s, p, "params.initial_speed", 0);
-      const half =
-        Math.hypot(b.mask[1][0] - b.mask[0][0], b.mask[1][1] - b.mask[0][1]) /
-        (2 * scale(s, p));
+      const half = halfAlongSlope(b, surface) / scale(s, p);
       const { k, rolls } = rolling(s, p, theta);
       // Rolling without slipping: static friction does no work, the translational
       // equation carries the rotational inertia, m(1 + k) a = F - m g sin(theta).

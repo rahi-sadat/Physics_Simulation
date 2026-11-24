@@ -19,6 +19,28 @@ export function inclineOf(s: Scene) {
     inclines[0]
   );
 }
+/** Half the body's printed extent along a slope, in image pixels. Masks are
+ * measured outlines with any number of points, not 4-corner rectangles. */
+export function halfAlongSlope(
+  body: { mask: [number, number][]; bbox: [number, number, number, number] },
+  surface: { polyline: [number, number][] } | undefined,
+) {
+  const pts = body.mask?.length >= 3 ? body.mask : null;
+  if (!surface || !pts) return (body.bbox[2] - body.bbox[0]) / 2;
+  const a = surface.polyline[0],
+    b = surface.polyline[surface.polyline.length - 1],
+    len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+    ux = (b[0] - a[0]) / len,
+    uy = (b[1] - a[1]) / len;
+  let lo = Infinity,
+    hi = -Infinity;
+  for (const p of pts) {
+    const t = p[0] * ux + p[1] * uy;
+    lo = Math.min(lo, t);
+    hi = Math.max(hi, t);
+  }
+  return (hi - lo) / 2;
+}
 export const RAD = Math.PI / 180;
 export function read(
   scene: Scene,

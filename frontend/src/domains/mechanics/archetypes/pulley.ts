@@ -1,4 +1,4 @@
-import { inclineOf } from "./common";
+import { inclineOf, halfAlongSlope } from "./common";
 import type { ArchetypeModule, Scene, Params } from "../types";
 import {
   guarded,
@@ -82,11 +82,7 @@ function setup(s: Scene, p: Params) {
       const a = sf!.polyline[0],
         sourceAngle = sf!.angle_deg!.number! * RAD;
       low =
-        (Math.hypot(
-          b1.mask[1][0] - b1.mask[0][0],
-          b1.mask[1][1] - b1.mask[0][1],
-        ) /
-          2 -
+        (halfAlongSlope(b1, sf!) -
           ((b1.anchor[0] - a[0]) * Math.cos(sourceAngle) -
             (b1.anchor[1] - a[1]) * Math.sin(sourceAngle))) /
         S;

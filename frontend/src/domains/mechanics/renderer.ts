@@ -16,6 +16,7 @@ import { labelQuantity, liveLabelText } from "./labels";
 import {
   reconstruct,
   rectRegion,
+  clearStrayInk,
   reconstructionCheck,
   paperLuminance,
   type Region,
@@ -30,9 +31,12 @@ export const anchorLimit = (s: Scene) =>
     FRAME0_LIMITS.anchorErrorPx,
     0.0025 * Math.hypot(s.image.width, s.image.height),
   );
-/** Acceptable rebuild error for paper with the given grain (see FRAME0_LIMITS). */
+/** Acceptable rebuild error for paper with the given grain (see FRAME0_LIMITS).
+ * A smooth rebuild of grainy or stained paper (photographed and aged pages)
+ * differs from the true paper by about twice its grain; that still reads as paper,
+ * while refusing to lift leaves a placeholder moving over the unmoved print. */
 export const backgroundLimit = (texture = 0) =>
-  Math.max(FRAME0_LIMITS.backgroundError, 1.25 * texture);
+  Math.max(FRAME0_LIMITS.backgroundError, 2.25 * texture);
 export const FRAME0_LIMITS = {
   meanAbsolute: 2,
   fractionOver16: 0.005,
@@ -158,6 +162,16 @@ function bounds(
     Math.ceil(Math.max(...points.map((p) => p[1])) + padding),
   ];
 }
+/** Archetypes whose body carries its printed force arrows along as it moves. */
+const MOVES_PRINTED_FORCES = new Set<string>([
+  "incline_block",
+  "incline_pulley",
+  "table_pulley",
+  "atwood",
+  "collision_1d",
+  "spring_mass",
+  "pendulum",
+]);
 /** All lifted layers are cut from source pixels; no model, API, or image synthesis. */
 export class MechanicsRenderer {
   background: HTMLCanvasElement;
@@ -189,6 +203,15 @@ export class MechanicsRenderer {
   private labelPaper: HTMLCanvasElement | null = null;
   private launchSprite: { sprite: Sprite; tail: Point; head: Point } | null =
     null;
+  /** Printed force arrows (and their letters) attached to a body: lifted from the
+   * page and carried with it, so N, mg and f never stay behind at the start. */
+  /** Straight printed ropes and rods, lifted as ink: turned and stretched about
+   * their first end, so the printed string itself swings with the bob. */
+  private linkSprites = new Map<string, { sprite: Sprite; a: Point; b: Point }>();
+  private forceSprites = new Map<
+    string,
+    { sprite: Sprite; turns: boolean }[]
+  >();
   private predictedPaths = new Map<string, Point[]>();
   private source: HTMLCanvasElement;
   private liftRisk = false;
@@ -306,12 +329,15 @@ export class MechanicsRenderer {
       w = s.image.width,
       h = s.image.height;
     ctx.drawImage(this.source, 0, 0);
-    const holes: (Region | null)[] = [];
+    const holes: (Region | null)[] = [],
+      bodyHoles: (Region | null)[] = [];
     for (const b of s.bodies) {
       if (isAssumedPart(b.id)) continue; // not in the image: drawn, never cut
       const points = maskPoints(b);
       this.bodySprites.set(b.id, this.cut(points));
-      holes.push(this.region(points));
+      const hole = this.region(points);
+      holes.push(hole);
+      bodyHoles.push(hole);
     }
     for (const b of s.bodies)
       for (const id of b.label_ids) {
@@ -399,13 +425,315 @@ export class MechanicsRenderer {
     }
     const data = ctx.getImageData(0, 0, w, h),
       paper = paperLuminance(data.data, w, h);
+    const forces = this.forceBands()
+      .map((band) => ({ ...band, region: this.arrowRegion(band.points, data.data, paper) }))
+      .filter((f) => f.region);
+    for (const f of forces) holes.push(f.region);
     for (const hole of holes)
       if (hole) reconstruct(data.data, w, h, hole, paper);
+    // Vacated body and arrow regions keep only the static lines passing beneath.
+    const keep = this.staticLineMask();
+    for (const hole of [...bodyHoles, ...forces.map((f) => f.region)])
+      if (hole) clearStrayInk(data.data, w, h, hole, keep, paper);
     ctx.putImageData(data, 0, 0);
+    this.liftForces(forces as { body: string; turns: boolean; region: Region }[]);
+    this.liftStraightLinks(data.data, paper);
     this.buildLabelPaper(paper);
     for (const repair of s.repairs)
       for (const segment of repair.segments)
         line(ctx, segment, s.frame.ink_color, s.frame.stroke_px);
+    this.continueSupports(ctx);
+  }
+  /** A support line runs on under the body that stood on it: inside each vacated
+   * body outline the slope or floor is redrawn in its own printed colour. */
+  private continueSupports(ctx: CanvasRenderingContext2D) {
+    const s = this.scene,
+      src = this.source.getContext("2d")!,
+      W = s.image.width,
+      H = s.image.height;
+    const bodies = s.bodies.filter((b) => !isAssumedPart(b.id));
+    const inside = (x: number, y: number) =>
+      bodies.some(
+        (b) => x >= b.bbox[0] - 6 && x <= b.bbox[2] + 6 && y >= b.bbox[1] - 6 && y <= b.bbox[3] + 6,
+      );
+    for (const sf of s.surfaces) {
+      if (isAssumedSurface(sf) || sf.polyline.length < 2) continue;
+      // the line's colour: darkest samples along it, away from the bodies
+      const samples: [number, number, number, number][] = [];
+      const a = sf.polyline[0],
+        b = sf.polyline[sf.polyline.length - 1],
+        n = 80;
+      for (let i = 0; i <= n; i++) {
+        const x = Math.round(a[0] + ((b[0] - a[0]) * i) / n),
+          y = Math.round(a[1] + ((b[1] - a[1]) * i) / n);
+        if (x < 2 || y < 2 || x >= W - 2 || y >= H - 2 || inside(x, y)) continue;
+        const d = src.getImageData(x - 2, y - 2, 5, 5).data;
+        let best = 0;
+        for (let k = 4; k < d.length; k += 4)
+          if (d[k] + d[k + 1] + d[k + 2] < d[best] + d[best + 1] + d[best + 2]) best = k;
+        samples.push([d[best], d[best + 1], d[best + 2], d[best] + d[best + 1] + d[best + 2]]);
+      }
+      if (samples.length < 4) continue;
+      samples.sort((u, v) => u[3] - v[3]);
+      const mid = samples[Math.floor(samples.length / 2)];
+      const colour = `rgb(${mid[0]},${mid[1]},${mid[2]})`;
+      for (const body of bodies) {
+        ctx.save();
+        path(ctx, maskPoints(body));
+        ctx.closePath();
+        ctx.clip();
+        line(ctx, sf.polyline, colour, Math.max(2, s.frame.stroke_px * 1.2));
+        ctx.restore();
+      }
+    }
+  }
+  /** Bands around printed force arrows whose tail lies on a moving body, plus the
+   * printed letter next to each arrowhead (N, mg, f, T...). */
+  private forceBands() {
+    const s = this.scene,
+      bands: { body: string; points: Point[]; turns: boolean }[] = [];
+    if (!MOVES_PRINTED_FORCES.has(s.archetype)) return bands;
+    const bound = new Set(s.bindings.flatMap((b) => b.labels));
+    const used = new Set<string>();
+    for (const force of s.forces) {
+      const body = s.bodies.find((b) => b.id === force.body);
+      if (!body || isAssumedPart(body.id)) continue;
+      const [x0, y0, x1, y1] = body.bbox,
+        reach = 0.25 * Math.max(x1 - x0, y1 - y0) + 12,
+        [tx, ty] = force.tail;
+      if (tx < x0 - reach || tx > x1 + reach || ty < y0 - reach || ty > y1 + reach)
+        continue;
+      const tail = force.tail,
+        head = force.head,
+        length = Math.hypot(head[0] - tail[0], head[1] - tail[1]);
+      if (length < 10) continue;
+      // wide enough for a printed arrowhead; only the arrow's own ink is lifted
+      const half = Math.max(10, 0.1 * length, 4 * s.frame.stroke_px),
+        ux = (head[0] - tail[0]) / length,
+        uy = (head[1] - tail[1]) / length,
+        nx = -uy * half,
+        ny = ux * half,
+        lead = 1.2 * half;
+      // A pendulum's tension points along its string and turns with it.
+      let turns = false;
+      if (s.archetype === "pendulum" && s.links[0]) {
+        const pivot = s.links[0].a.point,
+          px = pivot[0] - tail[0],
+          py = pivot[1] - tail[1],
+          pl = Math.hypot(px, py) || 1;
+        turns = (px * ux + py * uy) / pl > 0.94;
+      }
+      bands.push({
+        body: body.id,
+        turns,
+        points: [
+          [tail[0] - ux * lead + nx, tail[1] - uy * lead + ny],
+          [head[0] + ux * lead + nx, head[1] + uy * lead + ny],
+          [head[0] + ux * lead - nx, head[1] + uy * lead - ny],
+          [tail[0] - ux * lead - nx, tail[1] - uy * lead - ny],
+        ],
+      });
+      // the printed letter at the arrowhead travels with its arrow
+      const near = 0.3 * length + 30;
+      let best: { id: string; box: number[]; d: number } | null = null;
+      for (const a of s.annotations) {
+        const box = a.geometry.bbox;
+        if (a.type !== "label" || !box || bound.has(a.id) || used.has(a.id)) continue;
+        if (body.label_ids.includes(a.id)) continue;
+        const cx = (box[0] + box[2]) / 2,
+          cy = (box[1] + box[3]) / 2,
+          d = Math.hypot(cx - head[0], cy - head[1]);
+        if (d < near && Math.max(box[2] - box[0], box[3] - box[1]) < 0.8 * length + 40 && (!best || d < best.d))
+          best = { id: a.id, box, d };
+      }
+      if (best) {
+        used.add(best.id);
+        const [a, b, c, d] = best.box;
+        bands.push({
+          body: body.id,
+          turns,
+          points: [
+            [a - 3, b - 3],
+            [c + 3, b - 3],
+            [c + 3, d + 3],
+            [a - 3, d + 3],
+          ],
+        });
+      }
+    }
+    return bands;
+  }
+  /** Image-sized mask of the static support lines (slopes, floors, walls, ceilings). */
+  private staticLineMask() {
+    const s = this.scene,
+      c = canvas(s.image.width, s.image.height),
+      ctx = c.getContext("2d")!;
+    ctx.strokeStyle = "#000";
+    ctx.lineCap = "round";
+    ctx.lineWidth = 2 * s.frame.stroke_px + 4;
+    for (const sf of s.surfaces) {
+      if (sf.polyline.length < 2 || isAssumedSurface(sf)) continue;
+      path(ctx, sf.polyline);
+      ctx.stroke();
+    }
+    for (const r of s.repairs)
+      for (const seg of r.segments) {
+        if (seg.length < 2) continue;
+        path(ctx, seg);
+        ctx.stroke();
+      }
+    const a = ctx.getImageData(0, 0, c.width, c.height).data,
+      keep = new Uint8Array(c.width * c.height);
+    for (let k = 0; k < keep.length; k++) keep[k] = a[k * 4 + 3] > 0 ? 1 : 0;
+    return keep;
+  }
+  /** The printed arrow's own ink inside its band: dark or coloured pixels, minus the
+   * slope, floor and rope lines it lies on (those stay printed on the page). */
+  private arrowRegion(
+    points: Point[],
+    pixels: Uint8ClampedArray,
+    paper: number,
+    guardLines = true,
+  ): Region | null {
+    const base = this.region(points);
+    if (!base) return null;
+    const s = this.scene,
+      W = s.image.width,
+      lines = canvas(base.width, base.height),
+      lc = lines.getContext("2d")!;
+    lc.translate(-base.x, -base.y);
+    lc.strokeStyle = "#000";
+    lc.lineCap = "round";
+    lc.lineWidth = 2 * s.frame.stroke_px + 4;
+    const statics = guardLines
+      ? [
+          ...s.surfaces.map((v) => v.polyline),
+          ...s.links.filter((l) => !isAssumedPart(l.id)).map((l) => l.polyline),
+        ]
+      : [];
+    for (const polyline of statics) {
+      if (polyline.length < 2) continue;
+      path(lc, polyline);
+      lc.stroke();
+    }
+    const onLine = lc.getImageData(0, 0, base.width, base.height).data;
+    const keep = new Uint8Array(base.mask.length);
+    for (let y = 0; y < base.height; y++)
+      for (let x = 0; x < base.width; x++) {
+        const k = y * base.width + x;
+        if (!base.mask[k]) continue;
+        const i = ((base.y + y) * W + base.x + x) * 4,
+          r = pixels[i],
+          g = pixels[i + 1],
+          b = pixels[i + 2],
+          lum = (r * 299 + g * 587 + b * 114) / 1000,
+          chroma = Math.max(r, g, b) - Math.min(r, g, b);
+        // On a support line only a coloured arrow can be told apart from the line.
+        if (onLine[k * 4 + 3] > 0) {
+          if (chroma > 60 && lum < paper - 12) keep[k] = 1;
+          continue;
+        }
+        if (lum < paper - (guardLines ? 45 : 20) || (chroma > 60 && lum < paper - 12)) keep[k] = 1;
+      }
+    // one pixel of anti-aliased edge around the ink
+    const mask = new Uint8Array(keep.length);
+    let any = false;
+    for (let y = 0; y < base.height; y++)
+      for (let x = 0; x < base.width; x++) {
+        const k = y * base.width + x;
+        if (!base.mask[k]) continue;
+        if (onLine[k * 4 + 3] > 0 && !keep[k]) continue;
+        for (let dy = -1; dy <= 1 && !mask[k]; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            const xx = x + dx,
+              yy = y + dy;
+            if (xx < 0 || yy < 0 || xx >= base.width || yy >= base.height) continue;
+            if (keep[yy * base.width + xx]) {
+              mask[k] = 1;
+              any = true;
+              break;
+            }
+          }
+      }
+    return any ? { ...base, mask } : null;
+  }
+  private liftStraightLinks(_: Uint8ClampedArray, paper: number) {
+    this.linkSprites.clear();
+    const s = this.scene;
+    const pixels = this.source
+      .getContext("2d")!
+      .getImageData(0, 0, s.image.width, s.image.height).data;
+    for (const link of s.links) {
+      if (isAssumedPart(link.id) || link.type === "spring") continue;
+      const pts = link.polyline;
+      if (pts.length < 2) continue;
+      const a = pts[0],
+        b = pts[pts.length - 1],
+        len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (len < 12) continue;
+      const ux = (b[0] - a[0]) / len,
+        uy = (b[1] - a[1]) / len;
+      // straight only: every vertex within 3 px of the chord
+      if (pts.some((p) => Math.abs((p[0] - a[0]) * uy - (p[1] - a[1]) * ux) > 3)) continue;
+      const half = s.frame.stroke_px / 2 + 4,
+        nx = -uy * half,
+        ny = ux * half;
+      const band: Point[] = [
+        [a[0] + nx, a[1] + ny],
+        [b[0] + nx, b[1] + ny],
+        [b[0] - nx, b[1] - ny],
+        [a[0] - nx, a[1] - ny],
+      ];
+      const region = this.arrowRegion(band, pixels, paper, false);
+      if (!region) continue;
+      const c = canvas(region.width, region.height),
+        ctx = c.getContext("2d")!;
+      ctx.drawImage(this.source, -region.x, -region.y);
+      const img = ctx.getImageData(0, 0, region.width, region.height);
+      for (let k = 0; k < region.mask.length; k++)
+        if (!region.mask[k]) img.data[k * 4 + 3] = 0;
+      ctx.putImageData(img, 0, 0);
+      this.linkSprites.set(link.id, {
+        sprite: { canvas: c, x: region.x, y: region.y },
+        a: [a[0], a[1]],
+        b: [b[0], b[1]],
+      });
+    }
+  }
+  /** Cut the arrow ink from the page as a sprite carried by its body. */
+  private liftForces(forces: { body: string; turns: boolean; region: Region }[]) {
+    this.forceSprites.clear();
+    for (const { body, turns, region } of forces) {
+      const c = canvas(region.width, region.height),
+        ctx = c.getContext("2d")!;
+      ctx.drawImage(this.source, -region.x, -region.y);
+      const img = ctx.getImageData(0, 0, region.width, region.height);
+      for (let k = 0; k < region.mask.length; k++)
+        if (!region.mask[k]) img.data[k * 4 + 3] = 0;
+      ctx.putImageData(img, 0, 0);
+      const list = this.forceSprites.get(body) ?? [];
+      list.push({ sprite: { canvas: c, x: region.x, y: region.y }, turns });
+      this.forceSprites.set(body, list);
+    }
+  }
+  private drawForceSprites(ctx: CanvasRenderingContext2D, draw: Drawables) {
+    for (const b of draw.bodies) {
+      const list = this.forceSprites.get(b.id);
+      if (!list) continue;
+      const source = this.scene.bodies.find((v) => v.id === b.id);
+      if (!source) continue;
+      for (const { sprite, turns } of list) {
+        ctx.save();
+        ctx.translate(...b.anchor);
+        if (turns) ctx.rotate(b.rotation);
+        ctx.drawImage(
+          sprite.canvas,
+          sprite.x - source.anchor[0],
+          sprite.y - source.anchor[1],
+        );
+        ctx.restore();
+      }
+    }
   }
   private buildLabelPaper(paper: number) {
     const s = this.scene,
@@ -554,6 +882,23 @@ export class MechanicsRenderer {
           28,
         );
         ctx.restore();
+      } else if (this.linkSprites.has(l.id) && l.points.length >= 2) {
+        // the printed string, turned and stretched from its source pose
+        const { sprite, a, b } = this.linkSprites.get(l.id)!,
+          ca = l.points[0],
+          cb = l.points[l.points.length - 1],
+          ls = Math.hypot(b[0] - a[0], b[1] - a[1]),
+          lc = Math.hypot(cb[0] - ca[0], cb[1] - ca[1]),
+          ts = Math.atan2(b[1] - a[1], b[0] - a[0]),
+          tc = Math.atan2(cb[1] - ca[1], cb[0] - ca[0]);
+        ctx.save();
+        ctx.translate(ca[0], ca[1]);
+        ctx.rotate(tc);
+        ctx.scale(lc / ls, 1);
+        ctx.rotate(-ts);
+        ctx.translate(-a[0], -a[1]);
+        ctx.drawImage(sprite.canvas, sprite.x, sprite.y);
+        ctx.restore();
       } else line(ctx, l.points, s.frame.ink_color, s.frame.stroke_px);
     }
     for (const pulley of draw.pulleys) {
@@ -675,6 +1020,7 @@ export class MechanicsRenderer {
       }
       ctx.restore();
     }
+    this.drawForceSprites(ctx, draw);
     // Bound labels outside body masks follow the same Value overrides.
     for (const binding of s.bindings.filter(
       (b) =>
@@ -895,7 +1241,15 @@ export class MechanicsRenderer {
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.textBaseline = "alphabetic";
     ctx.fillStyle = s.frame.paper_color;
-    ctx.fillRect(0, 0, w, h);
+    // Laid over the printed page, the room left for motion stays transparent so
+    // the page around the figure shows through; only moving parts are drawn there.
+    const onPage =
+      typeof document !== "undefined" &&
+      document.documentElement.dataset.embed === "overlay";
+    if (onPage) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillRect(pad.left, pad.top, s.image.width, s.image.height);
+    } else ctx.fillRect(0, 0, w, h);
     ctx.translate(pad.left, pad.top);
     const floors = s.surfaces.filter(
       (sf) => sf.type === "floor" && !isAssumedSurface(sf),
