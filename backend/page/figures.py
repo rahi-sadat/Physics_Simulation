@@ -222,22 +222,112 @@ def _detect(domain, crop):
     return rows
 
 
-def route(crop):
-    """Score a figure crop against every domain detector."""
-    scores, found = {}, {}
-    for domain, weights in WEIGHTS.items():
-        dets = _detect(domain, crop)
-        found[domain] = dets
-        total, core = 0.0, 0
-        for d in dets:
-            weight = weights.get(d["kind"], 0.2)
-            total += weight * d["confidence"]
-            core += weight >= 0.9 and d["confidence"] >= 0.4
-        if domain == "circuit" and len([d for d in dets if d["confidence"] >= 0.4]) < 2:
-            total *= 0.45  # a lone zig-zag is usually a spring, not a circuit
-        if core == 0:
-            total *= 0.5
-        scores[domain] = round(total, 3)
+# Circuit detections that sit on another domain's printed structure are explained
+# away: hatched lens shading and ceiling/ground hatching look like resistor zig-zags,
+# and long rays crossing a dashed normal look like open switches.
+_EXPLAINS = {
+    "optics": {"convex_lens", "concave_lens", "concave_mirror", "convex_mirror",
+               "plane_mirror", "prism_body"},
+    # Compact structures only: wires are often seen as ropes, inclines or floors.
+    "mechanics": {"ceiling", "ground_hatch", "pulley", "bob", "block", "pivot", "trajectory_arc"},
+}
+
+# Printed words are the strongest cue a textbook gives. Weights per match; patterns
+# are matched against the lower-cased OCR text of the figure.
+_KEYWORDS = {
+    "optics": [
+        (r"\blens", 1.2), (r"\bmirror", 1.2), (r"\bprism", 1.2), (r"refract", 1.2),
+        (r"reflect", 1.0), (r"incident", 1.0), (r"emergent", 1.0), (r"\bray", 0.8),
+        (r"\bnormal\b", 0.5), (r"focus|focal", 1.0), (r"\bimage\b", 0.7),
+        (r"\bobject\b", 0.5), (r"\b2\s*f\b", 0.8), (r"\bf\s*=", 0.6), (r"\bf['′’]", 0.6),
+        (r"\bn\s*[12₁₂]\b", 0.6), (r"\bglass\b", 0.6), (r"\bair\b", 0.4),
+        (r"critical angle|total internal", 1.2), (r"virtual|real image", 0.8),
+        (r"লেন্স|দর্পণ|প্রিজম|রশ্মি|প্রতিসরণ|প্রতিফলন|আপতিত|অভিলম্ব|ফোকাস|বিম্ব", 1.2),
+    ],
+    "mechanics": [
+        (r"pendulum", 1.4), (r"\bbob\b", 1.0), (r"pulley", 1.4), (r"inclin", 1.2),
+        (r"friction", 1.0), (r"\bblock\b", 0.8), (r"\bmass\b", 0.6), (r"\bkg\b", 0.8),
+        (r"\bmg\b", 1.0), (r"tension", 1.0), (r"projectile|trajectory|launch", 1.2),
+        (r"velocity|m/s", 0.8), (r"\bspring\b", 0.6), (r"\bwedge\b", 1.0),
+        (r"\brough\b|\bsmooth\b", 0.6), (r"\bstring\b|\brope\b", 0.6), (r"\bcliff\b", 0.8),
+        (r"ঘর্ষণ|দোলক|কপিকল|ঢালু|ভর|বেগ|নততল|আনত", 1.2),
+    ],
+    "circuit": [
+        (r"\bohm|Ω|ω", 1.2), (r"resistor|resistance", 1.2), (r"battery|\bcell\b", 1.0),
+        (r"\bswitch\b", 0.6), (r"\bvolt|\bampere|\bamp\b", 0.8), (r"circuit", 1.2),
+        (r"\bemf\b|e\.m\.f", 1.0), (r"\br\s*[1-9₁-₉]\b", 0.6), (r"\b\d+(?:\.\d+)?\s*v\b", 0.6),
+        (r"\b\d+(?:\.\d+)?\s*(?:m)?a\b", 0.4), (r"রোধ|তড়িৎ|বর্তনী|কোষ", 1.2),
+    ],
+}
+
+
+def _inside(a, b):
+    """Fraction of box a's area that lies inside box b."""
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    area = max(1e-6, (a[2] - a[0]) * (a[3] - a[1]))
+    return ix * iy / area
+
+
+def _explain_away(found):
+    anchors = [
+        d["bbox"]
+        for domain, kinds in _EXPLAINS.items()
+        for d in found.get(domain, [])
+        # A loose arc can span a whole circuit loop; only a confident one explains.
+        if d["kind"] in kinds and d["confidence"] >= (0.7 if d["kind"] == "trajectory_arc" else 0.5)
+    ]
+    if anchors:
+        found["circuit"] = [
+            d for d in found.get("circuit", [])
+            if not any(_inside(d["bbox"], a) >= 0.5 for a in anchors)
+        ]
+    return found
+
+
+def _text_cues(crop):
+    """Keyword score per domain from the figure's printed words ({} if OCR is unavailable)."""
+    import re
+
+    try:
+        from ..domains.optics.analysis import read_text
+
+        rows = read_text(crop)
+    except Exception:
+        return {}, ""
+    text = " ".join(r["text"] for r in rows if r.get("confidence", 1) >= 0.5).lower()
+    cues = {}
+    for domain, patterns in _KEYWORDS.items():
+        cues[domain] = round(min(3.0, sum(w for pat, w in patterns if re.search(pat, text))), 2)
+    return cues, text
+
+
+def _score(domain, dets):
+    weights = WEIGHTS[domain]
+    total, core = 0.0, 0
+    for d in dets:
+        weight = weights.get(d["kind"], 0.2)
+        total += weight * d["confidence"]
+        core += weight >= 0.9 and d["confidence"] >= 0.4
+    if domain == "circuit" and len([d for d in dets if d["confidence"] >= 0.4]) < 2:
+        total *= 0.45  # a lone zig-zag is usually a spring, not a circuit
+    if core == 0:
+        total *= 0.5
+    return total
+
+
+def route(crop, use_text=True):
+    """Score a figure crop against every domain detector (and its printed words)."""
+    found = _explain_away({domain: _detect(domain, crop) for domain in WEIGHTS})
+    scores = {domain: _score(domain, found[domain]) for domain in WEIGHTS}
+    ranked = sorted(scores.values(), reverse=True)
+    # Detectors alone are trusted only when one domain clearly dominates.
+    cues, text = {}, ""
+    if use_text and (ranked[0] < 1.6 or ranked[1] > 0.45 * ranked[0]):
+        cues, text = _text_cues(crop)
+        for domain, cue in cues.items():
+            scores[domain] += 0.8 * cue
+    scores = {k: round(v, 3) for k, v in scores.items()}
     best = max(scores, key=scores.get)
     ranked = sorted(scores.values(), reverse=True)
     margin = ranked[0] - (ranked[1] if len(ranked) > 1 else 0)
@@ -252,6 +342,7 @@ def route(crop):
         "label": LABELS[domain],
         "confidence": round(confidence, 3),
         "scores": scores,
+        "text_cues": cues,
         "objects": kinds,
         "detections": found.get(domain, []),
     }
