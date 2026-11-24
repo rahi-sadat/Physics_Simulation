@@ -12,6 +12,10 @@ from .parameters import compile_parameters, pendulum_speed
 from .relationships import body_endpoints
 
 
+
+# Swing amplitude assumed for a pendulum printed at rest (degrees).
+AT_REST_RELEASE_DEG = 15.0
+
 def value(n, unit, confidence=0.8, source="geometry", status="given"):
     return dict(
         number=float(n) if n is not None else None,
@@ -76,10 +80,14 @@ def measure(image, detections, lang, style, check, *, trace_min_pixels=8):
         warning(scene, code, ref)
         identity[d.id] = ref
 
-    for d in detections:
+    # Floors first: an incline is measured relative to the floor it stands on.
+    structural = sorted(
+        (d for d in detections if d.type in {"floor", "incline", "wall", "ceiling", "pulley"}),
+        key=lambda d: d.type != "floor",
+    )
+    floor_deg = None
+    for d in structural:
         check()
-        if d.type not in {"floor", "incline", "wall", "ceiling", "pulley"}:
-            continue
         try:
             if d.type == "pulley":
                 fit = geometry.fit_circle(image, d.bbox, style=style)
@@ -89,8 +97,20 @@ def measure(image, detections, lang, style, check, *, trace_min_pixels=8):
                 )
             else:
                 fit = geometry.fit_line(
-                    image, d.bbox, [*texts, *bodies], orientation=d.type, style=style
+                    image,
+                    d.bbox,
+                    [*texts, *bodies],
+                    orientation=d.type,
+                    style=style,
+                    reference_deg=floor_deg if d.type == "incline" else None,
                 )
+                if d.type == "floor" and floor_deg is None:
+                    floor_deg = fit["angle_deg"] % 180.0
+                if d.type == "incline":
+                    a, b, angle = geometry.extend_along_ink(
+                        image, *fit["points"], gaps=bodies, style=style
+                    )
+                    fit = {**fit, "points": [a, b], "angle_deg": angle}
                 ref = id_("S")
                 scene["surfaces"].append(
                     dict(
@@ -615,6 +635,22 @@ def calibrate(scene, assignments, evidence):
         param("release_angle", value(measured_angle, "deg"))
         param("angular_speed", zero("rad/s"))
         pendulum_speed(scene, assignments, link)
+        release, speed = params["release_angle"], params["angular_speed"]
+        if (
+            release["source"] == "geometry"
+            and abs(release["number"] or 0.0) < 3.0
+            and not (speed["number"] or 0.0)
+        ):
+            # A bob printed at equilibrium with no printed angle or speed would never
+            # move. Keep it where it is printed (frame zero reproduces the page) and
+            # give it the speed it has there when swinging to an assumed amplitude.
+            g = scene["constants"]["g"]["number"] or 9.81
+            length = link["length_m"]["number"] or 1.0
+            omega = math.sqrt(
+                2 * g * (1 - math.cos(math.radians(AT_REST_RELEASE_DEG))) / length
+            )
+            params["angular_speed"] = value(omega, "rad/s", 0.0, "prior", "assumed")
+            warning(scene, "release_angle_assumed", b["id"])
         angle, length = params["release_angle"]["number"], link["length_m"]["number"]
         initial_x, initial_y = dx / S, dy / S
         if angle is not None and length is not None:

@@ -149,6 +149,10 @@ MESSAGES = {
         "A round body on a slope is taken to roll without slipping as a solid sphere (I = 2/5 m r²); set the inertia factor to 0.5 for a cylinder or 0 to slide.",
         "confirm_parameter",
     ),
+    "release_angle_assumed": (
+        "The bob is printed at rest with no angle or speed; it is given the speed that swings it to an assumed ±15°. Drag the bob or set the angle or speed.",
+        "confirm_parameter",
+    ),
     "rolling_slips": (
         "The friction given is too small for rolling without slipping; the body slides with kinetic friction.",
         "review",

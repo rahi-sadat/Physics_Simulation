@@ -789,6 +789,7 @@
   "mech.sole_owner_label": "A printed value was far from its object but could only belong to it (one body or one slope); it was placed there.",
   "mech.param_inertia_factor": "Inertia factor I/(mr²)",
   "mech.value_inertia_factor": "Inertia factor I/(mr²)",
+  "mech.release_angle_assumed": "The bob is printed at rest with no angle or speed; it is given the speed that swings it to an assumed ±15°. Drag the bob or set the angle or speed.",
   "mech.rolling_assumed": "A round body on a slope is taken to roll without slipping as a solid sphere (I = 2/5 m r²); set the inertia factor to 0.5 for a cylinder or 0 to slide.",
   "mech.rolling_slips": "The friction given is too small for rolling without slipping; the body slides with kinetic friction.",
   "mech.worked_title": "Worked solution",

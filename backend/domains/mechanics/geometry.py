@@ -40,7 +40,18 @@ def crop_mask(image, bbox, exclude=(), pad=3):
     return mask, np.array([x, y], float)
 
 
-def fit_line(image, bbox, exclude=(), orientation=None, *, style="printed"):
+def _line_angle(line):
+    a, b, c, d = line
+    return math.degrees(math.atan2(-(d - b), c - a)) % 180.0
+
+
+def fit_line(image, bbox, exclude=(), orientation=None, *, style="printed", reference_deg=None):
+    """Best-supported straight line in bbox.
+
+    reference_deg: angle of the measured floor. A photographed page tilts the floor
+    by a few degrees; an incline must then differ from the floor, not from the
+    image horizontal, or the hatched ground line wins over the slope.
+    """
     settings = thresholds(style)
     mask, offset = crop_mask(image, bbox, exclude)
     lines = cv2.HoughLinesP(
@@ -57,6 +68,9 @@ def fit_line(image, bbox, exclude=(), orientation=None, *, style="printed"):
                 return dx > 3 * dy
             if orientation == "wall":
                 return dy > 3 * dx
+            if reference_deg is not None:
+                rel = abs((_line_angle(line) - reference_deg + 90.0) % 180.0 - 90.0)
+                return 4.5 < rel < 84.0
             return dx > 0 and 0.08 < dy / dx < 10
 
         candidates = [line for line in candidates if allowed(line)]
@@ -97,6 +111,83 @@ def fit_line(image, bbox, exclude=(), orientation=None, *, style="printed"):
         "residual_px": error,
         "confidence": min(0.95, 0.95 / (1 + error / 3)),
     }
+
+
+def extend_along_ink(image, a, b, *, gaps=(), style="printed", max_gap=14):
+    """Extend segment a-b along its own direction while printed ink continues.
+
+    A detector box often covers only part of a slope, and the body drawn on it
+    hides a stretch of the line. Walking along the fitted line in the full image
+    recovers the whole printed slope. Gaps are bridged up to max_gap pixels, or
+    across a gap box (the body resting on the line) when the walk enters one.
+    The line is refitted to the recovered ink between walks, so a small angle
+    error on a short detector box does not drift off a long slope.
+
+    Returns (a, b, angle_deg) with the angle in the fit_line convention.
+    """
+    mask = foreground(image) > 0
+    h, w = mask.shape
+    band = max(2, int(round(thresholds(style)["line_band"])))
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    if float(np.linalg.norm(b - a)) < 4:
+        u = (b - a) / max(1e-6, float(np.linalg.norm(b - a)))
+        return a.tolist(), b.tolist(), math.degrees(math.atan2(-u[1], u[0]))
+    ys, xs = np.nonzero(mask)
+    ink = np.column_stack([xs, ys]).astype(float)
+
+    def in_gap_box(p):
+        return any(x0 - 2 <= p[0] <= x1 + 2 and y0 - 2 <= p[1] <= y1 + 2 for x0, y0, x1, y1 in gaps)
+
+    def walk(start, direction, normal):
+        end, miss, p = start.copy(), 0, start.copy()
+        while True:
+            p = p + direction
+            if not (0 <= p[0] < w and 0 <= p[1] < h):
+                break
+            hit = False
+            for s_ in range(-band, band + 1):
+                x, y = int(round(p[0] + normal[0] * s_)), int(round(p[1] + normal[1] * s_))
+                if 0 <= x < w and 0 <= y < h and mask[y, x]:
+                    hit = True
+                    break
+            if hit:
+                end, miss = p.copy(), 0
+            elif in_gap_box(p):
+                continue
+            else:
+                miss += 1
+                if miss > max_gap:
+                    break
+        return end
+
+    original = (a.copy(), b.copy())
+    for _ in range(3):
+        length = float(np.linalg.norm(b - a))
+        u = (b - a) / length
+        n = np.array([-u[1], u[0]])
+        a, b = walk(a, -u, n), walk(b, u, n)
+        # refit to the ink within the band of the walked segment
+        d = ink - a
+        t = d @ u
+        r = np.abs(d @ n)
+        span = float(np.linalg.norm(b - a))
+        sel = ink[(r <= band) & (t >= 0) & (t <= span)]
+        if len(sel) < 12:
+            break
+        vx, vy, x0, y0 = cv2.fitLine(sel.astype(np.float32), cv2.DIST_HUBER, 0, 0.01, 0.01).ravel()
+        v = np.array([vx, vy], float)
+        if v @ u < 0:
+            v = -v
+        o = np.array([x0, y0], float)
+        a, b = o + v * ((a - o) @ v), o + v * ((b - o) @ v)
+    # never shorter than the measured detector segment
+    u = (b - a) / max(1e-6, float(np.linalg.norm(b - a)))
+    lo = min((original[0] - a) @ u, (original[1] - a) @ u, 0.0)
+    hi = max((original[0] - a) @ u, (original[1] - a) @ u, float(np.linalg.norm(b - a)))
+    a, b = a + u * lo, a + u * hi
+    if u[0] < 0 or abs(u[0]) < 0.001 and u[1] < 0:
+        u = -u
+    return a.tolist(), b.tolist(), math.degrees(math.atan2(-u[1], u[0]))
 
 
 def fit_circle(image, bbox, *, style="printed"):
