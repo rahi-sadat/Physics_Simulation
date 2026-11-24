@@ -23,7 +23,7 @@
       "from": "backend/pipeline/detect.py",
       "to": "backend/domains/circuit/detect.py",
       "source_sha256": "c5bad205008981fe97a29a3899912333e881af078e2c1f5aa02bff106268978c",
-      "structure_sha256": "4975d1670fc5e7b1c9913784e58fdf75a0df19d91017f88d079f1d4a310a73e5",
+      "structure_sha256": "5b8ee346c1fa7ef0d78387e37a98927d01cee581754fbc6291ae4f3a114b7dc4",
       "resource_roots": {
         "Path(__file__).resolve().parents[3]": "."
       }
@@ -804,6 +804,13 @@
       "previous_structure_sha256": "b718039b0da80917b6256019da5e2174169a1d7901a0f0a40a17a8f46fd310ba",
       "structure_sha256": "ad928ec752c95856271ea20d65be0874848ae05af3b4586e3e679af3a627ab51",
       "reason": "Living Physics: docstring wording only (provenance now reads 'our earlier prototype'). The syntax tree without docstrings is identical to the previous version."
+    },
+    {
+      "date": "2026-11-24",
+      "path": "backend/domains/circuit/detect.py",
+      "previous_structure_sha256": "4975d1670fc5e7b1c9913784e58fdf75a0df19d91017f88d079f1d4a310a73e5",
+      "structure_sha256": "5b8ee346c1fa7ef0d78387e37a98927d01cee581754fbc6291ae4f3a114b7dc4",
+      "reason": "Detector suppression also drops a same-class box lying mostly (>80%) inside a kept one. One battery symbol was boxed twice (plates; plates with +/- marks), creating a phantom second source with a dangling terminal that broke loop validation. Class ids, thresholds and all other detections unchanged."
     }
   ]
 }

@@ -70,9 +70,18 @@ def detect(image, threshold=None, tiled=False, check=lambda: None):
             1e-9, (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
         )
 
+    def nested(a, b):
+        """Most of the smaller box lies inside the larger one."""
+        x = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+        y = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+        smaller = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
+        return x * y / max(1e-9, smaller) > 0.8
+
+    # One symbol can be boxed twice (a battery's plates, and plates plus its +/- marks);
+    # the second box is a phantom part with a dangling terminal, so it is dropped too.
     kept = []
     for b in sorted(boxes, key=lambda b: -b[1]):
-        if not any(b[0] == k[0] and iou(b[2], k[2]) > 0.45 for k in kept):
+        if not any(b[0] == k[0] and (iou(b[2], k[2]) > 0.45 or nested(b[2], k[2])) for k in kept):
             kept.append(b)
     cs = []
     annotations = []
