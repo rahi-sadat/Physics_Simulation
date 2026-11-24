@@ -18,11 +18,19 @@ import cv2
 import numpy as np
 
 
+def _paper(gray):
+    """The paper's brightness: the dominant grey level of the figure. Not its border,
+    which in a photo or a screenshot crop is often the table or a dark frame."""
+    hist = np.bincount(gray.ravel(), minlength=256).astype(float)
+    smooth = np.convolve(hist, np.ones(9), mode="same")
+    smooth[:60] = 0
+    return float(np.argmax(smooth)) if smooth.any() else 255.0
+
+
 def _ink(image, texts):
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
     h, w = gray.shape
-    border = np.concatenate([gray[0], gray[-1], gray[:, 0], gray[:, -1]])
-    paper = float(np.median(border))
+    paper = _paper(gray)
     ink = (np.abs(gray.astype(np.int16) - paper) > 60).astype(np.uint8)
     for x0, y0, x1, y1 in texts:
         ink[max(0, int(y0) - 2):min(h, int(y1) + 3), max(0, int(x0) - 2):min(w, int(x1) + 3)] = 0
@@ -90,7 +98,13 @@ def _merge(lines, angle_tol=2.5, dist_tol=3.0, gap=6.0):
 
 
 def _dashes(ink, solid, diag):
-    """Group short collinear blobs into dashed segments."""
+    """Group short collinear blobs into dashed segments.
+
+    Printed dashes range from thin streaks to chunky bars (a dashed image arrow), so
+    a dash only needs to be modestly elongated. Dashes are chained along the line
+    through their centres, refitted as each dash joins: one short blob's own axis
+    is too noisy to steer the chain.
+    """
     rest = ink.copy()
     for s in solid:
         cv2.line(rest, tuple(int(v) for v in s[:2]), tuple(int(v) for v in s[2:]), 0, 5)
@@ -108,38 +122,55 @@ def _dashes(ink, solid, diag):
         proj = (pts - c) @ d
         length = proj.max() - proj.min() + 1
         thick = np.ptp((pts - c) @ np.array([-d[1], d[0]])) + 1
-        if length < 3 or length / thick < 2.2:
+        if length < 3 or length / thick < 1.4:
             continue
-        blobs.append((c, d, length))
+        blobs.append((c, d, length, thick))
     groups, used = [], [False] * len(blobs)
-    for i, (c, d, length) in enumerate(blobs):
+    order = sorted(range(len(blobs)), key=lambda i: -blobs[i][2])
+    for i in order:
         if used[i]:
             continue
+        c, d, length, thick = blobs[i]
         members = [i]
         used[i] = True
+        direction, origin = d.copy(), c.copy()
         grew = True
         while grew:
             grew = False
-            for j, (c2, d2, l2) in enumerate(blobs):
+            for j, (c2, d2, l2, t2) in enumerate(blobs):
                 if used[j]:
                     continue
-                if abs(d[0] * d2[1] - d[1] * d2[0]) > .1:
+                # a dash lies along the chain (its own axis roughly agrees)...
+                if abs(direction[0] * d2[1] - direction[1] * d2[0]) > .3:
                     continue
-                n = np.array([-d[1], d[0]])
-                if abs(np.dot(c2 - c, n)) > 2.5:
+                n = np.array([-direction[1], direction[0]])
+                tol = max(2.5, .6 * max(thick, t2))
+                if abs(np.dot(c2 - origin, n)) > tol:
                     continue
-                along = [np.dot(blobs[m][0] - c, d) for m in members]
-                t = np.dot(c2 - c, d)
+                # ...and close to a dash already in it (a regular dash pattern)
+                along = [np.dot(blobs[m][0] - origin, direction) for m in members]
+                t = np.dot(c2 - origin, direction)
                 if min(abs(t - a) for a in along) > max(l2, length) * 3.5 + 6:
                     continue
                 members.append(j)
                 used[j] = True
                 grew = True
+                centres = np.array([blobs[m][0] for m in members])
+                origin = centres.mean(axis=0)
+                if len(members) >= 2:
+                    _, _, v = np.linalg.svd(centres - origin, full_matrices=False)
+                    fitted = v[0] if v[0] @ direction >= 0 else -v[0]
+                    if np.ptp((centres - origin) @ fitted) > length:
+                        direction = fitted
         if len(members) >= 3:
             pts = np.array([blobs[m][0] for m in members])
-            proj = (pts - c) @ d
+            proj = (pts - origin) @ direction
             half = max(blobs[m][2] for m in members) / 2
-            groups.append(np.concatenate([c + d * (proj.min() - half), c + d * (proj.max() + half)]))
+            groups.append(np.concatenate([origin + direction * (proj.min() - half),
+                                          origin + direction * (proj.max() + half)]))
+        else:
+            for m in members[1:]:
+                used[m] = False  # free them for a better chain
     return groups
 
 
