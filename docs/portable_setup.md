@@ -14,22 +14,23 @@ Install these once:
   uses Python 3.12.10.
 - Node.js **22.12 or newer**, including npm.
 
-Reopen PowerShell after installation. With access to this private repository:
+Reopen PowerShell after installation:
 
 ```powershell
 cd $env:USERPROFILE
-git clone https://github.com/THE-FOOL-T/physimu.git
+git clone https://github.com/rahi-sadat/Physics_Simulation.git physimu
 cd physimu
 powershell -ExecutionPolicy Bypass -File .\run.ps1
 ```
 
-If the repository is already cloned, run `git pull` inside it, then the same
-`run.ps1` command. Keep the terminal open and visit <http://127.0.0.1:8000>.
+If the repository is already cloned, stop the server, run `git switch main`,
+`git pull --ff-only origin main` and `git lfs pull`, then run `setup.ps1` to
+rebuild the frontend before starting `run.ps1`. Keep the terminal open and visit <http://127.0.0.1:8000>.
 Press Ctrl+C in that terminal to stop the server.
 
 On the first run, `run.ps1` automatically calls `setup.ps1`. Setup downloads any
 Git LFS models not hydrated during clone, creates an isolated `.venv`, checks the
-six required model hashes, installs the Python dependencies constrained by
+nine runtime model hashes, installs the Python dependencies constrained by
 `requirements-windows.lock`, runs `npm ci`, and builds the frontend. Internet is
 required for setup; the first install can take several minutes. Later runs reuse
 installed dependencies. Changes to the setup scripts or dependency manifests
@@ -46,28 +47,34 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
 Installed `.venv` and `node_modules` folders are created on each computer. Build
-outputs, caches, uploads, corrections, and training data remain local; none is
-needed for a fresh install. A GPU, database, Docker, and Tesseract installation
+outputs, caches, uploads and corrections remain local. The circuit training
+archives are included with Git LFS but are unnecessary for inference. A GPU, database, Docker, and Tesseract installation
 are unnecessary for the default CPU/hybrid OCR configuration.
 
 ## Runtime models and configuration
 
-| File | Purpose |
-| --- | --- |
-| `models/v2_original.pt` | Circuit symbol detector. |
-| `models/mechanics.pt` | Mechanics detector (yolo26s, 2026-11-21; run at `input_size: 960`). |
-| `models/ocr/rapidocr/PP-OCRv6_det_small.onnx` | Text detector. |
-| `models/ocr/rapidocr/ch_ppocr_mobile_v2.0_cls_mobile.onnx` | Text orientation. |
-| `models/ocr/rapidocr/PP-OCRv6_rec_small.onnx` | Numbers and Latin text recognition. |
-| `models/ocr/easyocr/bengali.pth` | Bengali text recognition. |
+| File                                                       | Purpose                                                             |
+| ---------------------------------------------------------- | ------------------------------------------------------------------- |
+| `models/circuit-cvat-2740033-20261124.pt`                  | Active six-class circuit detector (YOLO26n, 960 px).                |
+| `models/v2_original.pt`                                    | Original four-class circuit baseline.                               |
+| `models/mechanics.pt`                                      | Mechanics detector (yolo26s, 2026-11-21; run at `input_size: 960`). |
+| `models/ocr/rapidocr/PP-OCRv6_det_small.onnx`              | Text detector.                                                      |
+| `models/ocr/rapidocr/ch_ppocr_mobile_v2.0_cls_mobile.onnx` | Text orientation.                                                   |
+| `models/ocr/rapidocr/PP-OCRv6_rec_small.onnx`              | Numbers and Latin text recognition.                                 |
+| `models/ocr/easyocr/bengali.pth`                           | Bengali text recognition.                                           |
+| `models/optics.pt`                                         | Optics detector.                                                    |
+| `models/sam2/sam2.1_hiera_tiny.pt`                         | Optional SAM 2.1 optics segmentation checkpoint.                    |
 
 The other local detector checkpoints are included for reproducibility. Required
 runtime hashes are in `models/manifest.json`. The Bengali hybrid path uses
 recognition only; CRAFT and English EasyOCR weights are unnecessary.
 
-The tracked `config.local.yaml` matches the owner's current mechanics settings:
+The tracked `config.local.yaml` matches the owner's circuit and mechanics selections:
 
 ```yaml
+detector:
+  weights: models/circuit-cvat-2740033-20261124.pt
+  input_size: 960
 mechanics:
   weights: models/mechanics.pt
   validation_status: synthetic_only
@@ -90,28 +97,31 @@ Use each developer's own environment variables for credentials.
 .\.venv\Scripts\python.exe manage.py doctor
 ```
 
-All six manifest entries must report `OK`. Initial model loading can take tens
+All nine manifest entries must report `OK`. The active circuit SHA-256 is
+`7f1b40e15fbb22c22b0fccaed174bc6820dde05f4ee872b3f0cacbb604aca1af`.
+Initial model loading can take tens
 of seconds after starting the server. At <http://127.0.0.1:8000/api/health>, expect
 `ocr_backend: hybrid`, `detector: ready`, `ocr: ready`, and both OCR workers ready
 before comparing circuit uploads. This endpoint reports circuit/OCR readiness;
 also select Mechanics and analyze the same image when checking mechanics.
 
-| Symptom | Action |
-| --- | --- |
-| A model is missing or contains an LFS pointer | Run `git lfs install`, `git lfs pull`, then rerun setup. |
-| LFS download is denied | Sign into Git with an account that has access to this private repository. Check the repository owner's LFS storage/bandwidth availability. |
-| Wrong model size/hash | Restore the tracked model with `git lfs pull`; inspect local changes if it remains modified. |
-| `py -3.12` is unavailable | Install Python 3.12 with its launcher and reopen PowerShell. |
-| Node/npm is unavailable or too old | Install Node.js 22.12 or newer and reopen PowerShell. |
-| A Python/npm installation fails | Fix the first displayed error, then rerun `run.ps1`; failed setup is not marked complete. |
-| Port 8000 is already in use | Stop the previous Physimu server before starting another. |
-| Source changed after `git pull`, but the UI looks old | Rerun `setup.ps1` to rebuild the frontend. |
-| Health is ready, but a diagram is wrong | Compare the same original image, review warnings, and use Edit. Ready models do not guarantee correct recognition. |
+| Symptom                                               | Action                                                                                                                                     |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| A model is missing or contains an LFS pointer         | Run `git lfs install`, `git lfs pull`, then rerun setup.                                                                                   |
+| LFS download is denied                                | Sign into Git with an account that has access to this private repository. Check the repository owner's LFS storage/bandwidth availability. |
+| Wrong model size/hash                                 | Restore the tracked model with `git lfs pull`; inspect local changes if it remains modified.                                               |
+| `py -3.12` is unavailable                             | Install Python 3.12 with its launcher and reopen PowerShell.                                                                               |
+| Node/npm is unavailable or too old                    | Install Node.js 22.12 or newer and reopen PowerShell.                                                                                      |
+| A Python/npm installation fails                       | Fix the first displayed error, then rerun `run.ps1`; failed setup is not marked complete.                                                  |
+| Port 8000 is already in use                           | Stop the previous Physimu server before starting another.                                                                                  |
+| Source changed after `git pull`, but the UI looks old | Rerun `setup.ps1` to rebuild the frontend.                                                                                                 |
+| Health is ready, but a diagram is wrong               | Compare the same original image, review warnings, and use Edit. Ready models do not guarantee correct recognition.                         |
 
 Use the same Git commit, bundled models, and settings when comparing computers.
 CPU/OS differences can affect speed and the work completed within the 25-second
-analysis budget. The mechanics checkpoint is synthetic-only; cloning the bundle
-does not improve its documented real-image limitations.
+analysis budget. The circuit dataset, validation limitations and training commands
+are documented in [the circuit training record](circuit-cvat-2740033/README.md).
+Cloning the bundle does not improve any model's documented limitations.
 
 Linux/macOS manual commands are in the [README](../README.md). The Windows
 dependency lock is for Python 3.12 on Windows x64; other platforms remain

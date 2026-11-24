@@ -1,8 +1,8 @@
 detector:
   original: null
-  weights: models/v2_original.pt
+  weights: models/circuit-cvat-2740033-20261124.pt
   confidence: 0.25
-  input_size: 640
+  input_size: 960
   device: cpu
   tiled: false
   orientation_model: null

@@ -31,8 +31,9 @@ Start with `backend/domains/circuit/adapter.py` for circuit dispatch,
 `backend/domains/circuit/engine.py` for image analysis,
 `backend/domains/circuit/detect.py` for the YOLO wrapper, and
 `backend/domains/circuit/solver/mna.py` for the circuit solver. The circuit model
-remains the ignored `models/v2_original.pt`; configuration and credentials retain
-their previous names and values. Mechanics has a separate model setting and
+is `models/circuit-cvat-2740033-20261124.pt`, tracked with Git LFS and selected at
+960 px in the shared configuration. `models/v2_original.pt` is retained as the
+training baseline. Mechanics has a separate model setting and
 does not train from or overwrite the circuit checkpoint.
 
 Mechanics continues importing shared backend functionality through

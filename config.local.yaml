@@ -1,3 +1,6 @@
+detector:
+  weights: models/circuit-cvat-2740033-20261124.pt
+  input_size: 960
 mechanics:
   weights: models/mechanics.pt
   validation_status: synthetic_only

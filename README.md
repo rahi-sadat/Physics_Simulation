@@ -15,17 +15,17 @@ anywhere.
 
 ## What students can do
 
-* **Drop a whole page.** Pages with several figures and paragraphs of text work.
+- **Drop a whole page.** Pages with several figures and paragraphs of text work.
   Each figure is found, labelled with its physics domain and brought to life in place.
-* **Upload a PDF chapter.** Every page is available from the page rail on the left.
-* **Move the physics.** Drag the object in front of a lens, the bob of a pendulum or
+- **Upload a PDF chapter.** Every page is available from the page rail on the left.
+- **Move the physics.** Drag the object in front of a lens, the bob of a pendulum or
   a value slider, and the simulation, the drawing and the numbers update together.
-* **Open the slot.** The sliders icon on a live figure opens its parameters, readouts
+- **Open the slot.** The sliders icon on a live figure opens its parameters, readouts
   and the worked solution step by step.
-* **Open the focus canvas.** The focus icon gives the figure the whole screen.
-* **Send from a phone.** Press **Phone camera**, scan the QR code, take a photo of a
+- **Open the focus canvas.** The focus icon gives the figure the whole screen.
+- **Send from a phone.** Press **Phone camera**, scan the QR code, take a photo of a
   diagram, and it opens on the computer.
-* **English and Bangla.** Printed and handwritten labels in both scripts are read, and
+- **English and Bangla.** Printed and handwritten labels in both scripts are read, and
   the workspaces switch language and digits.
 
 Values that cannot be read are never hidden: they are marked as assumed or inferred,
@@ -33,11 +33,11 @@ with their confidence, so the student can confirm or correct them.
 
 ## Physics covered
 
-| Domain | Figures | Simulation and formulas |
-| --- | --- | --- |
-| **Electric circuits** | Resistors, DC sources, capacitors, switches; series, parallel and mixed networks | Modified nodal analysis: node voltages, branch currents, power balance, equivalent resistance, RC transients, animated current flow, step-by-step reduction |
-| **Ray optics** | Convex and concave lenses, concave, convex and plane mirrors, refraction at a plane surface, glass slabs, prisms, total internal reflection | Lens and mirror formula, magnification, Snell's law, lateral shift, prism deviation; real-is-positive and New Cartesian sign conventions; principal rays redrawn on the print |
-| **Mechanics** | Pendulums, blocks and rolling bodies on inclines, single, Atwood, table and incline pulleys, spring–mass systems, projectiles, 1-D collisions | Exact equations of motion integrated in time, force arrows, energy and motion readouts, worked solutions |
+| Domain                | Figures                                                                                                                                       | Simulation and formulas                                                                                                                                                       |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Electric circuits** | Resistors, DC sources, capacitors, switches; series, parallel and mixed networks                                                              | Modified nodal analysis: node voltages, branch currents, power balance, equivalent resistance, RC transients, animated current flow, step-by-step reduction                   |
+| **Ray optics**        | Convex and concave lenses, concave, convex and plane mirrors, refraction at a plane surface, glass slabs, prisms, total internal reflection   | Lens and mirror formula, magnification, Snell's law, lateral shift, prism deviation; real-is-positive and New Cartesian sign conventions; principal rays redrawn on the print |
+| **Mechanics**         | Pendulums, blocks and rolling bodies on inclines, single, Atwood, table and incline pulleys, spring–mass systems, projectiles, 1-D collisions | Exact equations of motion integrated in time, force arrows, energy and motion readouts, worked solutions                                                                      |
 
 ## How a figure becomes a simulation
 
@@ -64,12 +64,12 @@ page or PDF ─▶ find figures ─▶ route to domain ─▶ detect parts ─�
 
 ## Requirements
 
-* Windows 10 or 11
-* [Git for Windows](https://git-scm.com/download/win) (includes Git LFS)
-* [Python 3.12](https://www.python.org/downloads/) with the `py` launcher
-* [Node.js 22.12 or newer](https://nodejs.org/)
-* About 7 GB of free disk on the drive you clone to, and 8 GB of RAM or more
-* Optional: an NVIDIA GPU for faster SAM 2 segmentation
+- Windows 10 or 11
+- [Git for Windows](https://git-scm.com/download/win) (includes Git LFS)
+- [Python 3.12](https://www.python.org/downloads/) with the `py` launcher
+- [Node.js 22.12 or newer](https://nodejs.org/)
+- About 7 GB of free disk on the drive you clone to, and 8 GB of RAM or more
+- Optional: an NVIDIA GPU for faster SAM 2 segmentation
 
 ## Getting started
 
@@ -122,12 +122,12 @@ powershell -ExecutionPolicy Bypass -File .\tools\fetch_datasets.ps1
 
 ## Pages in the app
 
-| Address | What it is |
-| --- | --- |
-| `/` | Page explorer: upload, live overlays, slot and focus canvas |
-| `/lab.html` | Circuit and mechanics workspaces (also used inside the focus canvas) |
-| `/optics/` | Augmented optics view with a library of textbook figures |
-| `/phone.html` | Phone capture page (opened from the QR code) |
+| Address       | What it is                                                           |
+| ------------- | -------------------------------------------------------------------- |
+| `/`           | Page explorer: upload, live overlays, slot and focus canvas          |
+| `/lab.html`   | Circuit and mechanics workspaces (also used inside the focus canvas) |
+| `/optics/`    | Augmented optics view with a library of textbook figures             |
+| `/phone.html` | Phone capture page (opened from the QR code)                         |
 
 ## Project structure
 
@@ -156,30 +156,55 @@ tools/            setup and dataset scripts
 
 ## Models
 
-| File | Purpose |
-| --- | --- |
-| `models/v2_original.pt` | Circuit component detector |
-| `models/mechanics.pt` | Mechanics detector (21 classes, 960 px) |
-| `models/optics.pt` | Optics detector (lenses, mirrors, prism, object and image arrows, light source) |
-| `models/ocr/rapidocr/*.onnx` | Text detection, orientation and English/number recognition |
-| `models/ocr/easyocr/bengali.pth` | Bengali text recognition |
-| `models/sam2/sam2.1_hiera_tiny.pt` | SAM 2.1 segmentation |
+| File                                      | Purpose                                                                         |
+| ----------------------------------------- | ------------------------------------------------------------------------------- |
+| `models/circuit-cvat-2740033-20261124.pt` | Active circuit detector: YOLO26n, six classes, 960 px                           |
+| `models/v2_original.pt`                   | Original four-class circuit detector, retained as the training baseline         |
+| `models/mechanics.pt`                     | Mechanics detector (21 classes, 960 px)                                         |
+| `models/optics.pt`                        | Optics detector (lenses, mirrors, prism, object and image arrows, light source) |
+| `models/ocr/rapidocr/*.onnx`              | Text detection, orientation and English/number recognition                      |
+| `models/ocr/easyocr/bengali.pth`          | Bengali text recognition                                                        |
+| `models/sam2/sam2.1_hiera_tiny.pt`        | SAM 2.1 segmentation                                                            |
 
 `.\.venv\Scripts\python.exe manage.py doctor` checks every model against the sizes and SHA-256 hashes in
 `models/manifest.json`. Licenses and notices are in `models/NOTICE.md` and
 `models/licenses/`.
+
+The active circuit checkpoint detects resistor, voltage source, capacitor, switch,
+ammeter and voltmeter. Both configuration files select it at 960 px. The
+[circuit training record](docs/circuit-cvat-2740033/README.md) includes the dataset,
+split, metrics, correction audit and commands for further training.
+
+### Pull this version on another computer
+
+Inside an existing clone, stop the server, then run:
+
+```powershell
+git switch main
+git pull --ff-only origin main
+git lfs pull
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+.\.venv\Scripts\python.exe manage.py doctor
+powershell -ExecutionPolicy Bypass -File .\run.ps1
+```
+
+Setup rebuilds the frontend and uses the committed dependency lock. Doctor must
+report all nine runtime model entries as `OK`. Remove any old `CIRCUIT_MODEL`
+environment override when comparing computers. For a new clone, follow
+[Getting started](#getting-started). To verify that both computers have the same
+source, compare `git rev-parse HEAD`.
 
 ## Configuration
 
 Defaults live in `config.example.yaml`; `config.local.yaml` holds shared local
 overrides (no credentials). Useful environment variables:
 
-| Variable | Effect |
-| --- | --- |
-| `CIRCUIT_MODEL`, `OPTICS_MODEL` | Use different detector weights |
+| Variable                                      | Effect                             |
+| --------------------------------------------- | ---------------------------------- |
+| `CIRCUIT_MODEL`, `OPTICS_MODEL`               | Use different detector weights     |
 | `SAM2_PYTHON`, `SAM2_ROOT`, `SAM2_CHECKPOINT` | Point to another SAM 2 environment |
-| `OPTICS_SAM=0` | Turn SAM 2 off |
-| `CIRCUIT_OCR_BACKEND` | `hybrid` (default) or `legacy` OCR |
+| `OPTICS_SAM=0`                                | Turn SAM 2 off                     |
+| `CIRCUIT_OCR_BACKEND`                         | `hybrid` (default) or `legacy` OCR |
 
 `.\.venv\Scripts\python.exe manage.py serve --port 8001` serves on another port.
 Use the project's `.venv` Python for every `manage.py` command: it runs its steps with
@@ -199,14 +224,14 @@ Browser tests run against a running server: `.\.venv\Scripts\python.exe manage.p
 
 ## Troubleshooting
 
-| Symptom | Fix |
-| --- | --- |
-| "Checkpoint is incompatible" or tiny model files | Models were cloned without LFS: run `git lfs install` then `git lfs pull` |
-| "Only one usage of each socket address" | Another server uses port 8000: stop it, or `.\.venv\Scripts\python.exe manage.py serve --port 8001` |
-| "OpenBLAS error: Memory allocation still failed" | Too little free memory: run only one copy of the app and close heavy programs |
-| An old page appears | Press Ctrl + Shift + R |
-| Setup fails installing PyTorch | The clone path is too long: clone to a short path such as `D:\lp` |
-| The phone cannot connect | Start with `run.ps1 -Lan`, use the same Wi-Fi, allow Python through the firewall |
+| Symptom                                          | Fix                                                                                                 |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| "Checkpoint is incompatible" or tiny model files | Models were cloned without LFS: run `git lfs install` then `git lfs pull`                           |
+| "Only one usage of each socket address"          | Another server uses port 8000: stop it, or `.\.venv\Scripts\python.exe manage.py serve --port 8001` |
+| "OpenBLAS error: Memory allocation still failed" | Too little free memory: run only one copy of the app and close heavy programs                       |
+| An old page appears                              | Press Ctrl + Shift + R                                                                              |
+| Setup fails installing PyTorch                   | The clone path is too long: clone to a short path such as `D:\lp`                                   |
+| The phone cannot connect                         | Start with `run.ps1 -Lan`, use the same Wi-Fi, allow Python through the firewall                    |
 
 ## Privacy
 

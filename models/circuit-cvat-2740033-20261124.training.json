@@ -1,0 +1,173 @@
+{
+  "best": "models/circuit-cvat-2740033-20261124.pt",
+  "epochs_completed": 50,
+  "baseline_mAP50": 0.48191019752416303,
+  "candidate_mAP50": 0.7906242331114325,
+  "baseline_mAP50_95": 0.4080817229181359,
+  "candidate_mAP50_95": 0.5900900916993164,
+  "names": [
+    "resistor",
+    "voltage_source",
+    "capacitor",
+    "switch",
+    "ammeter",
+    "voltmeter"
+  ],
+  "evaluation_note": "Train/validation experiment requested on the CVAT data. The legacy frozen99 set overlaps and is not an independent test for this candidate. Capacitors occur in one image, retained in training; capacitor validation is unavailable. DC collection variants stay in one split. Prior checkpoint training-set independence is not established. A filename-stem collision affecting one preliminary training image was corrected after the epoch-36 recovery checkpoint. Validation images/labels were unchanged. Training resumed on 99 distinct image-specific labels, and best-checkpoint selection restarted after the correction.",
+  "runtime_model_changed": true,
+  "independent_test_metrics": null,
+  "best_sha256": "7f1b40e15fbb22c22b0fccaed174bc6820dde05f4ee872b3f0cacbb604aca1af",
+  "resumed_stage_seconds": 1575.1372115000122,
+  "exported_weights": "models/circuit-cvat-2740033-20261124.pt",
+  "best_epoch": 44,
+  "retained_preliminary_epochs": 36,
+  "epochs_after_filename_fix": 14,
+  "dataset_archive": "data/datasets/circuit_cvat_2740033_yolo_20261124.zip",
+  "dataset_archive_sha256": "5b72b092334372dc8b580dfd637a9d4ee59c3b2dbf0d2975f365b0fcd0f3e808",
+  "input_size": 960,
+  "device": "cpu",
+  "batch": 1,
+  "seed": 42,
+  "preparation_correction": {
+    "correction": "Every exported image now has a CVAT-frame-prefixed filename and its own YOLO label file.",
+    "images": 99,
+    "label_files": 99,
+    "boxes": 916,
+    "all_label_round_trips_passed": true,
+    "train_val_hash_membership_unchanged": true,
+    "validation_annotations_unchanged": true,
+    "affected_preliminary_image": "d7d1b05e7a762040ad17e60f03486a8ce106ba30.jpg",
+    "restored_completed_epoch": 36,
+    "preliminary_training_seconds": 4445.4,
+    "recovery_checkpoint_sha256": "dce16d98d28619d59ff24f2633fc1f308ab16788af60810bb6653566cc4a6445",
+    "best_checkpoint_selection_restarted": true
+  },
+  "per_class_validation": {
+    "resistor": {
+      "gold": 94,
+      "baseline": {
+        "gold": 94,
+        "precision_conf025": 0.9871794871794872,
+        "recall_conf025": 0.8191489361702128,
+        "AP50": 0.902601452124006,
+        "AP50_95": 0.8221478493179669
+      },
+      "candidate": {
+        "gold": 94,
+        "precision_conf025": 0.9659090909090909,
+        "recall_conf025": 0.9042553191489362,
+        "AP50": 0.951723944470384,
+        "AP50_95": 0.6974423112542436
+      }
+    },
+    "voltage_source": {
+      "gold": 28,
+      "baseline": {
+        "gold": 28,
+        "precision_conf025": 0.9285714285714286,
+        "recall_conf025": 0.9285714285714286,
+        "AP50": 0.9220473833097597,
+        "AP50_95": 0.8411381667723423
+      },
+      "candidate": {
+        "gold": 28,
+        "precision_conf025": 0.8125,
+        "recall_conf025": 0.9285714285714286,
+        "AP50": 0.9487656421394097,
+        "AP50_95": 0.7753547306322183
+      }
+    },
+    "capacitor": {
+      "gold": 0,
+      "baseline": {
+        "gold": 0,
+        "precision_conf025": 0.0,
+        "recall_conf025": 0.0,
+        "AP50": null,
+        "AP50_95": null
+      },
+      "candidate": {
+        "gold": 0,
+        "precision_conf025": 0.0,
+        "recall_conf025": 0.0,
+        "AP50": null,
+        "AP50_95": null
+      }
+    },
+    "switch": {
+      "gold": 4,
+      "baseline": {
+        "gold": 4,
+        "precision_conf025": 0.42857142857142855,
+        "recall_conf025": 0.75,
+        "AP50": 0.5849021521870497,
+        "AP50_95": 0.37712259850037
+      },
+      "candidate": {
+        "gold": 4,
+        "precision_conf025": 0.8,
+        "recall_conf025": 1.0,
+        "AP50": 1.0,
+        "AP50_95": 0.540811311346962
+      }
+    },
+    "ammeter": {
+      "gold": 1,
+      "baseline": {
+        "gold": 1,
+        "precision_conf025": 0.0,
+        "recall_conf025": 0.0,
+        "AP50": 0.0,
+        "AP50_95": 0.0
+      },
+      "candidate": {
+        "gold": 1,
+        "precision_conf025": 1.0,
+        "recall_conf025": 1.0,
+        "AP50": 1.0,
+        "AP50_95": 0.9
+      }
+    },
+    "voltmeter": {
+      "gold": 1,
+      "baseline": {
+        "gold": 1,
+        "precision_conf025": 0.0,
+        "recall_conf025": 0.0,
+        "AP50": 0.0,
+        "AP50_95": 0.0
+      },
+      "candidate": {
+        "gold": 1,
+        "precision_conf025": 0.0,
+        "recall_conf025": 0.0,
+        "AP50": 0.052631578947368404,
+        "AP50_95": 0.036842105263157884
+      }
+    }
+  },
+  "core_class_recall_regressions": [],
+  "ultralytics_selection_metrics": {
+    "metrics/precision(B)": 0.88898,
+    "metrics/recall(B)": 0.76396,
+    "metrics/mAP50(B)": 0.88295,
+    "metrics/mAP50-95(B)": 0.66796,
+    "val/box_loss": 0.96883,
+    "val/cls_loss": 0.47192,
+    "val/l1_loss": 0.00606,
+    "fitness": 0.66796
+  },
+  "historical_last_checkpoint": ".cache/circuit-cvat-2740033-20261124/v2_finetune_960/weights/last.pt",
+  "source_annotations_archive": "data/datasets/circuits_cvat_2740033_annotations_20261124.zip",
+  "source_annotations_sha256": "9d0200ad4ef010080b764e7f22c51a63475e7d2fac975998b30adef40509d237",
+  "runtime_model_changed_during_training": false,
+  "runtime_activation": {
+    "weights": "models/circuit-cvat-2740033-20261124.pt",
+    "input_size": 960,
+    "device": "cpu",
+    "requested_by": "owner",
+    "config": ["config.example.yaml", "config.local.yaml"]
+  },
+  "training_record": "docs/circuit-cvat-2740033",
+  "portability_note": "Published paths are repository-relative. Intermediate run checkpoints remain local; the selected best checkpoint, dataset, logs, metrics and correction audit are included."
+}

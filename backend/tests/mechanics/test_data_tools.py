@@ -122,6 +122,9 @@ def mock_gold(root):
 
 
 def test_fixed_class_order_and_mechanics_environment_do_not_change_circuit(monkeypatch):
+    from circuit_sim.backend.core import load_config
+
+    circuit_before = load_config()["detector"]
     assert (
         len(NAMES) == 21
         and NAMES[:4] == ("block", "ball", "bob", "cart")
@@ -130,9 +133,7 @@ def test_fixed_class_order_and_mechanics_environment_do_not_change_circuit(monke
     monkeypatch.setenv("MECHANICS_MODEL", "models/custom-mechanics.pt")
     cfg = mechanics_config()
     assert Path(cfg["weights"]) == ROOT / "models/custom-mechanics.pt"
-    from circuit_sim.backend.core import load_config
-
-    assert Path(load_config()["detector"]["weights"]).name == "v2_original.pt"
+    assert load_config()["detector"] == circuit_before
 
 
 def test_contained_fresh_outputs_refuse_escape_overwrite_and_gold(work):

@@ -6,12 +6,16 @@ projects, including the mechanics detector. Runtime weights are distributed
 through Git LFS at the owner's request; the mechanics checkpoint has a separate
 `mechanics-yolo26s-20261121.MODEL_CARD.md`.
 The former portable distribution is recorded in `docs/IMPORT.md`.
-No training datasets are bundled. These notices do not approve redistribution.
+The circuit CVAT archives are stored in `data/datasets/` with Git LFS; the other
+training datasets use the releases documented there. These notices do not approve redistribution.
 
 ## Circuit detector
 
 `v2_original.pt` is the owner's existing fine-tuned Ultralytics YOLO26 checkpoint.
 Training provenance and limitations are in [MODEL_CARD.md](MODEL_CARD.md).
+`circuit-cvat-2740033-20261124.pt` is the active six-class circuit checkpoint,
+fine-tuned from that baseline. Its training record and limitations are in
+[circuit-cvat-2740033-20261124.MODEL_CARD.md](circuit-cvat-2740033-20261124.MODEL_CARD.md).
 Ultralytics publishes its software/models under AGPL-3.0 with an Enterprise
 alternative. Its upstream license is preserved in
 `licenses/Ultralytics-AGPL-3.0.txt`.

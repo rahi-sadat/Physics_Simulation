@@ -1,0 +1,126 @@
+{
+  "count": 20,
+  "classes": {
+    "resistor": {
+      "gold": 94,
+      "precision_conf025": 0.9871794871794872,
+      "recall_conf025": 0.8191489361702128,
+      "AP50": 0.902601452124006,
+      "AP50_95": 0.8221478493179669
+    },
+    "voltage_source": {
+      "gold": 28,
+      "precision_conf025": 0.9285714285714286,
+      "recall_conf025": 0.9285714285714286,
+      "AP50": 0.9220473833097597,
+      "AP50_95": 0.8411381667723423
+    },
+    "capacitor": {
+      "gold": 0,
+      "precision_conf025": 0.0,
+      "recall_conf025": 0.0,
+      "AP50": null,
+      "AP50_95": null
+    },
+    "switch": {
+      "gold": 4,
+      "precision_conf025": 0.42857142857142855,
+      "recall_conf025": 0.75,
+      "AP50": 0.5849021521870497,
+      "AP50_95": 0.37712259850037
+    },
+    "ammeter": {
+      "gold": 1,
+      "precision_conf025": 0.0,
+      "recall_conf025": 0.0,
+      "AP50": 0.0,
+      "AP50_95": 0.0
+    },
+    "voltmeter": {
+      "gold": 1,
+      "precision_conf025": 0.0,
+      "recall_conf025": 0.0,
+      "AP50": 0.0,
+      "AP50_95": 0.0
+    }
+  },
+  "mAP50": 0.48191019752416303,
+  "mAP50_95": 0.4080817229181359,
+  "confusion_matrix_rows_gold_columns_predicted": [
+    [
+      77,
+      0,
+      0,
+      0,
+      0,
+      0,
+      17
+    ],
+    [
+      0,
+      26,
+      0,
+      0,
+      0,
+      0,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0
+    ]
+  ],
+  "class_order": [
+    "resistor",
+    "voltage_source",
+    "capacitor",
+    "switch",
+    "ammeter",
+    "voltmeter",
+    "background"
+  ],
+  "imgsz": 960,
+  "split": "CVAT validation; not independent test accuracy",
+  "weights_sha256": "e0ddbfcb025a526d2ee6cdbdc1bb9aca2b8bd1f5dd99cadb0a863830c4521032"
+}

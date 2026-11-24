@@ -1,0 +1,125 @@
+{
+  "count": 20,
+  "classes": {
+    "resistor": {
+      "gold": 94,
+      "precision_conf025": 0.9659090909090909,
+      "recall_conf025": 0.9042553191489362,
+      "AP50": 0.951723944470384,
+      "AP50_95": 0.6974423112542436
+    },
+    "voltage_source": {
+      "gold": 28,
+      "precision_conf025": 0.8125,
+      "recall_conf025": 0.9285714285714286,
+      "AP50": 0.9487656421394097,
+      "AP50_95": 0.7753547306322183
+    },
+    "capacitor": {
+      "gold": 0,
+      "precision_conf025": 0.0,
+      "recall_conf025": 0.0,
+      "AP50": null,
+      "AP50_95": null
+    },
+    "switch": {
+      "gold": 4,
+      "precision_conf025": 0.8,
+      "recall_conf025": 1.0,
+      "AP50": 1.0,
+      "AP50_95": 0.540811311346962
+    },
+    "ammeter": {
+      "gold": 1,
+      "precision_conf025": 1.0,
+      "recall_conf025": 1.0,
+      "AP50": 1.0,
+      "AP50_95": 0.9
+    },
+    "voltmeter": {
+      "gold": 1,
+      "precision_conf025": 0.0,
+      "recall_conf025": 0.0,
+      "AP50": 0.052631578947368404,
+      "AP50_95": 0.036842105263157884
+    }
+  },
+  "mAP50": 0.7906242331114325,
+  "mAP50_95": 0.5900900916993164,
+  "confusion_matrix_rows_gold_columns_predicted": [
+    [
+      84,
+      2,
+      0,
+      0,
+      0,
+      0,
+      8
+    ],
+    [
+      0,
+      25,
+      1,
+      0,
+      0,
+      0,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      4,
+      4,
+      1,
+      1,
+      0,
+      0,
+      0
+    ]
+  ],
+  "class_order": [
+    "resistor",
+    "voltage_source",
+    "capacitor",
+    "switch",
+    "ammeter",
+    "voltmeter",
+    "background"
+  ],
+  "imgsz": 960,
+  "split": "CVAT validation used for checkpoint selection; not independent test accuracy"
+}

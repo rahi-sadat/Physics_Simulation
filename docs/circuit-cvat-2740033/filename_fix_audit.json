@@ -1,0 +1,14 @@
+{
+  "correction": "Every exported image now has a CVAT-frame-prefixed filename and its own YOLO label file.",
+  "images": 99,
+  "label_files": 99,
+  "boxes": 916,
+  "all_label_round_trips_passed": true,
+  "train_val_hash_membership_unchanged": true,
+  "validation_annotations_unchanged": true,
+  "affected_preliminary_image": "d7d1b05e7a762040ad17e60f03486a8ce106ba30.jpg",
+  "restored_completed_epoch": 36,
+  "preliminary_training_seconds": 4445.4,
+  "recovery_checkpoint_sha256": "dce16d98d28619d59ff24f2633fc1f308ab16788af60810bb6653566cc4a6445",
+  "best_checkpoint_selection_restarted": true
+}
