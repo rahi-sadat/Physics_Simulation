@@ -4,3 +4,9 @@ detector:
 mechanics:
   weights: models/mechanics.pt
   validation_status: synthetic_only
+analysis:
+  # Caps, not waits: a fast machine finishes well inside them. On this 8 GB laptop with
+  # other apps open, label reading and wire tracing of a large figure need far longer;
+  # cutting them off leaves every value unread and the circuit unconnected (0 W).
+  budget_seconds: 60
+  stage_seconds: {detect: 15, text: 35, wires: 25, recovery: 5}
