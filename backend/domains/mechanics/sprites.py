@@ -20,6 +20,46 @@ def _rests_on_line(bbox, lines, reach=10.0):
     return False
 
 
+def _rejoin_cut_pieces(main, contours, box_area, crop=None, reach=14):
+    """A support line drawn through a body (a block sunk into its slope) splits it.
+
+    Erasing the line leaves the body's strip on the far side cut off, and it would
+    stay printed on the page when the body moves. Ink next to the outline that has
+    the body's own colours (its fill or outline paint) is added back; printed force
+    arrows and the support line have other colours and stay on the page. Bodies
+    move as one piece and are convex, so the result is the convex hull.
+    """
+    if crop is None or crop.ndim != 3:
+        return main
+    h, w = crop.shape[:2]
+    inside = np.zeros((h, w), np.uint8)
+    cv2.drawContours(inside, [main], -1, 1, -1)
+    fg = foreground(crop) > 0
+    lab = cv2.cvtColor(crop, cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(np.float32)
+    own = lab[(inside.ravel() > 0) & fg.ravel()]
+    if len(own) < 30:
+        return main
+    k = 2 if len(own) >= 60 else 1
+    _, _, centres = cv2.kmeans(
+        own, k, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0), 3,
+        cv2.KMEANS_PP_CENTERS,
+    )
+    distance = cv2.distanceTransform(1 - inside, cv2.DIST_L2, 3)
+    near = fg & (inside == 0) & (distance <= reach)
+    if not near.any():
+        return main
+    idx = np.flatnonzero(near.ravel())
+    delta = np.min(np.linalg.norm(lab[idx, None, :] - centres[None, :, :], axis=2), axis=1)
+    keep = idx[delta < 22]
+    if len(keep) < 12:
+        return main
+    ys, xs = np.divmod(keep, w)
+    points = np.vstack([main.reshape(-1, 2), np.column_stack([xs, ys])]).astype(np.int32)
+    hull = cv2.convexHull(points)
+    area = cv2.contourArea(main)
+    return hull if cv2.contourArea(hull) <= 1.35 * area + 0.02 * box_area else main
+
+
 def body_mask(image, bbox, static_lines=(), *, style="printed"):
     h, w = image.shape[:2]
     x, y, z, v = map(int, bbox)
@@ -60,6 +100,7 @@ def body_mask(image, bbox, static_lines=(), *, style="printed"):
             "warning": "mask_unmeasured",
         }
     contour = max(candidates, key=cv2.contourArea)
+    contour = _rejoin_cut_pieces(contour, contours, (z - x) * (v - y), image[y:v, x:z])
     polygon = cv2.approxPolyDP(contour, 0.6, True).reshape(-1, 2).astype(float) + [x, y]
     if len(polygon) < 3:
         raise ValueError("mask_unmeasured")
