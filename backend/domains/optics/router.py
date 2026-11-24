@@ -23,10 +23,14 @@ register_model_release("optics", detector.cache_clear)
 
 
 def warm_segmenter():
-    """Start the SAM 2 worker in the background so the first upload is not slow."""
-    from .segmentation import SAM
+    """Start the SAM 2 worker in the background so the first upload is not slow.
 
-    if os.environ.get("OPTICS_SAM", "1") != "0":
+    Only on machines with memory to spare: elsewhere it starts with the first optics
+    figure, and in both cases it stops again when idle.
+    """
+    from .segmentation import SAM, enough_memory_to_preload
+
+    if os.environ.get("OPTICS_SAM", "1") != "0" and enough_memory_to_preload():
 
         def warm():
             with SAM.lock:
