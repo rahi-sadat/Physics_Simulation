@@ -102,7 +102,9 @@ NAMED = re.compile(r"^\s*[A-Za-zμθΘω][\w]*\s*[:=]\s*\S")
 
 def recognise(crop):
     with _lock:
-        out = engine()(crop, use_det=False, use_cls=False)
+        # RapidOCR keeps call flags on the engine (update_params): pass all three on
+        # every call, or this recognition-only read disables detection for the next.
+        out = engine()(crop, use_det=False, use_cls=False, use_rec=True)
     # Recognition only: there are no boxes, so read texts/scores directly.
     texts = getattr(out, "txts", None)
     scores = getattr(out, "scores", None)
@@ -158,6 +160,55 @@ def reread_tail(image, row):
         )
 
 
+def read_unclaimed_labels(image, rows, label_boxes, check=lambda: None):
+    """Read each detected text label that no OCR reading accounts for.
+
+    The page pass can propose no text box at all for a short label next to strokes
+    ("24°" between an angle arc and a string), while the figure detector has boxed
+    it as a label. Recognising that box alone reads it. A label already covered by a
+    reading is left alone, so this never second-guesses text the page pass read.
+    Appends to rows and returns the added rows.
+    """
+    h, w = image.shape[:2]
+    added = []
+    for box in label_boxes:
+        check()
+        x0, y0, x1, y1 = (float(v) for v in box)
+        area = max(1.0, (x1 - x0) * (y1 - y0))
+
+        def covered(row):
+            a, b, c, d = row["bbox"]
+            ix = max(0.0, min(c, x1) - max(a, x0))
+            iy = max(0.0, min(d, y1) - max(b, y0))
+            return ix * iy / area
+
+        if any(covered(row) >= 0.3 and row.get("confidence", 0) >= 0.5 for row in rows):
+            continue
+        pad = max(4, int(0.15 * (y1 - y0)))
+        a, b = max(0, int(x0) - pad), max(0, int(y0) - pad)
+        c, d = min(w, int(np.ceil(x1)) + pad), min(h, int(np.ceil(y1)) + pad)
+        if d - b < 8 or c - a < 6:
+            continue
+        try:
+            read = recognise(image[b:d, a:c])
+        except Exception:
+            return added
+        if not read or read[1] < 0.8:
+            continue
+        text = read[0].strip()
+        if not text or HATCH.fullmatch(text):
+            continue
+        row = dict(
+            text=text,
+            bbox=[x0, y0, x1, y1],
+            confidence=read[1],
+            engine="rapidocr-label",
+        )
+        rows.append(row)
+        added.append(row)
+    return added
+
+
 def read_page(image, *, diagnostics=None, check=lambda: None, **_):
     """Same contract as core.read_text: (rows, notes). Rows carry text, bbox, confidence."""
     diagnostics = diagnostics if diagnostics is not None else {}
@@ -167,7 +218,9 @@ def read_page(image, *, diagnostics=None, check=lambda: None, **_):
     factor = min(2.0, LONG_SIDE / max(h, w))
     resized = cv2.resize(image, None, fx=factor, fy=factor, interpolation=cv2.INTER_LINEAR)
     with _lock:
-        output = engine()(resized)
+        # Explicit flags: an earlier recognition-only call left use_det=False on the
+        # shared engine, and the next page then returned no text at all.
+        output = engine()(resized, use_det=True, use_cls=True, use_rec=True)
     check()
     rows = []
     for quad, text, score in output_rows(output):

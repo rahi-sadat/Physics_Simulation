@@ -71,7 +71,9 @@ def read_text(image):
     factor = min(2, 1450 / max(image.shape[:2]))
     resized = cv2.resize(image, None, fx=factor, fy=factor, interpolation=cv2.INTER_LINEAR)
     rows = []
-    for quad, value, confidence in output_rows(engine(resized)):
+    # RapidOCR keeps call flags on the (cached, shared) engine: always pass all three.
+    output = engine(resized, use_det=True, use_cls=True, use_rec=True)
+    for quad, value, confidence in output_rows(output):
         polygon = np.asarray(quad, dtype=float) / factor
         x, y = polygon.min(axis=0)
         right, bottom = polygon.max(axis=0)

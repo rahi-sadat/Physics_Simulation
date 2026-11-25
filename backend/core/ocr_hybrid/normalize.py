@@ -7,7 +7,9 @@ import unicodedata
 from ..value_tokens import BN_PREFIXES, BN_UNITS, DIGITS, PREFIX, UNITS
 
 NUMBER = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
-NAME = r"(?:[RCLVEIKSG]\d+|[RCLVE]x|E|ε)"
+# A bare R/C/L names a resistor/capacitor/inductor only when a value is assigned to
+# it ("C = 2 µF", "R = 10 Ω"); lower-case "r =" stays the internal-resistance form.
+NAME = r"(?:[RCLVEIKSG]\d+|[RCLVE]x|E|ε|[RCL](?=\s*[=:]))"
 UNIT = r"(?:ohms?|volts?|amps?|farads?|henry|watts?|[ΩωVvAaFfHhWw])"
 
 
@@ -43,7 +45,7 @@ def parse(text, context=None):
         label = name[1]
         text = text[name.end() :].lstrip("=: ")
     else:
-        resistance = re.match(r"^(?:internal resistance\s*|r\s*=\s*)", text, re.I)
+        resistance = re.match(r"^(?:[Ii]nternal [Rr]esistance\s*|r\s*=\s*)", text)
         if resistance:
             internal = True
             text = text[resistance.end() :]

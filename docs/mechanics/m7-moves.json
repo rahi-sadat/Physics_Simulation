@@ -82,7 +82,7 @@
       "from": "backend/pipeline/ocr_hybrid/normalize.py",
       "to": "backend/core/ocr_hybrid/normalize.py",
       "source_sha256": "cc3a5071b53ba7fbf07797b8759bf365a55642f182e0f213e02fbf01dd40246d",
-      "structure_sha256": "b50c2889624681dd9bd1b7b8ddb68cf89c5f3487ede713e4789792347b3d8d47"
+      "structure_sha256": "e6688bbfe8242a2dea01efebc19e381f64166b6379ce4afe3c34cdd7a6fe6608"
     },
     {
       "from": "backend/pipeline/ocr_hybrid/rapidocr_adapter.py",
@@ -811,6 +811,13 @@
       "previous_structure_sha256": "4975d1670fc5e7b1c9913784e58fdf75a0df19d91017f88d079f1d4a310a73e5",
       "structure_sha256": "5b8ee346c1fa7ef0d78387e37a98927d01cee581754fbc6291ae4f3a114b7dc4",
       "reason": "Detector suppression also drops a same-class box lying mostly (>80%) inside a kept one. One battery symbol was boxed twice (plates; plates with +/- marks), creating a phantom second source with a dangling terminal that broke loop validation. Class ids, thresholds and all other detections unchanged."
+    },
+    {
+      "date": "2026-11-25",
+      "path": "backend/core/ocr_hybrid/normalize.py",
+      "previous_structure_sha256": "b50c2889624681dd9bd1b7b8ddb68cf89c5f3487ede713e4789792347b3d8d47",
+      "structure_sha256": "e6688bbfe8242a2dea01efebc19e381f64166b6379ce4afe3c34cdd7a6fe6608",
+      "reason": "A bare R/C/L followed by '=' or ':' names a resistor/capacitor/inductor ('C = 2 µF' was rejected). Internal resistance is the lower-case 'r =' form only; 'R = 10 Ω' is a resistor, not an internal resistance."
     }
   ]
 }
