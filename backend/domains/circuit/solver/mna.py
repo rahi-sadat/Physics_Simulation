@@ -1,6 +1,7 @@
 """DC and backward-Euler MNA with explicit repair and electrical invariants."""
 
 import math
+from sys import float_info
 import numpy as np
 from .flow import segment_currents, decompose_paths
 
@@ -202,6 +203,8 @@ def solve(net, *, dt=None, state=None, repair=True):
     for c in cs:
         na, nb = [t.node for t in c.terminals]
         v = voltages[na] - voltages[nb]
+        if abs(v) <= 4 * float_info.epsilon * max(abs(voltages[na]), abs(voltages[nb])):
+            v = 0.0
         i = (
             float(x[branches[c.id]])
             if c.id in branches

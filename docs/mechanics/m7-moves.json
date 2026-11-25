@@ -251,7 +251,7 @@
       "from": "backend/solver/mna.py",
       "to": "backend/domains/circuit/solver/mna.py",
       "source_sha256": "aaebacc2c0ba721f58389ef16f2e41ccb2860ac1441bbd56eb33ebc744b9b2b8",
-      "structure_sha256": "01346e663ad47246db2d796f85a6c95e53a613e33d4aa22148235b7c394d02ce"
+      "structure_sha256": "e71b8b2d0476cf820b81def743c0e39b13d066272e84be9e1072d265256f390a"
     },
     {
       "from": "frontend/src/ui/canvas-editor.ts",
@@ -419,7 +419,7 @@
       "from": "frontend/src/overlay/renderer.ts",
       "to": "frontend/src/domains/circuit/overlay/renderer.ts",
       "source_sha256": "50fad5f45fa19c0b8ba1a72b26d3587faffd3f82d623b3f15b4662b1b7cd25eb",
-      "structure_sha256": "b624b7dcebca312a025f22978a6b866c638189df2569edcd06ee4a28244c4711"
+      "structure_sha256": "068ad736f5c0f5234b6ea54d873d46d4fdd79d1ff4bac2332758f263c33035e6"
     },
     {
       "from": "frontend/src/overlay/text-evidence.ts",
@@ -449,7 +449,7 @@
       "from": "frontend/src/solver/mna.ts",
       "to": "frontend/src/domains/circuit/solver/mna.ts",
       "source_sha256": "d683dbe07f8ccc0f2b59170675fcf978aab50cd72355a7ad4b4a0255d3cc2852",
-      "structure_sha256": "f16c4452d4eb372415baf10960a53e4057bb2dd7f2253ebd1e0320aed53e1e7e"
+      "structure_sha256": "c8380f3f1115c0bf1fd8c5a7d693401b58f0c6b64fa8d55e9df46175d1359511"
     },
     {
       "from": "frontend/src/solver/resolve.ts",
@@ -856,6 +856,13 @@
     },
     {
       "date": "2026-11-25",
+      "path": "frontend/src/domains/circuit/overlay/renderer.ts",
+      "previous_structure_sha256": "b624b7dcebca312a025f22978a6b866c638189df2569edcd06ee4a28244c4711",
+      "structure_sha256": "068ad736f5c0f5234b6ea54d873d46d4fdd79d1ff4bac2332758f263c33035e6",
+      "reason": "Trace-issue rings (loose wire ends, unattached terminals) are editor hints: in an embedded live figure they are drawn only while editing or when an issue is opened."
+    },
+    {
+      "date": "2026-11-25",
       "path": "backend/domains/circuit/detect.py",
       "previous_structure_sha256": "539f23e337de461adf9df7fe05bb394f08d4bbe8a2b2b0508098cca451ab1ed3",
       "structure_sha256": "f84cf9735cfa60e4648dec0844fcf79fab3c9af65501777577e550203d2c29b5",
@@ -888,6 +895,20 @@
       "previous_structure_sha256": "ead5c7c28b584e6aaec7fe8926dbc5ecb84a9a40b37e2565cf3a0cbed6641396",
       "structure_sha256": "a95ddb586e780fce7cb0d863efd1372f6dd1681ca0ed8f99a2da4596565a8180",
       "reason": "Fit asymmetric terminal axes from opposed lead support and sample body extent in bounded batches."
+    },
+    {
+      "date": "2026-11-25",
+      "path": "backend/domains/circuit/solver/mna.py",
+      "previous_structure_sha256": "01346e663ad47246db2d796f85a6c95e53a613e33d4aa22148235b7c394d02ce",
+      "structure_sha256": "e71b8b2d0476cf820b81def743c0e39b13d066272e84be9e1072d265256f390a",
+      "reason": "Suppress voltage differences within local floating-point roundoff before computing branch current."
+    },
+    {
+      "date": "2026-11-25",
+      "path": "frontend/src/domains/circuit/solver/mna.ts",
+      "previous_structure_sha256": "f16c4452d4eb372415baf10960a53e4057bb2dd7f2253ebd1e0320aed53e1e7e",
+      "structure_sha256": "c8380f3f1115c0bf1fd8c5a7d693401b58f0c6b64fa8d55e9df46175d1359511",
+      "reason": "Match the backend voltage roundoff handling during interactive solves."
     },
     {
       "date": "2026-11-25",

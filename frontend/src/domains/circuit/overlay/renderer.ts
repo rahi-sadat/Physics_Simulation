@@ -393,13 +393,19 @@ export class Renderer {
       ctx.fillText(label, tx + 2, ty + fontSize);
     }
     if (this.showText) drawTextEvidence(ctx, net, this.texts, scale);
-    drawTraceIssues(
-      ctx,
-      this.issues,
-      scale,
-      this.highlightedIssue,
-      this.reduced ? 0 : now / 1000,
-    );
+    // Trace issues (loose wire ends, unattached terminals) are correction hints for
+    // the editor. On a live figure in the page or focus view they read as stray red
+    // rings on the drawing, so there they appear only while correcting the circuit
+    // or when the student opens a specific issue.
+    const embedded = Boolean(document.documentElement.dataset.embed);
+    if (!embedded || this.edit || this.highlightedIssue)
+      drawTraceIssues(
+        ctx,
+        this.issues,
+        scale,
+        this.highlightedIssue,
+        this.reduced ? 0 : now / 1000,
+      );
     if (this.compareNet) {
       ctx.save();
       ctx.globalAlpha = 0.3;

@@ -237,7 +237,14 @@ export function solve(
     losses = 0;
   for (const c of cs) {
     const [na, nb] = c.terminals.map((t) => t.node),
-      v = voltages[na] - voltages[nb],
+      difference = voltages[na] - voltages[nb],
+      v =
+        Math.abs(difference) <=
+        4 *
+          Number.EPSILON *
+          Math.max(Math.abs(voltages[na]), Math.abs(voltages[nb]))
+          ? 0
+          : difference,
       i = branches.has(c.id)
         ? x[branches.get(c.id)!]
         : (conductance[c.id] || 0) * v + (history[c.id] || 0),
