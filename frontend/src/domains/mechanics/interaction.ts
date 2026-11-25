@@ -1,4 +1,4 @@
-import { inclineOf } from "./archetypes/common";
+import { screenSlopeAngle } from "./archetypes/common";
 import type { Point, State } from "./types";
 import { BindingEngine } from "./bindings";
 import { archetypes } from "./archetypes";
@@ -347,12 +347,7 @@ export function drawPhysicsInteraction(
         dy = 1;
       }
       if (handle.axis === "slope") {
-        const sf = inclineOf(engine.original)!;
-        const a =
-          ((engine.params[`surfaces.${sf.id}.angle_deg`] ??
-            sf.angle_deg!.number!) *
-            Math.PI) /
-          180;
+        const a = screenSlopeAngle(engine.original, engine.params);
         dx = direction(engine.original) * Math.cos(a);
         dy = -Math.sin(a);
       }

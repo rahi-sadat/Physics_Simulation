@@ -1,4 +1,9 @@
-import { inclineOf, halfAlongSlope } from "./archetypes/common";
+import {
+  inclineOf,
+  halfAlongSlope,
+  screenSlopeAngle,
+  pendulumAngleOffset,
+} from "./archetypes/common";
 import type { Scene, Params, Point, Binding, Trajectory, State } from "./types";
 import { archetypes } from "./archetypes";
 import { read, scale, RAD } from "./archetypes/common";
@@ -358,7 +363,9 @@ export class BindingEngine {
       const binding = s.bindings.find((b) => b.path === "params.angular_speed");
       const L = read(s, this.params, `links.${s.links[0].id}.length_m`);
       if (!binding || !(L > 0)) return false;
-      const theta = read(s, this.params, "params.release_angle") * RAD;
+      const theta =
+        read(s, this.params, "params.release_angle") * RAD +
+        pendulumAngleOffset(s);
       const tangential =
         velocity[0] * Math.cos(theta) - velocity[1] * Math.sin(theta);
       this.set(binding.id, tangential / (L * S));
@@ -380,8 +387,7 @@ export class BindingEngine {
     const [vx, vy] = velocity;
     let path = "params.initial_speed",
       rate: number | null = null;
-    const sf = inclineOf(s),
-      a = sf ? read(s, this.params, `surfaces.${sf.id}.angle_deg`) * RAD : 0,
+    const a = screenSlopeAngle(s, this.params),
       along = (vx * Math.cos(a) - vy * Math.sin(a)) / S;
     if (handle === "block") rate = along;
     else if (handle === "spring_end")
@@ -437,10 +443,7 @@ export class BindingEngine {
     if (handle.startsWith("pulley_")) {
       const i = Number(handle.slice(7)),
         b = s.bodies[i];
-      const sf = inclineOf(s);
-      const a = sf
-        ? read(s, this.params, `surfaces.${sf.id}.angle_deg`) * RAD
-        : 0;
+      const a = screenSlopeAngle(s, this.params);
       let q = (point[1] - b.anchor[1]) / S;
       if (i === 0)
         q =
@@ -466,10 +469,13 @@ export class BindingEngine {
       if (handle === "incline_tip")
         return this.set(
           binding.id,
-          Math.atan2(foot[1] - point[1], point[0] - foot[0]) / RAD,
+          (Math.atan2(foot[1] - point[1], point[0] - foot[0]) -
+            screenSlopeAngle(s, {})) /
+            RAD +
+            read(s, {}, binding.path),
           preview,
         );
-      const angle = read(s, this.params, `surfaces.${sf.id}.angle_deg`) * RAD;
+      const angle = screenSlopeAngle(s, this.params);
       return this.set(
         binding.id,
         ((point[0] - foot[0]) * Math.cos(angle) -
@@ -482,7 +488,9 @@ export class BindingEngine {
       const pivot = s.links[0].a.point;
       return this.set(
         binding.id,
-        Math.atan2(point[0] - pivot[0], point[1] - pivot[1]) / RAD,
+        (Math.atan2(point[0] - pivot[0], point[1] - pivot[1]) -
+          pendulumAngleOffset(s)) /
+          RAD,
         preview,
       );
     }

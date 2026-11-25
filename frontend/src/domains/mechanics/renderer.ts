@@ -17,6 +17,7 @@ import {
   reconstruct,
   rectRegion,
   clearStrayInk,
+  restoreAlongSurface,
   reconstructionCheck,
   paperLuminance,
   type Region,
@@ -143,14 +144,7 @@ function arrow(
     ctx.fillText(label, b[0] + 4, b[1] - 4);
   }
 }
-function maskPoints(body: Body): Point[] {
-  return body.mask.map((p) => {
-    const dx = p[0] - body.anchor[0],
-      dy = p[1] - body.anchor[1],
-      r = Math.hypot(dx, dy) || 1;
-    return [p[0] + (4 * dx) / r, p[1] + (4 * dy) / r];
-  });
-}
+const maskPoints = (body: Body) => body.mask;
 function bounds(
   points: Point[],
   padding = 0,
@@ -207,7 +201,10 @@ export class MechanicsRenderer {
    * page and carried with it, so N, mg and f never stay behind at the start. */
   /** Straight printed ropes and rods, lifted as ink: turned and stretched about
    * their first end, so the printed string itself swings with the bob. */
-  private linkSprites = new Map<string, { sprite: Sprite; a: Point; b: Point }>();
+  private linkSprites = new Map<
+    string,
+    { sprite: Sprite; a: Point; b: Point }
+  >();
   private forceSprites = new Map<
     string,
     { sprite: Sprite; turns: boolean }[]
@@ -293,8 +290,8 @@ export class MechanicsRenderer {
     return { canvas: result, x, y };
   }
   /** Rasterise a filled polygon or a stroked polyline into a hole region. */
-  private region(points: Point[], stroke = 0): Region | null {
-    const [x, y, x1, y1] = bounds(points, stroke / 2 + 2),
+  private region(points: Point[], stroke = 0, rim = 0): Region | null {
+    const [x, y, x1, y1] = bounds(points, Math.max(rim, stroke / 2) + 2),
       w = this.scene.image.width,
       h = this.scene.image.height;
     const x0 = Math.max(0, x),
@@ -316,6 +313,11 @@ export class MechanicsRenderer {
       path(ctx, points);
       ctx.closePath();
       ctx.fill();
+      if (rim) {
+        ctx.lineWidth = 2 * rim;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+      }
     }
     const alpha = ctx.getImageData(0, 0, c.width, c.height).data,
       mask = new Uint8Array(c.width * c.height);
@@ -330,14 +332,26 @@ export class MechanicsRenderer {
       h = s.image.height;
     ctx.drawImage(this.source, 0, 0);
     const holes: (Region | null)[] = [],
-      bodyHoles: (Region | null)[] = [];
+      bodyHoles = new Map<string, Region>();
+    const data = ctx.getImageData(0, 0, w, h),
+      paper = paperLuminance(data.data, w, h);
+    for (const a of s.annotations) {
+      if (a.id.startsWith("landing_mark_") && a.geometry.points.length >= 3)
+        holes.push(
+          this.region(a.geometry.points, 0, Math.min(5, s.frame.stroke_px)),
+        );
+    }
     for (const b of s.bodies) {
       if (isAssumedPart(b.id)) continue; // not in the image: drawn, never cut
       const points = maskPoints(b);
       this.bodySprites.set(b.id, this.cut(points));
-      const hole = this.region(points);
+      const hole = this.region(
+        points,
+        0,
+        Math.min(6, Math.max(1, s.frame.stroke_px)),
+      );
       holes.push(hole);
-      bodyHoles.push(hole);
+      if (hole) bodyHoles.set(b.id, hole);
     }
     for (const b of s.bodies)
       for (const id of b.label_ids) {
@@ -364,6 +378,57 @@ export class MechanicsRenderer {
       }
     for (const link of s.links) {
       if (isAssumedPart(link.id)) continue;
+      if (s.archetype === "pendulum" && link.polyline.length >= 2) {
+        // The centre of an irregular bob may sit off the string's axis. Lift
+        // the ink along its measured route, including its contact with the bob.
+        const region = this.arrowRegion(
+          link.polyline,
+          data.data,
+          paper,
+          false,
+          Math.max(9, 4 * s.frame.stroke_px),
+        );
+        if (region) {
+          holes.push(region);
+          this.linkSprites.set(link.id, {
+            sprite: this.cutInk(region),
+            a: link.a.point,
+            b: link.b.point,
+          });
+          continue;
+        }
+      }
+      if (link.id === "routed_rope") {
+        const pts = link.polyline;
+        for (const [i, j] of [
+          [0, 1],
+          [pts.length - 2, pts.length - 1],
+        ]) {
+          const a = pts[i],
+            b = pts[j],
+            span = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          if (!span) continue;
+          const half = Math.max(5, 0.13 * s.pulleys[0].radius_px);
+          const nx = ((a[1] - b[1]) * half) / span,
+            ny = ((b[0] - a[0]) * half) / span;
+          const band: Point[] = [
+            [a[0] + nx, a[1] + ny],
+            [b[0] + nx, b[1] + ny],
+            [b[0] - nx, b[1] - ny],
+            [a[0] - nx, a[1] - ny],
+          ];
+          const region = this.arrowRegion(band, data.data, paper, false);
+          if (region) {
+            holes.push(region);
+            this.linkSprites.set(link.id + i, {
+              sprite: this.cutInk(region),
+              a,
+              b,
+            });
+          }
+        }
+        continue;
+      }
       holes.push(
         this.region(
           link.polyline,
@@ -416,27 +481,42 @@ export class MechanicsRenderer {
           [head[0] + ux * lead - nx, head[1] + uy * lead - ny],
           [tail[0] - ux * lead - nx, tail[1] - uy * lead - ny],
         ];
-        this.launchSprite = { sprite: this.cut(band), tail, head };
-        holes.push(this.region(band));
+        const region = this.arrowRegion(band, data.data, paper);
+        if (region) {
+          this.launchSprite = { sprite: this.cutInk(region), tail, head };
+          holes.push(region);
+        }
         continue;
       }
-      const [x, y, x1, y1] = bounds(points, 12);
-      holes.push(rectRegion(x, y, x1 - x, y1 - y, w, h));
     }
-    const data = ctx.getImageData(0, 0, w, h),
-      paper = paperLuminance(data.data, w, h);
     const forces = this.forceBands()
-      .map((band) => ({ ...band, region: this.arrowRegion(band.points, data.data, paper) }))
+      .map((band) => ({
+        ...band,
+        region: this.arrowRegion(band.points, data.data, paper),
+      }))
       .filter((f) => f.region);
     for (const f of forces) holes.push(f.region);
     for (const hole of holes)
       if (hole) reconstruct(data.data, w, h, hole, paper);
     // Vacated body and arrow regions keep only the static lines passing beneath.
     const keep = this.staticLineMask();
-    for (const hole of [...bodyHoles, ...forces.map((f) => f.region)])
+    for (const hole of [...bodyHoles.values(), ...forces.map((f) => f.region)])
       if (hole) clearStrayInk(data.data, w, h, hole, keep, paper);
+    const slope = inclineOf(s);
+    if (slope && s.bodies.some((b) => b.on_surface === slope.id)) {
+      const samples = this.source
+        .getContext("2d")!
+        .getImageData(0, 0, w, h).data;
+      for (const body of s.bodies) {
+        const hole = bodyHoles.get(body.id);
+        if (hole && body.on_surface === slope.id)
+          restoreAlongSurface(data.data, samples, w, h, hole, slope.polyline);
+      }
+    }
     ctx.putImageData(data, 0, 0);
-    this.liftForces(forces as { body: string; turns: boolean; region: Region }[]);
+    this.liftForces(
+      forces as { body: string; turns: boolean; region: Region }[],
+    );
     this.liftStraightLinks(data.data, paper);
     this.buildLabelPaper(paper);
     for (const repair of s.repairs)
@@ -454,7 +534,11 @@ export class MechanicsRenderer {
     const bodies = s.bodies.filter((b) => !isAssumedPart(b.id));
     const inside = (x: number, y: number) =>
       bodies.some(
-        (b) => x >= b.bbox[0] - 6 && x <= b.bbox[2] + 6 && y >= b.bbox[1] - 6 && y <= b.bbox[3] + 6,
+        (b) =>
+          x >= b.bbox[0] - 6 &&
+          x <= b.bbox[2] + 6 &&
+          y >= b.bbox[1] - 6 &&
+          y <= b.bbox[3] + 6,
       );
     for (const sf of s.surfaces) {
       if (isAssumedSurface(sf) || sf.polyline.length < 2) continue;
@@ -466,12 +550,19 @@ export class MechanicsRenderer {
       for (let i = 0; i <= n; i++) {
         const x = Math.round(a[0] + ((b[0] - a[0]) * i) / n),
           y = Math.round(a[1] + ((b[1] - a[1]) * i) / n);
-        if (x < 2 || y < 2 || x >= W - 2 || y >= H - 2 || inside(x, y)) continue;
+        if (x < 2 || y < 2 || x >= W - 2 || y >= H - 2 || inside(x, y))
+          continue;
         const d = src.getImageData(x - 2, y - 2, 5, 5).data;
         let best = 0;
         for (let k = 4; k < d.length; k += 4)
-          if (d[k] + d[k + 1] + d[k + 2] < d[best] + d[best + 1] + d[best + 2]) best = k;
-        samples.push([d[best], d[best + 1], d[best + 2], d[best] + d[best + 1] + d[best + 2]]);
+          if (d[k] + d[k + 1] + d[k + 2] < d[best] + d[best + 1] + d[best + 2])
+            best = k;
+        samples.push([
+          d[best],
+          d[best + 1],
+          d[best + 2],
+          d[best] + d[best + 1] + d[best + 2],
+        ]);
       }
       if (samples.length < 4) continue;
       samples.sort((u, v) => u[3] - v[3]);
@@ -487,28 +578,30 @@ export class MechanicsRenderer {
       }
     }
   }
-  /** Bands around printed force arrows whose tail lies on a moving body, plus the
-   * printed letter next to each arrowhead (N, mg, f, T...). */
+  /** Isolate printed force arrows that originate on a moving body. */
   private forceBands() {
     const s = this.scene,
       bands: { body: string; points: Point[]; turns: boolean }[] = [];
     if (!MOVES_PRINTED_FORCES.has(s.archetype)) return bands;
-    const bound = new Set(s.bindings.flatMap((b) => b.labels));
-    const used = new Set<string>();
     for (const force of s.forces) {
       const body = s.bodies.find((b) => b.id === force.body);
       if (!body || isAssumedPart(body.id)) continue;
       const [x0, y0, x1, y1] = body.bbox,
         reach = 0.25 * Math.max(x1 - x0, y1 - y0) + 12,
         [tx, ty] = force.tail;
-      if (tx < x0 - reach || tx > x1 + reach || ty < y0 - reach || ty > y1 + reach)
+      if (
+        tx < x0 - reach ||
+        tx > x1 + reach ||
+        ty < y0 - reach ||
+        ty > y1 + reach
+      )
         continue;
       const tail = force.tail,
         head = force.head,
         length = Math.hypot(head[0] - tail[0], head[1] - tail[1]);
       if (length < 10) continue;
       // wide enough for a printed arrowhead; only the arrow's own ink is lifted
-      const half = Math.max(10, 0.1 * length, 4 * s.frame.stroke_px),
+      const half = Math.max(6, 0.055 * length, 2 * s.frame.stroke_px),
         ux = (head[0] - tail[0]) / length,
         uy = (head[1] - tail[1]) / length,
         nx = -uy * half,
@@ -533,33 +626,6 @@ export class MechanicsRenderer {
           [tail[0] - ux * lead - nx, tail[1] - uy * lead - ny],
         ],
       });
-      // the printed letter at the arrowhead travels with its arrow
-      const near = 0.3 * length + 30;
-      let best: { id: string; box: number[]; d: number } | null = null;
-      for (const a of s.annotations) {
-        const box = a.geometry.bbox;
-        if (a.type !== "label" || !box || bound.has(a.id) || used.has(a.id)) continue;
-        if (body.label_ids.includes(a.id)) continue;
-        const cx = (box[0] + box[2]) / 2,
-          cy = (box[1] + box[3]) / 2,
-          d = Math.hypot(cx - head[0], cy - head[1]);
-        if (d < near && Math.max(box[2] - box[0], box[3] - box[1]) < 0.8 * length + 40 && (!best || d < best.d))
-          best = { id: a.id, box, d };
-      }
-      if (best) {
-        used.add(best.id);
-        const [a, b, c, d] = best.box;
-        bands.push({
-          body: body.id,
-          turns,
-          points: [
-            [a - 3, b - 3],
-            [c + 3, b - 3],
-            [c + 3, d + 3],
-            [a - 3, d + 3],
-          ],
-        });
-      }
     }
     return bands;
   }
@@ -594,8 +660,9 @@ export class MechanicsRenderer {
     pixels: Uint8ClampedArray,
     paper: number,
     guardLines = true,
+    stroke = 0,
   ): Region | null {
-    const base = this.region(points);
+    const base = this.region(points, stroke);
     if (!base) return null;
     const s = this.scene,
       W = s.image.width,
@@ -616,12 +683,21 @@ export class MechanicsRenderer {
       path(lc, polyline);
       lc.stroke();
     }
+    const guards = canvas(base.width, base.height),
+      gc = guards.getContext("2d")!;
+    gc.translate(-base.x, -base.y);
+    for (const body of s.bodies) {
+      path(gc, body.mask);
+      gc.closePath();
+      gc.fill();
+    }
+    const onBody = gc.getImageData(0, 0, base.width, base.height).data;
     const onLine = lc.getImageData(0, 0, base.width, base.height).data;
     const keep = new Uint8Array(base.mask.length);
     for (let y = 0; y < base.height; y++)
       for (let x = 0; x < base.width; x++) {
         const k = y * base.width + x;
-        if (!base.mask[k]) continue;
+        if (!base.mask[k] || onBody[k * 4 + 3]) continue;
         const i = ((base.y + y) * W + base.x + x) * 4,
           r = pixels[i],
           g = pixels[i + 1],
@@ -633,7 +709,11 @@ export class MechanicsRenderer {
           if (chroma > 60 && lum < paper - 12) keep[k] = 1;
           continue;
         }
-        if (lum < paper - (guardLines ? 45 : 20) || (chroma > 60 && lum < paper - 12)) keep[k] = 1;
+        if (
+          lum < paper - (guardLines ? 45 : 20) ||
+          (chroma > 60 && lum < paper - 12)
+        )
+          keep[k] = 1;
       }
     // one pixel of anti-aliased edge around the ink
     const mask = new Uint8Array(keep.length);
@@ -641,13 +721,14 @@ export class MechanicsRenderer {
     for (let y = 0; y < base.height; y++)
       for (let x = 0; x < base.width; x++) {
         const k = y * base.width + x;
-        if (!base.mask[k]) continue;
+        if (!base.mask[k] || onBody[k * 4 + 3]) continue;
         if (onLine[k * 4 + 3] > 0 && !keep[k]) continue;
         for (let dy = -1; dy <= 1 && !mask[k]; dy++)
           for (let dx = -1; dx <= 1; dx++) {
             const xx = x + dx,
               yy = y + dy;
-            if (xx < 0 || yy < 0 || xx >= base.width || yy >= base.height) continue;
+            if (xx < 0 || yy < 0 || xx >= base.width || yy >= base.height)
+              continue;
             if (keep[yy * base.width + xx]) {
               mask[k] = 1;
               any = true;
@@ -658,13 +739,17 @@ export class MechanicsRenderer {
     return any ? { ...base, mask } : null;
   }
   private liftStraightLinks(_: Uint8ClampedArray, paper: number) {
-    this.linkSprites.clear();
     const s = this.scene;
     const pixels = this.source
       .getContext("2d")!
       .getImageData(0, 0, s.image.width, s.image.height).data;
     for (const link of s.links) {
-      if (isAssumedPart(link.id) || link.type === "spring") continue;
+      if (
+        isAssumedPart(link.id) ||
+        link.type === "spring" ||
+        this.linkSprites.has(link.id)
+      )
+        continue;
       const pts = link.polyline;
       if (pts.length < 2) continue;
       const a = pts[0],
@@ -674,7 +759,10 @@ export class MechanicsRenderer {
       const ux = (b[0] - a[0]) / len,
         uy = (b[1] - a[1]) / len;
       // straight only: every vertex within 3 px of the chord
-      if (pts.some((p) => Math.abs((p[0] - a[0]) * uy - (p[1] - a[1]) * ux) > 3)) continue;
+      if (
+        pts.some((p) => Math.abs((p[0] - a[0]) * uy - (p[1] - a[1]) * ux) > 3)
+      )
+        continue;
       const half = s.frame.stroke_px / 2 + 4,
         nx = -uy * half,
         ny = ux * half;
@@ -686,33 +774,31 @@ export class MechanicsRenderer {
       ];
       const region = this.arrowRegion(band, pixels, paper, false);
       if (!region) continue;
-      const c = canvas(region.width, region.height),
-        ctx = c.getContext("2d")!;
-      ctx.drawImage(this.source, -region.x, -region.y);
-      const img = ctx.getImageData(0, 0, region.width, region.height);
-      for (let k = 0; k < region.mask.length; k++)
-        if (!region.mask[k]) img.data[k * 4 + 3] = 0;
-      ctx.putImageData(img, 0, 0);
       this.linkSprites.set(link.id, {
-        sprite: { canvas: c, x: region.x, y: region.y },
+        sprite: this.cutInk(region),
         a: [a[0], a[1]],
         b: [b[0], b[1]],
       });
     }
   }
+  private cutInk(region: Region): Sprite {
+    const c = canvas(region.width, region.height),
+      ctx = c.getContext("2d")!;
+    ctx.drawImage(this.source, -region.x, -region.y);
+    const img = ctx.getImageData(0, 0, region.width, region.height);
+    for (let k = 0; k < region.mask.length; k++)
+      if (!region.mask[k]) img.data[k * 4 + 3] = 0;
+    ctx.putImageData(img, 0, 0);
+    return { canvas: c, x: region.x, y: region.y };
+  }
   /** Cut the arrow ink from the page as a sprite carried by its body. */
-  private liftForces(forces: { body: string; turns: boolean; region: Region }[]) {
+  private liftForces(
+    forces: { body: string; turns: boolean; region: Region }[],
+  ) {
     this.forceSprites.clear();
     for (const { body, turns, region } of forces) {
-      const c = canvas(region.width, region.height),
-        ctx = c.getContext("2d")!;
-      ctx.drawImage(this.source, -region.x, -region.y);
-      const img = ctx.getImageData(0, 0, region.width, region.height);
-      for (let k = 0; k < region.mask.length; k++)
-        if (!region.mask[k]) img.data[k * 4 + 3] = 0;
-      ctx.putImageData(img, 0, 0);
       const list = this.forceSprites.get(body) ?? [];
-      list.push({ sprite: { canvas: c, x: region.x, y: region.y }, turns });
+      list.push({ sprite: this.cutInk(region), turns });
       this.forceSprites.set(body, list);
     }
   }
@@ -846,6 +932,35 @@ export class MechanicsRenderer {
       ctx.stroke();
     }
   }
+  private drawString(
+    ctx: CanvasRenderingContext2D,
+    id: string,
+    start: Point,
+    end: Point,
+  ) {
+    const part = this.linkSprites.get(id);
+    if (!part) {
+      line(
+        ctx,
+        [start, end],
+        this.scene.frame.ink_color,
+        this.scene.frame.stroke_px,
+      );
+      return;
+    }
+    const { sprite, a, b } = part;
+    ctx.save();
+    ctx.translate(...start);
+    ctx.rotate(Math.atan2(end[1] - start[1], end[0] - start[0]));
+    ctx.scale(
+      Math.hypot(end[0] - start[0], end[1] - start[1]) /
+        Math.hypot(b[0] - a[0], b[1] - a[1]),
+      1,
+    );
+    ctx.rotate(-Math.atan2(b[1] - a[1], b[0] - a[0]));
+    ctx.drawImage(sprite.canvas, sprite.x - a[0], sprite.y - a[1]);
+    ctx.restore();
+  }
   private moving(
     ctx: CanvasRenderingContext2D,
     draw: Drawables,
@@ -882,23 +997,12 @@ export class MechanicsRenderer {
           28,
         );
         ctx.restore();
+      } else if (l.id === "routed_rope") {
+        const pts = l.points;
+        for (const i of [0, pts.length - 2])
+          this.drawString(ctx, l.id + i, pts[i], pts[i + 1]);
       } else if (this.linkSprites.has(l.id) && l.points.length >= 2) {
-        // the printed string, turned and stretched from its source pose
-        const { sprite, a, b } = this.linkSprites.get(l.id)!,
-          ca = l.points[0],
-          cb = l.points[l.points.length - 1],
-          ls = Math.hypot(b[0] - a[0], b[1] - a[1]),
-          lc = Math.hypot(cb[0] - ca[0], cb[1] - ca[1]),
-          ts = Math.atan2(b[1] - a[1], b[0] - a[0]),
-          tc = Math.atan2(cb[1] - ca[1], cb[0] - ca[0]);
-        ctx.save();
-        ctx.translate(ca[0], ca[1]);
-        ctx.rotate(tc);
-        ctx.scale(lc / ls, 1);
-        ctx.rotate(-ts);
-        ctx.translate(-a[0], -a[1]);
-        ctx.drawImage(sprite.canvas, sprite.x, sprite.y);
-        ctx.restore();
+        this.drawString(ctx, l.id, l.points[0], l.points.at(-1)!);
       } else line(ctx, l.points, s.frame.ink_color, s.frame.stroke_px);
     }
     for (const pulley of draw.pulleys) {
@@ -907,7 +1011,9 @@ export class MechanicsRenderer {
         sprite = this.pulleySprites.get(pulley.id)!;
       ctx.save();
       ctx.translate(...pulley.center);
-      ctx.rotate(pulley.rotation);
+      // The printed wheel often includes the axle bracket, which stays fixed.
+      if (!s.links.some((l) => l.id === "routed_rope"))
+        ctx.rotate(pulley.rotation);
       ctx.drawImage(
         sprite.canvas,
         sprite.x - source.center[0],
@@ -1462,6 +1568,28 @@ export class MechanicsRenderer {
     for (const b of draw.bodies) {
       if (!isAssumedPart(b.id)) continue;
       const source = s.bodies.find((v) => v.id === b.id)!;
+      if (
+        s.archetype === "projectile" &&
+        s.annotations.some((a) => a.id.startsWith("trajectory_printed_"))
+      ) {
+        // A continuous stream has no separate printed object to cut out.
+        // Track one parcel from the measured origin along the curve.
+        ctx.save();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#197dab";
+        ctx.strokeStyle = "white";
+        ctx.beginPath();
+        ctx.arc(
+          ...b.anchor,
+          Math.max(3, (source.bbox[2] - source.bbox[0]) / 2),
+          0,
+          2 * Math.PI,
+        );
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        continue;
+      }
       ctx.save();
       ctx.translate(...b.anchor);
       ctx.rotate(b.rotation);

@@ -499,3 +499,35 @@ export function clearStrayInk(
     p[i + 2] = output[k * 3 + 2];
   }
 }
+
+/** Estimate the vacated paper or ramp from pixels at the same normal distance
+ * from the measured surface. This preserves the boundary between two different
+ * fills. Taking a median rejects text, hatching outliers and force arrows. */
+export function restoreAlongSurface(
+  target: Uint8ClampedArray, original: Uint8ClampedArray, width: number, height: number,
+  hole: Region, polyline: [number,number][],
+) {
+  const a = polyline[0], b = polyline.at(-1)!;
+  const dx = b[0]-a[0], dy = b[1]-a[1], length = Math.hypot(dx,dy);
+  if (!length) return;
+  const stride = Math.max(4, .26*Math.min(hole.width,hole.height));
+  const offsets: [number,number][] = [];
+  for (let n=1;n<=7;n++) for (const sign of [-1,1])
+    offsets.push([Math.round(sign*n*stride*dx/length),Math.round(sign*n*stride*dy/length)]);
+  for (let i=0;i<hole.mask.length;i++) {
+    if (!hole.mask[i]) continue;
+    const x=hole.x+i%hole.width, y=hole.y+Math.floor(i/hole.width);
+    const candidates:number[]=[];
+    for (const [ox,oy] of offsets) {
+      const sx=x+ox,sy=y+oy;
+      if (sx<0||sy<0||sx>=width||sy>=height) continue;
+      const lx=sx-hole.x,ly=sy-hole.y;
+      if(lx>=0&&ly>=0&&lx<hole.width&&ly<hole.height&&hole.mask[ly*hole.width+lx]) continue;
+      candidates.push(4*(sy*width+sx));
+    }
+    if(candidates.length<3) continue;
+    candidates.sort((u,v)=>luminance(original,u)-luminance(original,v));
+    const source=candidates[Math.floor(candidates.length/2)], dest=4*(y*width+x);
+    for(let c=0;c<3;c++) target[dest+c]=original[source+c];
+  }
+}

@@ -42,6 +42,27 @@ export function halfAlongSlope(
   return (hi - lo) / 2;
 }
 export const RAD = Math.PI / 180;
+/** Image-space angles may differ from the printed numerical angles on a sketch. */
+export function screenSlopeAngle(s: Scene, p: Params) {
+  const surface = inclineOf(s);
+  if (!surface) return 0;
+  const foot = surface.polyline[0],
+    tip = surface.polyline.at(-1)!;
+  const native = Math.atan2(foot[1] - tip[1], Math.abs(tip[0] - foot[0]));
+  const path = `surfaces.${surface.id}.angle_deg`;
+  return native + (read(s, p, path) - read(s, {}, path)) * RAD;
+}
+
+export function pendulumAngleOffset(s: Scene) {
+  if (
+    s.annotations.some((a) => a.id.startsWith("alternate_state_")) ||
+    !s.links[0]?.length_m?.number
+  )
+    return 0;
+  const [x, y] = s.bodies[0].anchor,
+    [px, py] = s.links[0].a.point;
+  return Math.atan2(x - px, y - py) - read(s, {}, "params.release_angle") * RAD;
+}
 export function read(
   scene: Scene,
   params: Params,

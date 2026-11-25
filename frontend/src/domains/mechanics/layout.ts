@@ -1,4 +1,8 @@
-import { inclineOf } from "./archetypes/common";
+import {
+  inclineOf,
+  pendulumAngleOffset,
+  screenSlopeAngle,
+} from "./archetypes/common";
 import type { Scene, Params, State, Point, Drawables } from "./types";
 import { read, scale, initial, RAD } from "./archetypes/common";
 
@@ -11,6 +15,50 @@ function rotate(p: Point, angle: number): Point {
 const plus = (a: Point, b: Point): Point => [a[0] + b[0], a[1] + b[1]];
 const minus = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1]];
 
+/** Register the SI flight to the printed illustration. Edits add the change in
+ * ballistic displacement at the same fraction of flight. The solver, clock,
+ * forces and worked calculations retain their physical units. */
+function printedFlight(
+  s: Scene,
+  p: Params,
+  st: State,
+  id: string,
+): Point | undefined {
+  const points = s.annotations.find((a) =>
+    a.id.startsWith("trajectory_printed_"),
+  )?.geometry.points;
+  if (!points || points.length < 3) return;
+  function flight(overrides: Params) {
+    const angle = read(s, overrides, "params.launch_angle") * RAD,
+      speed = read(s, overrides, "params.launch_speed"),
+      h = read(s, overrides, "params.launch_height"),
+      g = read(s, overrides, "constants.g"),
+      vy = speed * Math.sin(angle),
+      t = (vy + Math.sqrt(vy * vy + 2 * g * h)) / g;
+    return { t, h, g, vy, range: speed * Math.cos(angle) * t };
+  }
+  const original = flight({}),
+    live = flight(p);
+  if (original.t <= 0 || original.range < 1e-6) return;
+  const fraction = live.t > 0 ? Math.min(1, Math.max(0, st.t / live.t)) : 0;
+  const index = fraction * (points.length - 1),
+    i = Math.min(Math.floor(index), points.length - 2);
+  const at = (axis: 0 | 1) =>
+    points[i][axis] + (index - i) * (points[i + 1][axis] - points[i][axis]);
+  const first = points[0],
+    last = points.at(-1)!;
+  const sx = (last[0] - first[0]) / original.range;
+  const mid = points[Math.floor(points.length / 2)];
+  const sag = (first[1] + last[1]) / 2 - mid[1];
+  const sy = sag > 0 ? (8 * sag) / (original.g * original.t ** 2) : scale(s);
+  const t = fraction * original.t;
+  const referenceY = -original.h - original.vy * t + 0.5 * original.g * t * t;
+  return [
+    at(0) + (st.positions[id].x - fraction * original.range) * sx,
+    at(1) + (st.positions[id].y - referenceY) * sy,
+  ];
+}
+
 /** Native-pixel calibration always uses source geometry; overrides never move the source anchors. */
 export function layout(s: Scene, p: Params, st: State): Drawables {
   const S = scale(s),
@@ -18,6 +66,8 @@ export function layout(s: Scene, p: Params, st: State): Drawables {
   const originalAngle = sf?.angle_deg?.number ?? 0;
   const angle = sf ? read(s, p, `surfaces.${sf.id}.angle_deg`) : 0;
   const delta = -(angle - originalAngle) * RAD;
+  const native = sf ? minus(sf.polyline.at(-1)!, sf.polyline[0]) : [1, 0];
+  const screenAngle = screenSlopeAngle(s, p);
   const bodies = s.bodies.map((b) => {
     const v = st.positions[b.id] ?? initial(s, b.id, "position"),
       start = initial(s, b.id, "position");
@@ -26,9 +76,30 @@ export function layout(s: Scene, p: Params, st: State): Drawables {
         b.anchor[1] + (v.y - start.y) * S,
       ],
       rotation = 0;
+    if (s.archetype === "projectile")
+      anchor = printedFlight(s, p, st, b.id) ?? anchor;
     if (s.archetype === "pendulum") {
-      const pivot = s.links[0].a.point;
+      const link = s.links[0],
+        pivot = link.a.point;
       anchor = [pivot[0] + v.x * S, pivot[1] + v.y * S];
+      if (
+        !s.annotations.some((a) => a.id.startsWith("alternate_state_")) &&
+        link.length_m?.number
+      ) {
+        const native = minus(b.anchor, pivot),
+          radius = Math.hypot(...native);
+        const release = read(s, {}, "params.release_angle") * RAD;
+        const offset = pendulumAngleOffset(s);
+        const local = rotate(
+          [
+            (v.x * radius) / link.length_m.number,
+            (v.y * radius) / link.length_m.number,
+          ],
+          -offset,
+        );
+        anchor = plus(pivot, local);
+        rotation = release - Math.atan2(v.x, v.y);
+      }
     }
     if (s.archetype === "spring_mass") {
       const l = s.links[0],
@@ -46,13 +117,13 @@ export function layout(s: Scene, p: Params, st: State): Drawables {
     }
     if (sf && b.on_surface === sf.id) {
       const foot = sf.polyline[0],
-        u: Point = [Math.cos(angle * RAD), -Math.sin(angle * RAD)];
+        u: Point = [Math.cos(screenAngle), -Math.sin(screenAngle)];
       if (s.archetype === "incline_block") {
         const sourceQ = read(s, {}, "params.start_position"),
           q = st.scalars.q;
         const originalU: Point = [
-          Math.cos(originalAngle * RAD),
-          -Math.sin(originalAngle * RAD),
+          native[0] / Math.hypot(...native),
+          native[1] / Math.hypot(...native),
         ];
         const offset: Point = [
           b.anchor[0] - foot[0] - sourceQ * S * originalU[0],
@@ -81,8 +152,8 @@ export function layout(s: Scene, p: Params, st: State): Drawables {
       points = [
         base,
         [
-          base[0] + length * S * Math.cos(angle * RAD),
-          base[1] - length * S * Math.sin(angle * RAD),
+          base[0] + length * S * Math.cos(screenAngle),
+          base[1] - length * S * Math.sin(screenAngle),
         ],
       ];
     }
@@ -135,7 +206,7 @@ export function layout(s: Scene, p: Params, st: State): Drawables {
     if (s.archetype === "pendulum") points = [points[0], points.at(-1)!];
     if (sf && s.archetype === "incline_pulley" && pulleys.length) {
       const pulley = pulleys[0],
-        startAngle = Math.atan2(-Math.cos(angle * RAD), -Math.sin(angle * RAD));
+        startAngle = -Math.PI / 2 - screenAngle;
       const arc: Point[] = Array.from({ length: 41 }, (_, i) => {
         const a = startAngle + ((0 - startAngle) * i) / 40;
         return [
@@ -144,6 +215,14 @@ export function layout(s: Scene, p: Params, st: State): Drawables {
         ];
       });
       points = [points[0], ...arc, points.at(-1)!];
+      if (link.id === "routed_rope" && Math.abs(delta) < 1e-9) {
+        const shift = minus(pulley.center, s.pulleys[0].center);
+        points = [
+          points[0],
+          ...link.polyline.slice(1, -1).map((pt) => plus(pt, shift)),
+          points.at(-1)!,
+        ];
+      }
     }
     return { id: link.id, points };
   });
