@@ -5,7 +5,7 @@
       "from": "backend/pipeline/annotations.py",
       "to": "backend/domains/circuit/annotations.py",
       "source_sha256": "b7af3b0ac97658238c9d2ec1ad6be052a768b92c1d377ca4ccb02f488bac382e",
-      "structure_sha256": "54818309f512515c4c3ad3eff894a3a9dbf74f5e65735ca593a532c41dd111f8"
+      "structure_sha256": "9b896ff1425a50f964af32dbb834267f8c28f7f370a33a7f88c983fa3ed4b892"
     },
     {
       "from": "backend/pipeline/associate.py",
@@ -23,7 +23,7 @@
       "from": "backend/pipeline/detect.py",
       "to": "backend/domains/circuit/detect.py",
       "source_sha256": "c5bad205008981fe97a29a3899912333e881af078e2c1f5aa02bff106268978c",
-      "structure_sha256": "5b8ee346c1fa7ef0d78387e37a98927d01cee581754fbc6291ae4f3a114b7dc4",
+      "structure_sha256": "f84cf9735cfa60e4648dec0844fcf79fab3c9af65501777577e550203d2c29b5",
       "resource_roots": {
         "Path(__file__).resolve().parents[3]": "."
       }
@@ -32,7 +32,7 @@
       "from": "backend/pipeline/engine.py",
       "to": "backend/domains/circuit/engine.py",
       "source_sha256": "605062cde50dfb71e58f7a8358e6655e9f92039087568e4c68640d328bf53f6a",
-      "structure_sha256": "3918369f9e4a9db1ee85b711b18769fa9740564eeb501af7f3fb5e81336be995",
+      "structure_sha256": "197100e8775a194017857253dc28d07a2490b37522366a902c53a944fe5d217e",
       "extracted": [
         "image_url"
       ]
@@ -130,7 +130,7 @@
       "from": "backend/pipeline/preprocess.py",
       "to": "backend/core/preprocess.py",
       "source_sha256": "300bb8bf570d2ad5e74a90d31eef6d38e8a419ee83ed8a298a6cf6472e0529f6",
-      "structure_sha256": "83becf402e38e9a79a7bb8b9cac0d465ace5636e6c73eedb078d61c6c0aabd8f"
+      "structure_sha256": "24021d7918928e1da20702477740842e7ffbcdd9a83a5e39750d9060c0bda028"
     },
     {
       "from": "backend/pipeline/resolve.py",
@@ -142,7 +142,7 @@
       "from": "backend/pipeline/retry.py",
       "to": "backend/domains/circuit/retry.py",
       "source_sha256": "7aeaf9d7ad12fd118b4d773bfa6d732c0af432b424f3e31c4948e63134f8418d",
-      "structure_sha256": "34be15f777a3d5e85a04b8c3b030de94d1549a4e7c54a6955ed7799bcf6f05db"
+      "structure_sha256": "5ec42ff3e783c4484c4df24ebe6a7a5a35ca1acb66a042e349595bf820c3dd20"
     },
     {
       "from": "backend/pipeline/style.py",
@@ -193,7 +193,7 @@
       "from": "backend/pipeline/wire_geometry.py",
       "to": "backend/domains/circuit/wire_geometry.py",
       "source_sha256": "04a15103f12062b4923e62379a4445e311efa08ac27273fb69e7e4b69cddd66f",
-      "structure_sha256": "3cc02bc2ad371866473309c82037b4dd62e9f574b5bef958f3858b76dfe7f692"
+      "structure_sha256": "a95ddb586e780fce7cb0d863efd1372f6dd1681ca0ed8f99a2da4596565a8180"
     },
     {
       "from": "backend/pipeline/wire_repair.py",
@@ -205,7 +205,7 @@
       "from": "backend/pipeline/wires.py",
       "to": "backend/domains/circuit/wires.py",
       "source_sha256": "dcfeec55e4fde4e52983852dd4f1ff87f02a67032cccdce0b2659f019b7f6976",
-      "structure_sha256": "b07563540d90e6d3ec96463bc6e2e4519c76a04dd1f09ec4bd67caf32ab28ca9"
+      "structure_sha256": "88005a73b9de7fcd3e5c776ef4fcf8a601167471f012aeb042150548252e76c4"
     },
     {
       "from": "backend/config.py",
@@ -814,10 +814,87 @@
     },
     {
       "date": "2026-11-25",
+      "path": "backend/domains/circuit/annotations.py",
+      "previous_structure_sha256": "54818309f512515c4c3ad3eff894a3a9dbf74f5e65735ca593a532c41dd111f8",
+      "structure_sha256": "9b896ff1425a50f964af32dbb834267f8c28f7f370a33a7f88c983fa3ed4b892",
+      "reason": "Dashed-annotation mask: a gap must be blank paper across the line (a resistor zig-zag sampled along its wire alternates ink and gaps but its gaps are flanked by the zig-zag's own strokes), and only the short dash runs are masked, never a long solid run on the same Hough line. The previous mask erased resistor leads, which disconnected resistors and broke supply loops (0 W)."
+    },
+    {
+      "date": "2026-11-25",
+      "path": "backend/domains/circuit/detect.py",
+      "previous_structure_sha256": "5b8ee346c1fa7ef0d78387e37a98927d01cee581754fbc6291ae4f3a114b7dc4",
+      "structure_sha256": "539f23e337de461adf9df7fe05bb394f08d4bbe8a2b2b0508098cca451ab1ed3",
+      "reason": "Plate measurement extracted into plates()/plate_symbol(). Battery polarity compares the two outermost plates (a multi-cell long-short-long-short battery previously took the rightmost long plate and reversed the source). A capacitor box and a cell box on one symbol are resolved by plate lengths (equal plates: capacitor) instead of keeping both parts."
+    },
+    {
+      "date": "2026-11-25",
+      "path": "backend/domains/circuit/engine.py",
+      "previous_structure_sha256": "3918369f9e4a9db1ee85b711b18769fa9740564eeb501af7f3fb5e81336be995",
+      "structure_sha256": "ae828753db3ac701871362a982817196e823358ab09fee6915452305cd68f811",
+      "reason": "After the first association, components still without a printed value get one focused, enlarged re-read (value_recovery.py) under its own short time allowance; only readings with an explicit unit that fits the component are offered to the normal association step."
+    },
+    {
+      "date": "2026-11-25",
       "path": "backend/core/ocr_hybrid/normalize.py",
       "previous_structure_sha256": "b50c2889624681dd9bd1b7b8ddb68cf89c5f3487ede713e4789792347b3d8d47",
       "structure_sha256": "e6688bbfe8242a2dea01efebc19e381f64166b6379ce4afe3c34cdd7a6fe6608",
       "reason": "A bare R/C/L followed by '=' or ':' names a resistor/capacitor/inductor ('C = 2 µF' was rejected). Internal resistance is the lower-case 'r =' form only; 'R = 10 Ω' is a resistor, not an internal resistance."
+    },
+    {
+      "date": "2026-11-25",
+      "path": "backend/domains/circuit/wire_geometry.py",
+      "previous_structure_sha256": "3cc02bc2ad371866473309c82037b4dd62e9f574b5bef958f3858b76dfe7f692",
+      "structure_sha256": "ead5c7c28b584e6aaec7fe8926dbc5ecb84a9a40b37e2565cf3a0cbed6641396",
+      "reason": "Terminal axis candidates also include the box diagonals and the principal axis of the symbol's own ink, so a resistor drawn on a slanted branch gets leads along its real axis and attaches to its (curved) wires."
+    },
+    {
+      "date": "2026-11-25",
+      "path": "backend/domains/circuit/wires.py",
+      "previous_structure_sha256": "b07563540d90e6d3ec96463bc6e2e4519c76a04dd1f09ec4bd67caf32ab28ca9",
+      "structure_sha256": "5ecd296ae2601aa25a65a804a773788d861111d78783db1005f8f5e5c5b9e30b",
+      "reason": "An OCR box that covers most of a component (a '24 V' box that also contains the battery's plates) no longer erases that component's ink before terminal refinement."
+    },
+    {
+      "date": "2026-11-25",
+      "path": "backend/domains/circuit/detect.py",
+      "previous_structure_sha256": "539f23e337de461adf9df7fe05bb394f08d4bbe8a2b2b0508098cca451ab1ed3",
+      "structure_sha256": "f84cf9735cfa60e4648dec0844fcf79fab3c9af65501777577e550203d2c29b5",
+      "reason": "Resolve symbol evidence and shared or missing proposals before creating components, lead axes, and source polarity."
+    },
+    {
+      "date": "2026-11-25",
+      "path": "backend/domains/circuit/engine.py",
+      "previous_structure_sha256": "ae828753db3ac701871362a982817196e823358ab09fee6915452305cd68f811",
+      "structure_sha256": "197100e8775a194017857253dc28d07a2490b37522366a902c53a944fe5d217e",
+      "reason": "Resolve printed symbol identities before value association and reserve the meter face letter for the instrument."
+    },
+    {
+      "date": "2026-11-25",
+      "path": "backend/core/preprocess.py",
+      "previous_structure_sha256": "83becf402e38e9a79a7bb8b9cac0d465ace5636e6c73eedb078d61c6c0aabd8f",
+      "structure_sha256": "24021d7918928e1da20702477740842e7ffbcdd9a83a5e39750d9060c0bda028",
+      "reason": "Keep components together across a candidate page gutter crossed by continuous ink."
+    },
+    {
+      "date": "2026-11-25",
+      "path": "backend/domains/circuit/retry.py",
+      "previous_structure_sha256": "34be15f777a3d5e85a04b8c3b030de94d1549a4e7c54a6955ed7799bcf6f05db",
+      "structure_sha256": "5ec42ff3e783c4484c4df24ebe6a7a5a35ca1acb66a042e349595bf820c3dd20",
+      "reason": "Avoid adding a second conflicting plate or meter when merging detection retries."
+    },
+    {
+      "date": "2026-11-25",
+      "path": "backend/domains/circuit/wire_geometry.py",
+      "previous_structure_sha256": "ead5c7c28b584e6aaec7fe8926dbc5ecb84a9a40b37e2565cf3a0cbed6641396",
+      "structure_sha256": "a95ddb586e780fce7cb0d863efd1372f6dd1681ca0ed8f99a2da4596565a8180",
+      "reason": "Fit asymmetric terminal axes from opposed lead support and sample body extent in bounded batches."
+    },
+    {
+      "date": "2026-11-25",
+      "path": "backend/domains/circuit/wires.py",
+      "previous_structure_sha256": "5ecd296ae2601aa25a65a804a773788d861111d78783db1005f8f5e5c5b9e30b",
+      "structure_sha256": "88005a73b9de7fcd3e5c776ef4fcf8a601167471f012aeb042150548252e76c4",
+      "reason": "Protect spanning component strokes during removal of partially overlapping OCR labels."
     }
   ]
 }

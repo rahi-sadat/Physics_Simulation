@@ -82,6 +82,9 @@ def analyze_image(
         failure(ocr_diagnostics, "text", exc)
         warnings.append(("ocr_failed", None))
     timings["text"] = time.perf_counter() - start - timings["detect"]
+    from .printed_symbols import refine_from_labels
+
+    refine_from_labels(image, components, texts)
     if not components:
         net = fallback()
         net.meta.problem_text = problem_text
@@ -100,7 +103,28 @@ def analyze_image(
             "provenance": "demo_fallback",
             "diagnostics": {"texts": texts, **ocr_diagnostics},
         }
-    warnings.extend(associate(components, texts))
+    association = associate(components, texts)
+    try:
+        from .value_recovery import missing_values, recover
+
+        # Its own short allowance: the page OCR may use its whole text stage, and a
+        # value read here is worth more than one left to a prior. Wires keep a reserve.
+        values_deadline = min(budget.deadline("values", reserve=8), time.monotonic() + 6)
+        if missing_values(components) and time.monotonic() < values_deadline:
+            report("text")
+            if recover(
+                image,
+                components,
+                texts,
+                values_deadline,
+                check=lambda: report("text"),
+            ):
+                association = associate(components, texts)
+    except BudgetExpired:
+        pass
+    except Exception as exc:  # The focused second read is optional evidence.
+        log.warning("Value recovery skipped: %s", type(exc).__name__)
+    warnings.extend(association)
     if not problem_text:
         # Keep actual OCR prose as evidence; never generate missing problem text.
         from ...core.ocr_regions import paragraph_text
@@ -240,6 +264,9 @@ def analyze_image(
             continue
         box = item["bbox"]
         xy = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
+        if any(c.type in {"ammeter", "voltmeter"} and c.bbox[0] <= xy[0] <= c.bbox[2]
+               and c.bbox[1] <= xy[1] <= c.bbox[3] for c in net.components):
+            continue
         point = min(net.wire_graph.points, key=lambda p: math.dist(xy, p.xy))
         if math.dist(xy, point.xy) < min(image.shape[:2]) * 0.2:
             next(n for n in net.nodes if n.id == point.node).label = marker

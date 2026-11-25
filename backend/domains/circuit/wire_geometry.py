@@ -41,6 +41,16 @@ def ink_at(binary, xy, radius=1):
     )
 
 
+def _sample(binary, points):
+    """Nearest-pixel sampling with a blank border for out-of-image locations."""
+    x, y = np.rint(points).astype(np.int32).T
+    h, w = binary.shape
+    valid = (x >= 0) & (x < w) & (y >= 0) & (y < h)
+    result = np.zeros(len(points), dtype=bool)
+    result[valid] = binary[y[valid], x[valid]] > 0
+    return result
+
+
 def refine_terminals(binary, components):
     """Fit a shared lead axis using ink outside both ends, then find body edges.
 
@@ -57,25 +67,39 @@ def refine_terminals(binary, components):
         original = np.array(c.terminals[1].xy) - np.array(c.terminals[0].xy)
         angle = math.atan2(original[1], original[0]) if np.linalg.norm(original) else 0.0
         candidates = [angle, 0.0, math.pi / 4, math.pi / 2, 3 * math.pi / 4]
+        # A symbol drawn at an arbitrary slant (a resistor on a diagonal branch): its
+        # box diagonals and the principal axis of its own ink are candidate axes too.
+        if right - x > 2 and bottom - y > 2:
+            diagonal = math.atan2(bottom - y, right - x)
+            candidates += [diagonal, math.pi - diagonal]
+            body = binary[int(max(0, y)) : int(bottom) + 1, int(max(0, x)) : int(right) + 1]
+            ys, xs = np.nonzero(body)
+            if len(xs) >= 12:
+                spread = np.cov(np.stack([xs, ys]).astype(float))
+                values, vectors = np.linalg.eigh(spread)
+                if values[1] > 1.5 * max(values[0], 1e-9):
+                    major = vectors[:, 1]
+                    candidates.append(math.atan2(major[1], major[0]))
         corners = np.array([[x, y], [right, y], [right, bottom], [x, bottom]]) - center
         best = None
         for theta in candidates:
             axis = np.array([math.cos(theta), math.sin(theta)])
             normal = np.array([-axis[1], axis[0]])
             half = float(np.max(np.abs(corners @ axis)))
-            for offset in range(
-                -min(8, int(min(right - x, bottom - y) * 0.4)),
-                min(8, int(min(right - x, bottom - y) * 0.4)) + 1,
-            ):
+            # A switch lever can put the axis near one side of a large box.
+            reach = int(min(right - x, bottom - y) * 0.45)
+            offsets = np.arange(-reach, reach + 1)
+            distances = half + np.arange(2, 19)
+            probes = (
+                center
+                + offsets[:, None, None, None] * normal
+                + np.array([-1, 1])[None, :, None, None] * distances[None, None, :, None] * axis
+            )
+            supports = (
+                _sample(binary, probes.reshape(-1, 2)).reshape(len(offsets), 2, -1).mean(axis=2)
+            )
+            for offset, support in zip(offsets, supports):
                 origin = center + normal * offset
-                support = [
-                    sum(
-                        ink_at(binary, origin + axis * sign * (half + d), radius=0)
-                        for d in range(2, 19)
-                    )
-                    / 17
-                    for sign in (-1, 1)
-                ]
                 quality = min(support) + 0.2 * sum(support) - 0.004 * abs(offset)
                 if min(support) >= 0.25 and (best is None or quality > best[0] + 1e-9):
                     best = quality, origin, axis, normal, half
@@ -92,15 +116,18 @@ def refine_terminals(binary, components):
                 axis = -axis
                 normal = -normal
         across = float(np.max(np.abs((corners + center - origin) @ normal))) + 2
-        profile = []
-        for distance in np.arange(-half, half + 1):
-            occupied = [
-                v
-                for v in np.arange(-across, across + 1)
-                if ink_at(binary, origin + axis * distance + normal * v, radius=0)
-            ]
-            if occupied and max(occupied) - min(occupied) > max(3, width * 2.2):
-                profile.append(distance)
+        axial = np.arange(-half, half + 1)
+        lateral = np.arange(-across, across + 1)
+        # Bound scratch space when a loose box covers a large part of a page.
+        body_rows = np.zeros(len(axial), dtype=bool)
+        batch = max(1, 65536 // len(lateral))
+        for start in range(0, len(axial), batch):
+            chunk = axial[start : start + batch]
+            probes = origin + chunk[:, None, None] * axis + lateral[None, :, None] * normal
+            occupied = _sample(binary, probes.reshape(-1, 2)).reshape(len(chunk), len(lateral))
+            span = len(lateral) - 1 - occupied.argmax(axis=1) - occupied[:, ::-1].argmax(axis=1)
+            body_rows[start : start + batch] = occupied.any(axis=1) & (span > max(3, width * 2.2))
+        profile = axial[body_rows]
         # No recognizable body: retain the detector's full cut, never join its ends.
         lo, hi = (min(profile) - 1, max(profile) + 1) if len(profile) >= 2 else (-half, half)
         lo, hi = max(-half, lo), min(half, hi)
@@ -146,6 +173,20 @@ def erase_label_preserving_wires(binary, bbox, width):
         maxLineGap=3,
     )
     retained = np.zeros_like(crop)
+    # Padded label boxes can graze a rail that ends at a component inside the
+    # box. Preserve its measured ink near the parallel edge if the rail also
+    # extends outside the label. Never draw across a gap between pixels.
+    for ink, keep, left, top, end, base in (
+        (crop, retained, x - a, y - b, right - a, bottom - b),
+        (crop.T, retained.T, y - b, x - a, bottom - b, right - a),
+    ):
+        band = max(2, min(10, round((base - top) * 0.15)))
+        for row in (*range(top, min(top + band, base)), *range(max(top, base - band), base + 1)):
+            switches = np.diff(np.r_[False, ink[row] > 0, False].astype(np.int8))
+            for start, stop in zip(np.flatnonzero(switches == 1), np.flatnonzero(switches == -1)):
+                outside = (start <= left - 5 and stop > left) or (stop > end + 5 and start <= end)
+                if outside and stop - start >= max(16, 7 * width):
+                    keep[row, start:stop] = 255
     if lines is not None:
         for xx, yy, xx2, yy2 in lines.reshape(-1, 4):
             p = np.array([xx + a, yy + b], float)

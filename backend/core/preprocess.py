@@ -206,7 +206,11 @@ def figure_regions(image, components):
                         left = [c for c in cs if (c.bbox[axis] + c.bbox[axis + 2]) / 2 < cut]
                         right = [c for c in cs if c not in left]
                         if len(left) >= 2 and len(right) >= 2:
-                            candidates.append((k - start, axis, cut, left, right))
+                            # Sparse ink across a wide gutter can be a thin wire
+                            # joining the two sets of parts. Preserve that path.
+                            strip = roi[:, start-2:k+2] if axis == 0 else roi[start-2:k+2, :].T
+                            if not np.any(np.mean(strip < 150, axis=1) >= 0.8):
+                                candidates.append((k - start, axis, cut, left, right))
                     start = None
         if not candidates:
             return [box]

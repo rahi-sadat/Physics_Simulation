@@ -8,10 +8,164 @@ import numpy as np
 import yaml
 from ...core.config import load_config
 from .netlist import Component, Terminal, Value, Polarity
+from .printed_symbols import meter_letter, outlined_symbols, plate_evidence, resistor_annotation
 
 ROOT = Path(__file__).resolve().parents[3]
 os.environ.setdefault("YOLO_CONFIG_DIR", str(ROOT / ".cache/ultralytics"))
 LOCK = threading.Lock()
+
+
+def plates(image, bbox, across_vertical):
+    """Lengths of the parallel plates inside a two-plate symbol, ordered along its leads.
+
+    ``across_vertical`` means the leads run vertically, so plates are horizontal lines.
+    Canny reports both edges of a printed plate: nearby lines merge into one plate.
+    Returns [(length, position)], position measured along the lead axis in the crop.
+    """
+    import cv2
+
+    h, w = image.shape[:2]
+    x1, y1, x2, y2 = bbox
+    crop = image[max(0, int(y1)) : min(h, int(y2) + 1), max(0, int(x1)) : min(w, int(x2) + 1)]
+    if not crop.size:
+        return []
+    gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY) if crop.ndim == 3 else crop
+    edges = cv2.Canny(gray, 60, 140)
+    lines = cv2.HoughLinesP(
+        edges,
+        1,
+        np.pi / 180,
+        threshold=8,
+        minLineLength=max(5, int(min(crop.shape[:2]) * 0.3)),
+        maxLineGap=2,
+    )
+    found = []
+    for a, b, c, d in np.asarray(lines).reshape(-1, 4) if lines is not None else []:
+        dx, dy = abs(c - a), abs(d - b)
+        if across_vertical and dx > 3 * max(1, dy):
+            found.append((dx, (b + d) / 2))
+        elif not across_vertical and dy > 3 * max(1, dx):
+            found.append((dy, (a + c) / 2))
+    merged = []
+    for length, position in sorted(found, key=lambda p: p[1]):
+        if merged and position - merged[-1][1] <= max(3, 0.08 * max(crop.shape[:2])):
+            merged[-1] = (max(merged[-1][0], length), (merged[-1][1] + position) / 2)
+        else:
+            merged.append((length, position))
+    return merged
+
+
+def plate_symbol(image, bbox):
+    """'battery' (unequal outer plates), 'capacitor' (equal plates) or None if unclear."""
+    x1, y1, x2, y2 = bbox
+    best = None
+    for across_vertical in (True, False):
+        found = plates(image, bbox, across_vertical)
+        # Plates are long relative to the symbol's extent across the leads.
+        span = (x2 - x1) if across_vertical else (y2 - y1)
+        found = [p for p in found if p[0] >= 0.35 * span]
+        if len(found) >= 2 and (best is None or len(found) > len(best)):
+            best = found
+    if not best:
+        return None
+    first, last = best[0][0], best[-1][0]
+    ratio = max(first, last) / max(1, min(first, last))
+    if ratio >= 1.35:
+        return "battery"
+    if ratio <= 1.12 and len(best) == 2:
+        return "capacitor"
+    return None
+
+
+def resolve_boxes(image, boxes, outlines=None):
+    """Reconcile YOLO and printed symbol evidence for both routing and analysis."""
+    boxes = [
+        entry
+        for entry in boxes
+        if not (entry[0] == "resistor" and resistor_annotation(image, entry[2], entry[1]))
+    ]
+
+    def iou(a, b):
+        x = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+        y = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+        inter = x * y
+        return inter / max(
+            1e-9, (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+        )
+
+    def nested(a, b):
+        """Most of the smaller box lies inside the larger one."""
+        x = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+        y = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+        smaller = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
+        return x * y / max(1e-9, smaller) > 0.8
+
+    # One symbol can be boxed twice (a battery's plates, and plates plus its +/- marks);
+    # the second box is a phantom part with a dangling terminal, so it is dropped too.
+    # Independent plate measurements apply even when the network emitted one class.
+    measured = {}
+    for index, (name, confidence, box) in enumerate(boxes):
+        if name in {"capacitor", "battery", "voltage_source", "dc_source"}:
+            evidence = plate_evidence(image, box)
+            if evidence:
+                measured[tuple(box)] = evidence
+                boxes[index] = (evidence[0], confidence, box)
+    lead_axes = {}
+    for kind, box, vertical in outlined_symbols(image) if outlines is None else outlines:
+        if kind == "meter_face":
+            kind = meter_letter(image, box)
+            matches = [entry for entry in boxes if iou(box, entry[2]) > 0.45]
+            if kind is None:
+                meters = {
+                    name
+                    for name, conf, _ in matches
+                    if name in {"ammeter", "voltmeter"} and conf >= 0.5
+                }
+                kind = meters.pop() if len(meters) == 1 else None
+            if kind:
+                boxes = [entry for entry in boxes if entry not in matches or entry[0] == kind]
+                for name, _, bounds in matches:
+                    if name == kind:
+                        lead_axes[tuple(bounds)] = vertical
+        if kind and not any(iou(box, other) > 0.35 for _, _, other in boxes):
+            boxes.append((kind, 0.75, box))
+            lead_axes[tuple(box)] = vertical
+    kept = []
+    for b in sorted(boxes, key=lambda b: -b[1]):
+        if not any(b[0] == k[0] and (iou(b[2], k[2]) > 0.45 or nested(b[2], k[2])) for k in kept):
+            kept.append(b)
+    # A capacitor and a cell are both two parallel plates, and the detector can box
+    # one symbol as both. Exactly one part is there: the plates decide which.
+    plate_kinds = {"capacitor", "voltage_source", "dc_source", "battery"}
+    resolved = []
+    for b in kept:
+        twin = next(
+            (
+                k
+                for k in resolved
+                if b[0] != k[0]
+                and {b[0], k[0]} <= plate_kinds
+                and "capacitor" in {b[0], k[0]}
+                and (iou(b[2], k[2]) > 0.45 or nested(b[2], k[2]))
+            ),
+            None,
+        )
+        if twin is None:
+            resolved.append(b)
+            continue
+        union = [
+            min(b[2][0], twin[2][0]),
+            min(b[2][1], twin[2][1]),
+            max(b[2][2], twin[2][2]),
+            max(b[2][3], twin[2][3]),
+        ]
+        shape = plate_symbol(image, union)
+        if shape == "capacitor" and b[0] == "capacitor":
+            resolved[resolved.index(twin)] = b
+        elif shape == "battery" and b[0] != "capacitor":
+            resolved[resolved.index(twin)] = b
+        # Otherwise the more confident box (already kept) stands.
+    return resolved, measured, lead_axes
 
 
 @lru_cache(maxsize=1)
@@ -62,27 +216,7 @@ def detect(image, threshold=None, tiled=False, check=lambda: None):
                     )
                 )
 
-    def iou(a, b):
-        x = max(0, min(a[2], b[2]) - max(a[0], b[0]))
-        y = max(0, min(a[3], b[3]) - max(a[1], b[1]))
-        inter = x * y
-        return inter / max(
-            1e-9, (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
-        )
-
-    def nested(a, b):
-        """Most of the smaller box lies inside the larger one."""
-        x = max(0, min(a[2], b[2]) - max(a[0], b[0]))
-        y = max(0, min(a[3], b[3]) - max(a[1], b[1]))
-        smaller = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
-        return x * y / max(1e-9, smaller) > 0.8
-
-    # One symbol can be boxed twice (a battery's plates, and plates plus its +/- marks);
-    # the second box is a phantom part with a dangling terminal, so it is dropped too.
-    kept = []
-    for b in sorted(boxes, key=lambda b: -b[1]):
-        if not any(b[0] == k[0] and (iou(b[2], k[2]) > 0.45 or nested(b[2], k[2])) for k in kept):
-            kept.append(b)
+    kept, measured, lead_axes = resolve_boxes(image, boxes)
     cs = []
     annotations = []
     counts = {}
@@ -110,7 +244,7 @@ def detect(image, threshold=None, tiled=False, check=lambda: None):
         vertical = (y2 - y1) > (x2 - x1)
         mx = (x1 + x2) / 2
         my = (y1 + y2) / 2
-        if kind in {"dc_source", "battery"}:
+        if kind in {"dc_source", "battery", "capacitor", "ammeter", "voltmeter"}:
             # Battery plates run perpendicular to the electrical leads.
             vertical = not vertical
             if 0.7 < (x2 - x1) / max(1, y2 - y1) < 1.4:
@@ -126,6 +260,10 @@ def detect(image, threshold=None, tiled=False, check=lambda: None):
                 horizontal = ink(x1 - 12, my - 2, x1, my + 3) + ink(x2, my - 2, x2 + 12, my + 3)
                 upright = ink(mx - 2, y1 - 12, mx + 3, y1) + ink(mx - 2, y2, mx + 3, y2 + 12)
                 vertical = upright > horizontal
+        evidence = measured.get(tuple(bbox))
+        if evidence:
+            vertical = evidence[1]
+        vertical = lead_axes.get(tuple(bbox), vertical)
         xy = [(mx, y1), (mx, y2)] if vertical else [(x1, my), (x2, my)]
         terminals = [
             Terminal(id=id_ + suffix, xy=point, node="pending")
@@ -146,41 +284,14 @@ def detect(image, threshold=None, tiled=False, check=lambda: None):
             confidence=confidence,
         )
         if kind in {"dc_source", "battery"}:
-            # For a battery, compare the long and short perpendicular plates.
-            import cv2
-
-            crop = image[
-                max(0, int(y1)) : min(h, int(y2) + 1),
-                max(0, int(x1)) : min(w, int(x2) + 1),
-            ]
-            if crop.size:
-                gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
-                edges = cv2.Canny(gray, 60, 140)
-                lines = cv2.HoughLinesP(
-                    edges,
-                    1,
-                    np.pi / 180,
-                    threshold=8,
-                    minLineLength=max(5, int(min(crop.shape[:2]) * 0.3)),
-                    maxLineGap=2,
-                )
-                plates = []
-                for line in np.asarray(lines).reshape(-1, 4) if lines is not None else []:
-                    a, b, c, d = line
-                    dx = abs(c - a)
-                    dy = abs(d - b)
-                    if vertical and dx > 3 * max(1, dy):
-                        plates.append((dx, (b + d) / 2))
-                    elif not vertical and dy > 3 * max(1, dx):
-                        plates.append((dy, (a + c) / 2))
-                if len(plates) >= 2:
-                    longest, position = max(plates)
-                    span = crop.shape[0 if vertical else 1]
-                    # Only trust a clear plate length difference, not circular arcs.
-                    if max(p[0] for p in plates) > 1.25 * min(p[0] for p in plates):
-                        component.polarity.positive_terminal = terminals[
-                            0 if position < span / 2 else 1
-                        ].id
+            # The long plate marks the positive end. With several cells
+            # (long-short-long-short) only the two outermost plates decide.
+            merged = plates(image, bbox, vertical)
+            if len(merged) >= 2:
+                first, last = merged[0][0], merged[-1][0]
+                # Only trust a clear plate length difference, not circular arcs.
+                if max(first, last) > 1.25 * min(first, last):
+                    component.polarity.positive_terminal = terminals[0 if first > last else 1].id
         if kind in {"dc_source", "battery"}:
             from .orientation import classify
 
@@ -196,7 +307,9 @@ def detect(image, threshold=None, tiled=False, check=lambda: None):
                         ROOT / cfg["orientation_model"],
                         ROOT / cfg["orientation_report"],
                     )
-            if result:
+            if evidence and evidence[2] is not None:
+                component.polarity.positive_terminal = terminals[0 if evidence[2] else 1].id
+            elif result:
                 deg = result["orientation_deg"]
                 component.orientation_deg = deg
                 ends = [(mx, y1), (mx, y2)] if deg % 180 else [(x1, my), (x2, my)]

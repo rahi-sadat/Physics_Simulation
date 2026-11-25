@@ -23,7 +23,8 @@ _models: dict = {}
 
 # Class weights: core objects decide the domain; generic marks barely count.
 WEIGHTS = {
-    "circuit": {"resistor": 1.0, "voltage_source": 1.2, "capacitor": 1.0, "switch": 0.8},
+    "circuit": {"resistor": 1.0, "voltage_source": 1.2, "capacitor": 1.0, "switch": 0.8,
+                "ammeter": 1.0, "voltmeter": 1.0},
     "optics": {
         "convex_lens": 1.4,
         "concave_lens": 1.4,
@@ -119,10 +120,68 @@ def _ink(gray):
     return cv2.bitwise_or(ink, adaptive)
 
 
-def layout(image):
-    """Return candidate figure boxes [x0, y0, x1, y1] in page pixels."""
+def text_boxes(image):
+    """Printed text regions [x0, y0, x1, y1] from the local text detector ([] if unavailable).
+
+    Detection only, no recognition: it tells words (in any script) apart from strokes.
+    """
+    try:
+        from ..core.ocr_hybrid.rapidocr_adapter import local_engine
+        from ..domains.optics.analysis import OCR
+
+        directory = OCR / "rapidocr"
+        paths = [
+            directory / name
+            for name in (
+                "PP-OCRv6_det_small.onnx",
+                "PP-OCRv6_rec_small.onnx",
+                "ch_ppocr_mobile_v2.0_cls_mobile.onnx",
+            )
+        ]
+        if not all(p.is_file() for p in paths):
+            return []
+        engine = local_engine(*map(str, paths), None, 2)
+        factor = min(2.0, 1450 / max(image.shape[:2]))
+        resized = cv2.resize(image, None, fx=factor, fy=factor, interpolation=cv2.INTER_LINEAR)
+        found = engine(resized, use_det=True, use_cls=False, use_rec=False)
+        polygons = getattr(found, "boxes", None)
+        boxes = []
+        for polygon in polygons if polygons is not None else []:
+            points = np.asarray(polygon, dtype=float).reshape(-1, 2) / factor
+            x0, y0 = points.min(axis=0)
+            x1, y1 = points.max(axis=0)
+            if x1 - x0 >= 3 and y1 - y0 >= 3:
+                boxes.append([float(x0), float(y0), float(x1), float(y1)])
+        return boxes
+    except Exception:
+        return []
+
+
+def _covered(box, regions, pad=4):
+    """Fraction of box's area inside the union of regions (each padded slightly)."""
+    x0, y0, x1, y1 = [int(v) for v in box]
+    if x1 <= x0 or y1 <= y0 or not regions:
+        return 0.0
+    canvas = np.zeros((y1 - y0 + 1, x1 - x0 + 1), np.uint8)
+    for a, b, c, d in regions:
+        a, b = int(a - pad - x0), int(b - pad - y0)
+        c, d = int(c + pad - x0), int(d + pad - y0)
+        if c < 0 or d < 0 or a > x1 - x0 or b > y1 - y0:
+            continue
+        canvas[max(0, b) : max(0, d) + 1, max(0, a) : max(0, c) + 1] = 1
+    return float(canvas.mean())
+
+
+def layout(image, texts=None):
+    """Return candidate figure boxes [x0, y0, x1, y1] in page pixels.
+
+    ``texts`` are detected text regions. Printed words never seed a figure (a Bangla
+    word is one connected stroke along its headline and would otherwise look like a
+    long wire), and a label beside a figure is taken into the figure whole.
+    """
     h, w = image.shape[:2]
     side = min(w, h)
+    texts = list(texts or [])
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
     ink = _ink(gray)
     count, labels, stats, centers = cv2.connectedComponentsWithStats(ink, connectivity=8)
@@ -139,6 +198,11 @@ def layout(image):
         | (stats[1:, 1] + bh >= h - 1)
     ) & (longest > 0.6 * side)
     seed = (longest >= 0.075 * side) & (area >= 0.02 * side) & ~touches
+    if texts:
+        for index in np.flatnonzero(seed):
+            x, y, ww, hh = stats[index + 1, :4]
+            if _covered((x, y, x + ww, y + hh), texts) >= 0.8:
+                seed[index] = False
     seeds = np.flatnonzero(seed) + 1
     if not len(seeds):
         return [[0, 0, w, h]]
@@ -152,7 +216,7 @@ def layout(image):
         boxes.append([x + reach // 2, y + reach // 2, x + bw_ - reach // 2, y + bh_ - reach // 2])
     # Attach labels: small components whose centre lies within a margin of a figure.
     margin = int(0.045 * side)
-    small = np.flatnonzero(~seed & (longest < 0.075 * side) & (area >= 4)) + 1
+    small = np.flatnonzero(~seed & ~touches & (area >= 4)) + 1
     for box in boxes:
         x0, y0, x1, y1 = box
         ex = (x0 - margin, y0 - margin, x1 + margin, y1 + margin)
@@ -164,6 +228,37 @@ def layout(image):
             box[1] = max(ex[1], min(y0, int(s[:, 1].min())))
             box[2] = min(ex[2], max(x1, int((s[:, 0] + s[:, 2]).max())))
             box[3] = min(ex[3], max(y1, int((s[:, 1] + s[:, 3]).max())))
+        # A short label can be immediately above or below a part. Measure the
+        # distance to its nearest edge, not its center (which is a font height away).
+        top, bottom = box[1], box[3]
+        for a, b, c, d in texts:
+            if not box[0] <= (a+c)/2 <= box[2] or c-a > 0.34*(box[2]-box[0]):
+                continue
+            if max(top-d, b-bottom, 0) <= margin and d-b <= 0.18*(bottom-top):
+                box[1], box[3] = min(box[1], int(b)), max(box[3], int(np.ceil(d)))
+        # A value label printed beside the drawing ("24 V", "C = 2 µF") belongs to it
+        # whole: cutting it mid-word turns "24 V" into "4 V" or "V". Only words level
+        # with the figure qualify, so a title above or a caption below stays outside.
+        reach_side = max(margin * 2, int(0.03 * w))
+        for _ in range(3):
+            grown = False
+            x0, y0, x1, y1 = box
+            width = max(1, x1 - x0)
+            for a, b, c, d in texts:
+                cy = (b + d) / 2
+                if not y0 <= cy <= y1:
+                    continue
+                gap = max(a - x1, x0 - c, 0)
+                if gap > reach_side or c - a > 0.6 * width:
+                    continue
+                if a < box[0] and box[0] - a <= 0.45 * width:
+                    box[0], grown = int(a), True
+                if c > box[2] and c - box[2] <= 0.45 * width:
+                    box[2], grown = int(np.ceil(c)), True
+                box[1] = min(box[1], int(b)) if box[1] - b <= margin else box[1]
+                box[3] = max(box[3], int(np.ceil(d))) if d - box[3] <= margin else box[3]
+            if not grown:
+                break
     boxes = _merge(boxes, gap=int(0.015 * side))
     pad = int(0.02 * side)
     out = []
@@ -318,12 +413,32 @@ def _score(domain, dets):
 
 def route(crop, use_text=True):
     """Score a figure crop against every domain detector (and its printed words)."""
-    found = _explain_away({domain: _detect(domain, crop) for domain in WEIGHTS})
+    from ..domains.circuit.printed_symbols import outlined_symbols, wired_dot
+    from ..domains.circuit.detect import resolve_boxes
+
+    raw = {domain: _detect(domain, crop) for domain in WEIGHTS}
+    found = _explain_away(raw)
+    # An empty rectangle with two opposed, continuous leads is an IEC resistor.
+    # Preserve this evidence even when the mechanics detector also calls it a block.
+    outlines = outlined_symbols(crop)
+    boxes, _, _ = resolve_boxes(
+        crop, [(d["kind"], d["confidence"], d["bbox"]) for d in found["circuit"]], outlines
+    )
+    found["circuit"] = [
+        {"kind": name, "confidence": conf, "bbox": box} for name, conf, box in boxes
+    ]
+    rectangles = any(kind == "resistor" for kind, _, _ in outlines)
+    if rectangles or any(
+        name in {"voltage_source", "capacitor", "ammeter"} for name, _, _ in boxes
+    ):
+        found["mechanics"] = [
+            d for d in found["mechanics"] if d["kind"] != "ball" or not wired_dot(crop, d["bbox"])
+        ]
     scores = {domain: _score(domain, found[domain]) for domain in WEIGHTS}
     ranked = sorted(scores.values(), reverse=True)
     # Detectors alone are trusted only when one domain clearly dominates.
     cues, text = {}, ""
-    if use_text and (ranked[0] < 1.6 or ranked[1] > 0.45 * ranked[0]):
+    if use_text and (rectangles or ranked[0] < 1.6 or ranked[1] > 0.45 * ranked[0]):
         cues, text = _text_cues(crop)
         for domain, cue in cues.items():
             scores[domain] += 0.8 * cue
@@ -356,7 +471,8 @@ def find_figures(page, check=lambda: None):
     h, w = image.shape[:2]
     figures = []
     with _lock:
-        for i, (x0, y0, x1, y1) in enumerate(layout(image)):
+        texts = text_boxes(image)
+        for i, (x0, y0, x1, y1) in enumerate(layout(image, texts)):
             check()
             routed = route(image[y0:y1, x0:x1])
             figures.append({"id": f"f{i + 1}", "bbox": [x0, y0, x1, y1], **routed})

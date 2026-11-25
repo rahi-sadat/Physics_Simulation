@@ -5,52 +5,99 @@ import cv2
 import numpy as np
 
 
+def _runs(values):
+    """(value, start, length) for each run of equal booleans."""
+    runs = []
+    start = 0
+    for i in range(1, len(values) + 1):
+        if i == len(values) or values[i] != values[start]:
+            runs.append((values[start], start, i - start))
+            start = i
+    return runs
+
+
 def dashed_mask(binary):
+    """Mask the dashes of dashed annotation lines (boxes, guides), never solid wire.
+
+    A dashed line alternates short ink dashes with gaps of *blank* paper. A resistor
+    zig-zag sampled along its wire axis also alternates ink and gaps, but its gaps are
+    flanked by the zig-zag's own strokes, so gaps must be clean across the line. Only
+    the dash runs themselves are removed: a long solid run on the same line is a wire.
+    """
     mask = np.zeros_like(binary)
     lines = cv2.HoughLinesP(binary, 1, np.pi / 180, threshold=18, minLineLength=55, maxLineGap=18)
     if lines is None:
         return mask
     h, w = binary.shape
+    radii = cv2.distanceTransform((binary > 0).astype(np.uint8), cv2.DIST_L2, 5)
+    values = radii[radii > 0]
+    width = max(1.0, float(np.percentile(values, 75)) * 2 - 1) if len(values) else 1.0
+    reach = max(5, int(round(width * 3)))
+
+    def inked(a, b):
+        return 0 <= a < w and 0 <= b < h and bool(binary[b, a])
+
     for entry in np.asarray(lines).reshape(-1, 4):
         x, y, x2, y2 = map(int, entry)
         length = math.hypot(x2 - x, y2 - y)
         if length < 55:
             continue
         ux, uy = (x2 - x) / length, (y2 - y) / length
-        coords = [(round(x + ux * i), round(y + uy * i)) for i in range(round(length) + 1)]
-        ink = [bool(binary[min(h - 1, max(0, b)), min(w - 1, max(0, a))]) for a, b in coords]
-        runs = []
-        last = ink[0]
-        count = 0
-        for value in ink:
-            if value == last:
-                count += 1
-            else:
-                runs.append((last, count))
-                last = value
-                count = 1
-        runs.append((last, count))
-        strokes = [n for value, n in runs if value]
-        gaps = [n for value, n in runs if not value]
-        if len(strokes) < 4 or len(gaps) < 3:
-            continue
-        if not (0.18 < np.mean(ink) < 0.88 and max(strokes) <= 24 and 1.5 <= np.median(gaps) <= 18):
-            continue
-        if np.std(gaps) / max(1, np.mean(gaps)) > 0.65:
-            continue
         nx, ny = -uy, ux
-        for a, b in coords:
-            if not (0 <= a < w and 0 <= b < h):
+        coords = [(round(x + ux * i), round(y + uy * i)) for i in range(round(length) + 1)]
+        ink = [inked(a, b) for a, b in coords]
+        runs = _runs(ink)
+        dashes = [r for r in runs if r[0] and r[2] <= 24]
+        gaps = [r for r in runs if not r[0]]
+        if len(dashes) < 4 or len(gaps) < 3:
+            continue
+
+        def clean(run):
+            _, start, n = run
+            touched = 0
+            for i in range(start, start + n):
+                a, b = coords[i]
+                if any(
+                    inked(round(a + nx * d * s), round(b + ny * d * s))
+                    for d in range(2, reach + 1)
+                    for s in (-1, 1)
+                ):
+                    touched += 1
+            return touched <= max(1, n // 4)
+
+        # Interior gaps only: the ends of a Hough segment run into whatever is nearby.
+        interior = [g for g in gaps if 0 < g[1] and g[1] + g[2] < len(ink)]
+        if len(interior) < 3:
+            continue
+        clean_gaps = [g for g in interior if clean(g)]
+        if len(clean_gaps) < max(3, 0.6 * len(interior)):
+            continue
+        gap_sizes = [g[2] for g in clean_gaps]
+        dash_sizes = [d[2] for d in dashes]
+        if not 1.5 <= np.median(gap_sizes) <= 18:
+            continue
+        if np.std(gap_sizes) / max(1, np.mean(gap_sizes)) > 0.65:
+            continue
+        if np.std(dash_sizes) / max(1, np.mean(dash_sizes)) > 0.75:
+            continue
+        clean_starts = {g[1] for g in clean_gaps}
+        longest_dash = max(4, 2.5 * float(np.median(dash_sizes)))
+        for index, (value, start, n) in enumerate(runs):
+            if not value or n > longest_dash:
                 continue
-            # Continuous ink on both perpendicular sides is a real crossing wire.
-            crossing = all(
-                0 <= round(a + nx * d) < w
-                and 0 <= round(b + ny * d) < h
-                and binary[round(b + ny * d), round(a + nx * d)]
-                for d in [-7, -5, 5, 7]
-            )
-            if not crossing:
-                cv2.circle(mask, (a, b), 2, 255, -1)
+            # A dash sits between blank gaps; a run touching a solid wire is not a dash.
+            before = runs[index - 1] if index > 0 else None
+            after = runs[index + 1] if index + 1 < len(runs) else None
+            neighbours = [r for r in (before, after) if r is not None]
+            if not neighbours or not all(r[1] in clean_starts for r in neighbours):
+                continue
+            for a, b in coords[start : start + n]:
+                if not (0 <= a < w and 0 <= b < h):
+                    continue
+                # Continuous ink on both perpendicular sides is a real crossing wire.
+                crossing = all(inked(round(a + nx * d), round(b + ny * d)) for d in [-7, -5, 5, 7])
+                if not crossing:
+                    cv2.circle(mask, (a, b), 2, 255, -1)
     # A neighboring removal disk must not nick an uninterrupted crossing wire.
     protected = cv2.bitwise_or(
         cv2.morphologyEx(binary, cv2.MORPH_OPEN, np.ones((30, 1), np.uint8)),

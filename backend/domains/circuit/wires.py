@@ -37,6 +37,36 @@ def prepare_trace(
     binary[annotation_mask > 0] = 0
     if handwritten:
         binary = (cv2.GaussianBlur(binary, (3, 3), 0.5) > 80).astype(np.uint8) * 255
+    # An OCR box sometimes swallows the symbol it labels ("24 V" boxed together with
+    # the battery's plates). Erasing it would delete the symbol, so a component that
+    # an erased box mostly covers gets its own ink back; refine_terminals masks the
+    # body precisely afterwards. A label merely touching a body's edge stays erased.
+    bodies = []
+    for c in components:
+        x, y, right, bottom = (int(round(v)) for v in c.bbox)
+        x, y = max(0, x), max(0, y)
+        right, bottom = min(w, right + 1), min(h, bottom + 1)
+        if right > x and bottom > y:
+            saved = binary[y:bottom, x:right].copy()
+            # A padded text box can clip only the first bend of a zigzag.
+            # Keep connected strokes spanning the body; a nearby separate
+            # glyph in the same detector box can still be erased normally.
+            count, labels, stats, _ = cv2.connectedComponentsWithStats(saved)
+            spanning = np.flatnonzero(
+                (stats[1:, cv2.CC_STAT_WIDTH] >= 0.70 * (right - x))
+                | (stats[1:, cv2.CC_STAT_HEIGHT] >= 0.70 * (bottom - y))
+            ) + 1
+            body_ink = np.where(np.isin(labels, spanning), saved, 0) if count > 1 else saved
+            bodies.append([x, y, right, bottom, saved, False, body_ink])
+
+    def swallowed(box):
+        for body in bodies:
+            x, y, right, bottom = body[:4]
+            ix = max(0, min(right, box[2]) - max(x, box[0]))
+            iy = max(0, min(bottom, box[3]) - max(y, box[1]))
+            if ix * iy >= 0.5 * (right - x) * (bottom - y):
+                body[5] = True
+
     for item in [*texts, *annotations]:
         check()
         if item.get("type") == "junction":
@@ -50,6 +80,10 @@ def prepare_trace(
             if parsed is None or (parsed["number"] is None and not parsed["label"]):
                 continue
         erase_label_preserving_wires(binary, item["bbox"], width)
+        swallowed(item["bbox"])
+    for x, y, right, bottom, saved, restore, body_ink in bodies:
+        region = binary[y:bottom, x:right]
+        np.maximum(region, saved if restore else body_ink, out=region)
     for polygon in refine_terminals(binary, components):
         cv2.fillConvexPoly(binary, polygon, 0)
     sk = skeletonize(binary > 0)
