@@ -6,11 +6,11 @@ import re
 
 import numpy as np
 
-from . import geometry, sprites
+from . import geometry, sprites, outlines
 from .defaults import assumed
 from .validate import warning, is_assumed_surface, incline_of
 from .parameters import compile_parameters, pendulum_speed
-from .relationships import body_endpoints
+from .relationships import body_endpoints, pulley_runs
 
 
 
@@ -146,11 +146,14 @@ def measure(image, detections, lang, style, check, *, trace_min_pixels=8):
         check()
         if d.type not in {"block", "ball", "bob", "cart"}:
             continue
-        whole = (
-            sprites.round_body(image, d.bbox, lines, style=style)
-            if d.type in {"ball", "bob"}
-            else None
-        )
+        incline = next((s["polyline"] for s in scene["surfaces"] if s["type"] == "incline"), None)
+        # A pendulum weight can be a cylinder or ring with a round feature
+        # *inside* its silhouette. Its complete connected outline takes priority.
+        whole = sprites.round_body(image, d.bbox, lines, style=style) if d.type == "bob" else None
+        if whole is None:
+            whole = outlines.outline(image, d.bbox, d.type, incline)
+        if whole is None and d.type in {"ball", "bob"}:
+            whole = sprites.round_body(image, d.bbox, lines, style=style)
         if whole:
             # The body's own outline, not the detector's possibly clipped box, is
             # what moves: the whole ring/disk, with nothing left printed behind.
@@ -191,7 +194,7 @@ def measure(image, detections, lang, style, check, *, trace_min_pixels=8):
         import cv2
 
         moments = cv2.moments(np.array(polygon, np.float32))
-        if d.type not in {"ball", "bob"} and moments["m00"]:
+        if (whole or d.type not in {"ball", "bob"}) and moments["m00"]:
             anchor = [moments["m10"] / moments["m00"], moments["m01"] / moments["m00"]]
         scene["bodies"].append(
             dict(
@@ -443,6 +446,25 @@ def measure(image, detections, lang, style, check, *, trace_min_pixels=8):
             unknown(d, str(error))
     for detection_id, ref in identity.items():
         evidence.setdefault(ref, {})["detection_id"] = detection_id
+    rope = pulley_runs(image, scene, detections)
+    if rope:
+        # The short rod on the wheel is its fixed mounting bracket. Only the
+        # continuous two-legged rope constrains these moving masses.
+        removed = {link["id"] for link in scene["links"]}
+        scene["links"] = [rope]
+        scene["warnings"] = [w for w in scene["warnings"] if w["ref"] not in removed]
+        link_choices.clear()
+    if not scene["pulleys"] and not any(
+        d.type in {"pivot", "rope", "rod", "spring"} for d in detections
+    ):
+        from .flight_path import register_flight, recover_flight
+
+        if not any(a["id"].startswith("trajectory_") for a in scene["annotations"]):
+            recover_flight(image, scene, evidence, texts)
+        register_flight(scene, evidence)
+        for ref, fit in evidence.items():
+            if ref.startswith("trajectory_printed_") and "detection_id" in fit:
+                identity[fit["detection_id"]] = ref
     confidences = {identity[d.id]: d.confidence for d in detections if d.id in identity}
     return scene, evidence, link_choices, confidences
 
@@ -639,6 +661,15 @@ def calibrate(scene, assignments, evidence):
         printed_angle = params.get("release_angle")
         if (
             printed_angle
+            and printed_angle["source"] == "ocr"
+            and (printed_angle["number"] or 0) > 0
+            and measured_angle < -3
+        ):
+            # Textbooks label the unsigned opening from the vertical. The side
+            # of the measured string supplies its sign in the solver frame.
+            printed_angle["number"] *= -1
+        if (
+            printed_angle
             and printed_angle["number"] is not None
             and printed_angle["source"] in {"ocr", "vlm"}
             and abs(printed_angle["number"] - measured_angle) > 5
@@ -683,6 +714,20 @@ def calibrate(scene, assignments, evidence):
             "start_position", physical(float((np.array(supported["anchor"]) - origin) @ u) / S, "m")
         )
         param("initial_speed", assumed("initial_speed"))
+        arrow = arrow_of(
+            scene,
+            supported,
+            reach=1.5 * max(np.subtract(supported["bbox"][2:], supported["bbox"][:2])),
+        )
+        if arrow and params["initial_speed"]["source"] == "prior":
+            axis = np.subtract(arrow[-1], arrow[0])
+            along = axis @ u
+            if abs(along) > 0.85 * np.linalg.norm(axis):
+                params["initial_speed"] = {
+                    **assumed("arrow_speed"),
+                    "number": math.copysign(assumed("arrow_speed")["number"], along),
+                }
+                warning(scene,"speed_assumed_from_arrow",supported["id"])
         param("applied_force", zero("N"))
         if kind == "incline_block" and supported["type"] == "ball":
             # A drawn ball or cylinder on a slope rolls (textbook convention).
@@ -727,7 +772,59 @@ def calibrate(scene, assignments, evidence):
         if horizontal:
             param("launch_angle", value(0.0, "deg", speed["confidence"], "ocr"))
         arrow = next((a for a in scene["annotations"] if a["id"].startswith("velocity")), None)
-        if arrow:
+        printed = next(
+            (a for a in scene["annotations"] if a["id"].startswith("trajectory_printed_")), None
+        )
+        if printed:
+            points = printed["geometry"]["points"]
+            dx = points[-1][0] - points[0][0]
+            mirrored(dx)
+            marks = [
+                a["geometry"]["bbox"]
+                for a in scene["annotations"]
+                if a["type"] == "angle_arc" and a["geometry"].get("bbox")
+            ]
+            # A bare number next to a launch angle mark can lose its degree glyph
+            # during OCR. Require a unique adjacent number and an actual angle mark.
+            angles = []
+            for a in scene["annotations"]:
+                g = a["geometry"]
+                raw = str(g.get("text") or "").strip()
+                box = g.get("bbox")
+                if not box or not a["id"].startswith("OCR"):
+                    continue
+                center = np.mean(np.reshape(box, (2, 2)), axis=0)
+                if math.dist(center, points[0]) > 0.35 * abs(dx):
+                    continue
+                if (
+                    re.fullmatch(r"\d{1,2}(?:\.\d+)?", raw)
+                    and float(raw) <= 90
+                    and any(
+                        math.dist(center, np.mean(np.reshape(m, (2, 2)), axis=0))
+                        < 2 * max(m[2] - m[0], m[3] - m[1])
+                        for m in marks
+                    )
+                ):
+                    angles.append(float(raw))
+                # Preserve the printed magnitude when the OCR dropped the
+                # superscript on a named speed. Its inferred unit remains marked.
+                match = re.fullmatch(
+                    r"[uv](?:_?[xₓ])?\s*=\s*(\d+(?:\.\d+)?)\s*m\s*s\W*[a-z¹1-]{0,2}", raw, re.I
+                )
+                if match and not speed:
+                    param(
+                        "launch_speed", value(float(match[1]), "m/s", 0.55, "constraint", "assumed")
+                    )
+            if len(angles) == 1:
+                param("launch_angle", value(angles[0], "deg", 0.6, "constraint", "assumed"))
+            tangent = evidence[printed["id"]]["angle_deg"] * (1 if dx > 0 else -1)
+            if arrow:
+                tail, head = arrow["geometry"]["points"]
+                ax, ay = np.subtract(head, tail)
+                if ax * dx > 0 and math.dist(tail, points[0]) < 0.15 * abs(dx):
+                    tangent = math.degrees(math.atan2(-ay, abs(ax)))
+            param("launch_angle", value(max(0.0, tangent) if tangent > 3 else 0.0, "deg"))
+        elif arrow:
             points = arrow["geometry"]["points"]
             dx, dy = np.array(points[-1]) - np.array(points[0])
             mirrored(dx)
@@ -761,6 +858,8 @@ def calibrate(scene, assignments, evidence):
         if height:
             row = height[0]
             params["launch_height"] = value(row["number"], "m", row["confidence"], "ocr", "given")
+        elif printed and points[-1][1] - points[0][1] > max(radius, 0.03 * abs(dx)):
+            param("launch_height", physical((points[-1][1] - points[0][1])/S, "m"))
         elif floors:
             param(
                 "launch_height",

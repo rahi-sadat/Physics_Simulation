@@ -45,6 +45,10 @@ MESSAGES = {
         "No pivot was detected; the far end of the measured link is assumed to be the pivot.",
         "review_assumptions",
     ),
+    "bob_recovered": (
+        "The bob outline was measured at the free end of the string. Check the highlighted shape.",
+        "review",
+    ),
     "pivot_recovered": (
         "The pivot was recovered from the rod end resting on measured support ink, not from the detector.",
         "review",

@@ -136,6 +136,18 @@ def targets(scene):
     # A launch angle belongs to a free ball; a projectile figure often draws the
     # ball twice (launch and landing), so every free ball is a candidate owner.
     if not scene["links"] and not any(s["type"] == "incline" for s in scene["surfaces"]):
+        if not scene["bodies"]:
+            # A stream can have a labelled launch point without a drawn particle.
+            for track in scene["annotations"]:
+                if track["id"].startswith("trajectory_printed_"):
+                    launch = track["geometry"]["points"][0]
+                    add(
+                        "angle",
+                        "params.launch_angle",
+                        track["id"],
+                        [launch, *arc_points(scene, launch, 200 * k)],
+                    )
+                    add("speed", "params.launch_speed", track["id"], [launch])
         for ball in (b for b in scene["bodies"] if b["type"] == "ball"):
             add(
                 "angle",

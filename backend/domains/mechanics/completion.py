@@ -120,6 +120,11 @@ def candidates(scene, hypotheses):
         return -(2 * score[kind] - penalty + body_fit), ORDER.index(kind)
 
     order = sorted(NEEDED, key=rank)
+    # A pulley above two masses, with one touching a measured incline, provides
+    # stronger evidence than individual rope segments mislabelled as rods.
+    if n == 2 and scene["pulleys"] and incline_of(scene):
+        order.remove("incline_pulley")
+        order.insert(0, "incline_pulley")
     if not n and not any(score.values()):
         # Nothing measured: the simplest honest motion is a body falling freely.
         order.remove("projectile")
@@ -133,6 +138,7 @@ def _keep_bodies(scene, needed):
     keep, drop = bodies[:needed], bodies[needed:]
     dropped = {b["id"] for b in drop}
     if dropped:
+        dropped.update(f["id"] for f in scene["forces"] if f["body"] in dropped)
         scene["bodies"] = [b for b in scene["bodies"] if b["id"] not in dropped]
         scene["links"] = [
             link
@@ -323,7 +329,22 @@ def _spring(scene):
 
 
 def _projectile(scene):
-    _keep_bodies(scene, 1)
+    (body,) = _keep_bodies(scene, 1)
+    track = next(
+        (a for a in scene["annotations"] if a["id"].startswith("trajectory_printed_")), None
+    )
+    if track and body["id"].startswith("assumed_body_"):
+        start = track["geometry"]["points"][0]
+        r = max(3.0, 0.007 * scene["image"]["width"])
+        body.update(
+            type="ball",
+            anchor=list(start),
+            bbox=[start[0] - r, start[1] - r, start[0] + r, start[1] + r],
+            mask=[
+                [start[0] + r * math.cos(i * math.pi / 8), start[1] + r * math.sin(i * math.pi / 8)]
+                for i in range(16)
+            ],
+        )
     _clear(scene)
     for body in scene["bodies"]:
         body["on_surface"] = None
@@ -493,7 +514,64 @@ def _table(scene):
     warning(scene, "link_assumed", link["id"])
 
 
+def _incline_pulley(scene):
+    slope = incline_of(scene)
+    if len(scene["bodies"]) != 2 or len(scene["pulleys"]) != 1 or not slope:
+        raise ValueError("inclined pulley needs a measured slope, pulley and two bodies")
+    pulley = scene["pulleys"][0]
+    cx, cy = pulley["center"]
+    radius = pulley["radius_px"]
+    supported, hanging = sorted(
+        scene["bodies"], key=lambda b: min(distance(p, slope["polyline"]) for p in b["mask"])
+    )
+    gap = min(distance(p, slope["polyline"]) for p in supported["mask"])
+    if (
+        gap > 0.3 * max(_size(supported))
+        or hanging["anchor"][1] <= cy
+        or abs(hanging["anchor"][0] - cx) > radius + 0.65 * _size(hanging)[0]
+    ):
+        raise ValueError("masses do not lie on an inclined and a vertical pulley run")
+    observed = next(
+        (
+            link
+            for link in scene["links"]
+            if link["id"] == "routed_rope" and link["a"]["ref"] == supported["id"]
+        ),
+        None,
+    )
+    _clear(scene, pulleys=False, keep_links=[observed["id"]] if observed else [])
+    scene["bodies"] = [supported, hanging]
+    supported["on_surface"], hanging["on_surface"] = slope["id"], None
+    if observed:
+        return
+    foot, tip = slope["polyline"][0], slope["polyline"][-1]
+    angle = math.atan2(tip[1] - foot[1], abs(tip[0] - foot[0]))
+    side = 1 if tip[0] > foot[0] else -1
+    start_angle = angle - math.pi / 2
+    arc = [
+        [cx + side * radius * math.cos(t), cy + radius * math.sin(t)]
+        for t in (start_angle * (1 - i / 40) for i in range(41))
+    ]
+    # Attach at the edge facing the wheel. Both endpoints retain their offsets
+    # from their respective moving bodies throughout playback.
+    start = min(supported["mask"], key=lambda p: math.dist(p, arc[0]))
+    end = [hanging["anchor"][0], hanging["bbox"][1]]
+    scene["links"].append(
+        _link(
+            _unique(scene, "assumed_rope_"),
+            "rope",
+            supported["id"],
+            start,
+            hanging["id"],
+            end,
+            [start, *arc, end],
+        )
+    )
+    warning(scene, "rope_route_assumed", scene["links"][-1]["id"])
+
+
 BUILDERS = {
+    "incline_pulley": _incline_pulley,
     "pendulum": _pendulum,
     "spring_mass": _spring,
     "projectile": _projectile,

@@ -54,6 +54,22 @@ def fit_line(image, bbox, exclude=(), orientation=None, *, style="printed", refe
     """
     settings = thresholds(style)
     mask, offset = crop_mask(image, bbox, exclude)
+    if orientation == "incline" and np.count_nonzero(mask) > 0.12 * mask.size:
+        # Hough votes inside a shaded ramp can support almost any diagonal.
+        # Measure the strongest printed ridges on its surface instead.
+        x, y = offset.astype(int)
+        h, w = mask.shape
+        crop = image[y : y + h, x : x + w]
+        gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY) if crop.ndim == 3 else crop
+        radius = max(9, min(33, round(0.035 * min(h, w)))) | 1
+        contrast = cv2.morphologyEx(
+            gray, cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (radius, radius))
+        )
+        strong = np.where(
+            (mask > 0) & (contrast > max(22, 0.48 * np.percentile(contrast, 99))), 255, 0
+        ).astype(np.uint8)
+        if (strong > 0).any(axis=0).mean() > 0.35:
+            mask = strong
     lines = cv2.HoughLinesP(
         mask, 1, np.pi / 720, 12, minLineLength=12, maxLineGap=settings["line_gap"]
     )
@@ -339,23 +355,9 @@ def spring(image, bbox, exclude=(), *, style="printed"):
 
 
 def trajectory_arc(image, bbox, origin=None, exclude=()):
-    mask, offset = crop_mask(image, bbox, exclude)
-    pts = np.column_stack(np.where(skeleton(mask) > 0)[::-1]).astype(float) + offset
-    if len(pts) < 12 or np.ptp(pts[:, 0]) < 15:
-        raise ValueError("trajectory_unmeasured")
-    a, b, c = np.polyfit(pts[:, 0], pts[:, 1], 2)
-    error = np.abs(pts[:, 1] - np.polyval([a, b, c], pts[:, 0]))
-    keep = error < max(3, float(np.median(error)) * 2)
-    a, b, c = np.polyfit(pts[keep, 0], pts[keep, 1], 2)
-    x = float(origin[0]) if origin else float(pts[:, 0].min())
-    xs = np.linspace(pts[:, 0].min(), pts[:, 0].max(), 40)
-    return {
-        "coefficients": [float(a), float(b), float(c)],
-        "points": [[float(x), float(a * x * x + b * x + c)] for x in xs],
-        "angle_deg": math.degrees(math.atan(-(2 * a * x + b))),
-        "residual_px": float(np.median(error)),
-        "confidence": 0.8,
-    }
+    from .flight_path import measure
+
+    return measure(image, bbox, origin, exclude)
 
 
 def pendulum(pivot, bob):

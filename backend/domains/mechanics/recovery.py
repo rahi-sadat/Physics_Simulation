@@ -8,6 +8,7 @@ is tagged ``source="recovered"`` and raises a scene warning so the result stays
 
 import math
 
+import cv2
 import numpy as np
 
 from . import geometry
@@ -124,6 +125,63 @@ LINKS = {"rope", "rod", "spring"}
 BODIES = {"block", "ball", "bob", "cart"}
 
 
+def recover_bob(image, detections, *, style="printed"):
+    """A compact outline just beyond the free end of a measured pendulum string."""
+    if any(d.type in BODIES | {"pulley", "spring"} for d in detections):
+        return None
+    pivots = [d for d in detections if d.type == "pivot"]
+    links = [d for d in detections if d.type in {"rod", "rope"}]
+    if len(pivots) != 1 or len(links) != 1:
+        return None
+    pivot = np.array(_centre(pivots[0].bbox))
+    try:
+        points = geometry.fit_line(image, links[0].bbox)["points"]
+    except ValueError:
+        return None
+    tip = max(points, key=lambda p: math.dist(p, pivot))
+    length = math.dist(tip, pivot)
+    if length < 30 or min(math.dist(p, pivot) for p in points) > 0.20 * length:
+        return None
+    u = (tip - pivot) / length
+    radius = max(14, 0.24 * length)
+    left, top = np.maximum(0, np.floor(tip - radius)).astype(int)
+    right, bottom = np.minimum(image.shape[1::-1], np.ceil(tip + radius)).astype(int)
+    gray = cv2.cvtColor(image[top:bottom, left:right], cv2.COLOR_BGR2GRAY)
+    edge = cv2.Canny(cv2.GaussianBlur(gray, (3, 3), 0), 25, 80)
+    contours, _ = cv2.findContours(
+        cv2.morphologyEx(edge, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)),
+        cv2.RETR_LIST,
+        cv2.CHAIN_APPROX_SIMPLE,
+    )
+    candidates = []
+    for c in contours:
+        x, y, w, h = cv2.boundingRect(c)
+        if x <= 0 or y <= 0 or x + w >= right - left or y + h >= bottom - top:
+            continue
+        if not 0.025 * length < min(w, h) <= max(w, h) < 0.38 * length:
+            continue
+        area = cv2.contourArea(c)
+        delta = np.array([left + x + w / 2, top + y + h / 2]) - tip
+        across = abs(u[0] * delta[1] - u[1] * delta[0])
+        if (
+            area > 0.48 * w * h
+            and across < 0.55 * max(w, h)
+            and -0.6 * max(w, h) < delta @ u < 1.15 * max(w, h)
+        ):
+            candidates.append(
+                (area / (1 + across / max(w, h)), [left + x, top + y, left + x + w, top + y + h])
+            )
+    if not candidates:
+        return None
+    box = max(candidates, key=lambda c: c[0])[1]
+    return dict(
+        detection=Detection("R_bob", "bob", list(map(float, box)), 0.58),
+        method="closed_outline_at_string_end",
+        evidence=[links[0].id, pivots[0].id],
+        warning="bob_recovered",
+    )
+
+
 def _bridge(ink, start, end, across, horizontal, band=False):
     """Ink coverage across the gap: along one straight run (rope, rod) or, for a
     zigzag spring, columns with ink anywhere within the spring's own band."""
@@ -200,7 +258,7 @@ def recover(image, detections, *, style="printed"):
     """Return (detections, report). Recovered boxes are added, never invented; a
     link box is only extended where measured ink continues to a body."""
     rows, report = extend_links(image, detections)
-    for recoverer in (recover_pivot, recover_floor):
+    for recoverer in (recover_bob, recover_pivot, recover_floor):
         result = recoverer(image, rows, style=style)
         for found in result if isinstance(result, list) else [result] if result else []:
             rows.append(found["detection"])

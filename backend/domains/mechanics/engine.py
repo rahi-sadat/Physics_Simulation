@@ -449,7 +449,7 @@ def analyze_mechanics_page(
         )
         # In always-simulate mode a tentative model reading is also checked against
         # measured pendulum geometry, which is firmer evidence than a guess.
-        if model_reading and (
+        if model_reading and not (measured["pulleys"] and len(measured["bodies"]) >= 2) and (
             model_reading[0][0]["archetype"] == "unsupported"
             or (always and model_reading[2]["tentative"])
         ):
@@ -459,7 +459,21 @@ def analyze_mechanics_page(
                 cv_scene, cv_evidence, cv_choices, cv_confidences = measure(
                     source, cv_boxes, lang, effective, check, trace_min_pixels=3
                 )
-                if interpretations(cv_scene, cv_choices)[0][0]["archetype"] == "pendulum":
+                # A ring in the mounting hardware can itself look like a tiny
+                # pendulum. A fallback bob must agree with an observed bob or
+                # the free end of the model's string when a pivot is present.
+                bobs = [d for d in selected if d.type == "bob"]
+                cv_bob = next((b for b in cv_scene["bodies"] if b["type"] == "bob"), None)
+                agrees = (
+                    not bobs
+                    or cv_bob
+                    and any(
+                        math.dist(cv_bob["anchor"], centre(d.bbox))
+                        < max(d.bbox[2] - d.bbox[0], d.bbox[3] - d.bbox[1])
+                        for d in bobs
+                    )
+                )
+                if agrees and interpretations(cv_scene, cv_choices)[0][0]["archetype"] == "pendulum":
                     diagnostics["model_detections"] = diagnostics["detections"]
                     diagnostics["model_geometry"] = measured
                     diagnostics["recognition"].update(

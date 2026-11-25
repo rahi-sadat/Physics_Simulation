@@ -9,6 +9,7 @@
    switch the domain by hand.
 """
 
+import math
 import os
 import threading
 from pathlib import Path
@@ -472,10 +473,52 @@ def find_figures(page, check=lambda: None):
     figures = []
     with _lock:
         texts = text_boxes(image)
+        page_arcs = None
         for i, (x0, y0, x1, y1) in enumerate(layout(image, texts)):
             check()
             routed = route(image[y0:y1, x0:x1])
+            if (
+                routed["domain"] == "mechanics"
+                and not ({"pivot", "rope", "rod", "bob"} & routed["objects"].keys())
+                and (x0, y0, x1, y1) != (0, 0, w, h)
+            ):
+                for arc in (
+                    d["bbox"] for d in routed["detections"] if d["kind"] == "trajectory_arc"
+                ):
+                    a, b, c, d = arc
+                    if min(a, b, x1 - x0 - c, y1 - y0 - d) > 0.035 * min(x1 - x0, y1 - y0):
+                        continue
+                    if page_arcs is None:
+                        page_arcs = [
+                            row["bbox"]
+                            for row in _detect("mechanics", image)
+                            if row["kind"] == "trajectory_arc"
+                        ]
+                    observed = [a + x0, b + y0, c + x0, d + y0]
+                    match = max(page_arcs, key=lambda box: _inside(observed, box), default=None)
+                    if (
+                        match
+                        and _inside(observed, match) > 0.65
+                        and _inside(match, [x0, y0, x1, y1]) < 0.98
+                    ):
+                        pad = int(0.035 * min(w, h))
+                        x0, y0 = (
+                            max(0, min(x0, int(match[0]) - pad)),
+                            max(0, min(y0, int(match[1]) - pad)),
+                        )
+                        x1, y1 = (
+                            min(w, max(x1, int(match[2]) + pad)),
+                            min(h, max(y1, int(match[3]) + pad)),
+                        )
+                        routed = route(image[y0:y1, x0:x1])
+                        break
             figures.append({"id": f"f{i + 1}", "bbox": [x0, y0, x1, y1], **routed})
+    if any(f["domain"] != "unknown" for f in figures):
+        figures = [
+            f
+            for f in figures
+            if f["domain"] != "unknown" or not _page_furniture(image, f["bbox"], texts)
+        ]
     # A page whose split produced only unrecognised parts: try the whole page once.
     if len(figures) > 1 and all(f["domain"] == "unknown" for f in figures):
         with _lock:
@@ -493,3 +536,41 @@ def find_figures(page, check=lambda: None):
         for d in f["detections"]:
             d["bbox"] = [v / k for v in d["bbox"]]
     return figures
+
+
+def _page_furniture(image, box, texts):
+    """Suppress a text run or an isolated page edge beside a recognized diagram."""
+    x, y, r, b = box
+    gray = cv2.cvtColor(image[y:b, x:r], cv2.COLOR_BGR2GRAY)
+    ink = cv2.Canny(gray, 65, 150)
+    before = cv2.countNonZero(ink)
+    for a, t, c, d in texts:
+        cv2.rectangle(
+            ink, (int(a - x) - 4, int(t - y) - 4), (int(c - x) + 4, int(d - y) + 4), 0, -1
+        )
+    remaining = cv2.countNonZero(ink)
+    if before and remaining < 0.28 * before:
+        return True
+    h, w = image.shape[:2]
+    # Some scripts join letters along a headline. Repeated word-sized components
+    # in shallow rows still identify prose when OCR misses the tilted line.
+    _, _, stats, _ = cv2.connectedComponentsWithStats(cv2.dilate(ink, np.ones((3, 3), np.uint8)))
+    parts = [s for s in stats[1:] if s[4] > 18]
+    if (
+        r - x > 2.5 * (b - y)
+        and len(parts) >= 7
+        and max(s[2] for s in parts) < 0.29 * (r - x)
+        and max(s[3] for s in parts) < 0.38 * (b - y)
+    ):
+        return True
+    if sum((x == 0, y == 0, r == w, b == h)) >= 2 and remaining < 0.012 * ink.size:
+        return True
+    if min(x, y, w - r, h - b) > 1 or (r - x) < 2 * (b - y):
+        return False
+    segments = cv2.HoughLinesP(
+        ink, 1, np.pi / 180, 24, minLineLength=max(24, 0.25 * (b - y)), maxLineGap=5
+    )
+    if segments is None:
+        return True
+    angles = [math.atan2(v - u, c - a) for a, u, c, v in segments[:, 0]]
+    return abs(np.mean(np.exp(2j*np.array(angles)))) > .84
