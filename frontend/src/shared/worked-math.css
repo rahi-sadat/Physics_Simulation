@@ -1,0 +1,159 @@
+.worked-math {
+  --math-input: #087b71;
+  --math-result: #8640bd;
+  --math-now: #b25017;
+  container-type: inline-size;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.worked-math[hidden] {
+  display: none !important;
+}
+.worked-math .math-heading {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  justify-content: flex-start;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+.worked-math .math-heading h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+.worked-math .math-heading > span,
+.worked-math .math-context {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.worked-math .math-context {
+  margin: 0 0 12px;
+  line-height: 1.6;
+}
+.worked-math .math-steps {
+  margin: 0;
+}
+.worked-math .math-row {
+  display: grid;
+  grid-template-columns: 145px minmax(0, 1fr);
+  gap: 12px 22px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.worked-math .math-row:last-child {
+  border-bottom: 0;
+}
+.worked-math dt {
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.worked-math dd {
+  min-width: 0;
+  margin: 0;
+  overflow-x: auto;
+  padding: 3px 1px;
+}
+.worked-math .math-equation {
+  font:
+    1.17rem/2.1 "Cambria Math",
+    "STIX Two Math",
+    "Times New Roman",
+    "Noto Sans Bengali",
+    serif;
+}
+.worked-math .math-equation i {
+  font-weight: 500;
+}
+.worked-math .math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+  text-align: center;
+  line-height: 1.35;
+  margin: 0 0.18em;
+}
+.worked-math .math-num {
+  padding: 0 0.2em 0.12em;
+  border-bottom: 1px solid currentColor;
+}
+.worked-math .math-den {
+  padding: 0.12em 0.2em 0;
+}
+.worked-math .math-root {
+  display: inline-flex;
+  align-items: baseline;
+}
+.worked-math .math-root > span {
+  border-top: 1px solid currentColor;
+  padding: 0.03em 0.12em 0;
+}
+.worked-math .math-unit {
+  white-space: nowrap;
+  font-size: 0.92em;
+}
+.worked-math .math-status {
+  font:
+    0.7em/1.5 "Segoe UI",
+    "Noto Sans Bengali",
+    sans-serif;
+  color: var(--muted);
+}
+.worked-math .math-input {
+  color: var(--math-input);
+}
+.worked-math .math-result {
+  color: var(--math-result);
+  font-weight: 650;
+}
+.worked-math .math-now {
+  color: var(--math-now);
+  font-weight: 600;
+}
+.worked-math .math-row-note {
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 5px 0 0;
+}
+.worked-math details {
+  border-top: 1px solid var(--line);
+  padding: 12px 0 0;
+  margin-top: 8px;
+}
+.worked-math summary {
+  cursor: pointer;
+  padding: 4px 0 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.worked-math details .math-row {
+  grid-template-columns: 120px minmax(0, 1fr);
+}
+html[data-theme="dark"]:not([data-hub-theme="light"]) .worked-math,
+html[data-hub-theme="dark"] .worked-math {
+  --math-input: #68d7c7;
+  --math-result: #d8a9ff;
+  --math-now: #ffc185;
+}
+@container (max-width: 600px) {
+  .worked-math .math-row,
+  .worked-math details .math-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    padding: 14px 0;
+  }
+  .worked-math .math-equation {
+    font-size: 1.05rem;
+  }
+}

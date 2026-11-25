@@ -416,38 +416,6 @@
   }
 }
 
-/* Worked solution under the diagram (updates on every edit or drag). */
 .mechanics-workspace .mech-worked {
   margin-top: var(--m-gap);
-  padding: 10px 14px;
-  background: var(--surface, var(--bg));
-  border: 1px solid var(--line);
-  border-radius: var(--m-radius);
-}
-.mechanics-workspace .mech-worked h3 {
-  margin: 0 0 6px;
-  font-size: 0.95rem;
-}
-.mechanics-workspace .mech-worked dl {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 4px 14px;
-  margin: 0;
-}
-.mechanics-workspace .mech-worked dt {
-  color: var(--muted, inherit);
-  font-size: 0.85rem;
-}
-.mechanics-workspace .mech-worked dd {
-  margin: 0;
-  font-family: "Cambria Math", "Times New Roman", serif;
-  overflow-wrap: anywhere;
-}
-@media (max-width: 640px) {
-  .mechanics-workspace .mech-worked dl {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .mechanics-workspace .mech-worked dd {
-    margin-bottom: 6px;
-  }
 }

@@ -287,7 +287,7 @@
       "from": "frontend/src/ui/explain.ts",
       "to": "frontend/src/domains/circuit/ui/explain.ts",
       "source_sha256": "43bd25d27bd78e065b5a259c807b75be9607b59acc7407b3fb02b4a336afad97",
-      "structure_sha256": "6b7a071a5769496f38c68c6b7a31bcae9f84be6df168ed417c96239b67ae0e3a"
+      "structure_sha256": "e5f6dc497831ba504d372d2f2b09e58b2b630d79cc5b5e664814583de0b3a38d"
     },
     {
       "from": "frontend/src/ui/filenames.ts",
@@ -401,7 +401,7 @@
       "from": "frontend/src/ui/workspace.ts",
       "to": "frontend/src/shell/workspace.ts",
       "source_sha256": "11688027db39df24fe060f5b7321bf31739293c8ab4f0b8ea873b215fcc381cf",
-      "structure_sha256": "18a0df72dbfd8c81367dd7c0c74e9f4f64f0de84b9fc10dd43f0e799848bc808"
+      "structure_sha256": "a88620f53b59ed53a491f055b55e4970086849b6684ec75f8dec964f09310854"
     },
     {
       "from": "frontend/src/overlay/flow.ts",
@@ -916,6 +916,20 @@
       "previous_structure_sha256": "5ecd296ae2601aa25a65a804a773788d861111d78783db1005f8f5e5c5b9e30b",
       "structure_sha256": "88005a73b9de7fcd3e5c776ef4fcf8a601167471f012aeb042150548252e76c4",
       "reason": "Protect spanning component strokes during removal of partially overlapping OCR labels."
+    },
+    {
+      "date": "2026-11-25",
+      "path": "frontend/src/domains/circuit/ui/explain.ts",
+      "previous_structure_sha256": "6b7a071a5769496f38c68c6b7a31bcae9f84be6df168ed417c96239b67ae0e3a",
+      "structure_sha256": "e5f6dc497831ba504d372d2f2b09e58b2b630d79cc5b5e664814583de0b3a38d",
+      "reason": "Present live worked calculations with typeset fractions, substituted values, sign conventions and preserved component disclosures."
+    },
+    {
+      "date": "2026-11-25",
+      "path": "frontend/src/shell/workspace.ts",
+      "previous_structure_sha256": "18a0df72dbfd8c81367dd7c0c74e9f4f64f0de84b9fc10dd43f0e799848bc808",
+      "structure_sha256": "a88620f53b59ed53a491f055b55e4970086849b6684ec75f8dec964f09310854",
+      "reason": "Present live worked calculations with typeset fractions, substituted values, sign conventions and preserved component disclosures."
     }
   ]
 }

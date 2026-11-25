@@ -46,6 +46,9 @@ import { MechanicsSession } from "./session";
 import { readiness } from "./readiness";
 import { updateReadouts } from "./readouts";
 import { workedSolution } from "./formulas";
+import { renderWorkedMath, plainNumber } from "../../shared/worked-math";
+import { digits } from "../../shell/language";
+import "../../shared/worked-math.css";
 import { MechanicsUploadPanel } from "./upload-panel";
 import { repairMissingLength, unreadLength } from "./parameter-repair";
 import {
@@ -119,6 +122,7 @@ export class MechanicsWorkspace implements DomainHandle {
   private readouts: HTMLElement;
   private worked!: HTMLElement;
   private workedKey = "";
+  private workedRun?: Trajectory;
   private graph: HTMLCanvasElement;
   private objectSelect: HTMLSelectElement;
   private archetypeSelect: HTMLSelectElement;
@@ -369,7 +373,6 @@ export class MechanicsWorkspace implements DomainHandle {
     this.worked = el("section", dp);
     this.worked.className = "mech-worked";
     this.worked.dataset.testid = "mechanics-worked";
-    this.worked.setAttribute("aria-live", "polite");
     this.canvas.tabIndex = 0;
     this.canvas.setAttribute("role", "img");
     this.canvas.dataset.testid = "mechanics-canvas";
@@ -915,17 +918,12 @@ export class MechanicsWorkspace implements DomainHandle {
         // A multi-state diagram's measured native pose may be equilibrium while
         // an explicit printed angle specifies release. Validate extraction at
         // that observed pose; the simulation still uses its actual solver state.
-        // The same holds for a pendulum not drawn to scale: "θ = 30°" printed
-        // beside a string drawn at 22° (angle_mismatch). The page's own string and
-        // bob are checked where they are drawn, then swing from the printed angle.
         if (
           reference &&
           engine.original.links.length > 0 &&
-          (engine.original.annotations.some((a) =>
+          engine.original.annotations.some((a) =>
             a.id.startsWith("alternate_state_"),
-          ) ||
-            (engine.original.archetype === "pendulum" &&
-              engine.original.warnings.some((w) => w.code === "angle_mismatch")))
+          )
         )
           reference = {
             ...reference,
@@ -1357,25 +1355,24 @@ export class MechanicsWorkspace implements DomainHandle {
     }
   }
   private updateWorked(s: Scene, p: Params, run: Trajectory) {
-    const worked = workedSolution(s, p, run, (v, places = 2) =>
-      numberText(v, places),
-    );
-    const key = JSON.stringify([this.locale, worked]);
-    if (key === this.workedKey) return;
+    const key = JSON.stringify([
+      this.locale,
+      p,
+      this.clock.playing
+        ? Math.floor(this.clock.displayTime * 10)
+        : this.clock.displayTime,
+    ]);
+    if (this.workedKey === key && this.workedRun === run) return;
     this.workedKey = key;
-    this.worked.hidden = !worked;
-    if (!worked) return this.worked.replaceChildren();
-    const title = document.createElement("h3");
-    title.textContent = `${t("mech.worked_title")} · ${t(worked.key)}`;
-    const list = document.createElement("dl");
-    for (const line of worked.lines) {
-      const dt = document.createElement("dt"),
-        dd = document.createElement("dd");
-      dt.textContent = t(line.key);
-      dd.textContent = line.text;
-      list.append(dt, dd);
-    }
-    this.worked.replaceChildren(title, list);
+    this.workedRun = run;
+    const worked = workedSolution(
+      s,
+      p,
+      run,
+      (v, places = 2) => digits(plainNumber(v, places)),
+      run.supported ? sample(run, this.clock.displayTime) : undefined,
+    );
+    renderWorkedMath(this.worked, worked, t);
   }
   private render() {
     const engine = this.engine,

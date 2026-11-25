@@ -1,6 +1,7 @@
 import { t, format } from "./language";
 import type { Netlist } from "../domains/circuit/types";
 import { friendlyFilename } from "./filenames";
+import { placeWorkedMath } from "../shared/worked-math";
 
 let selectPanel: ((name: string) => void) | undefined;
 export function activateTab(name: string) {
@@ -89,6 +90,10 @@ export function organizeWorkspace() {
   const stage = center.querySelector<HTMLElement>(".panel")!,
     toolbar = stage.querySelector<HTMLElement>(".toolbar")!,
     area = get("stage-area");
+  const worked = document.createElement("section");
+  worked.id = "circuit-worked";
+  worked.dataset.testid = "circuit-worked";
+  placeWorkedMath(worked, center, right);
   toolbar.classList.add("canvas-toolbar");
   stage.insertBefore(toolbar, area);
   toolbar.append(get("direction"), get("edit"), get("export"), get("save"));

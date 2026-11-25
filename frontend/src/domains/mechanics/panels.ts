@@ -5,6 +5,7 @@ import { nameOf, objects } from "./authoring";
 import { valueAt } from "./validate";
 import { componentName } from "./upload-panel";
 import type { MechanicsUploadPanel } from "./upload-panel";
+import { placeWorkedMath } from "../../shared/worked-math";
 
 export type WorkspaceMode = "explore" | "fix" | "advanced";
 export const INSPECT_KEY = "mechanics-inspect";
@@ -82,6 +83,7 @@ export class WorkspacePanels {
     const time = parentOf('[data-testid="mechanics-time"]');
     time.classList.add("mech-timeline");
     main.append(time);
+    placeWorkedMath(q('[data-testid="mechanics-worked"]'), main, side);
 
     // Physical parameters: the one panel that stays open next to the diagram.
     const parameters = aside.querySelector<HTMLElement>(".mech-params")!;
