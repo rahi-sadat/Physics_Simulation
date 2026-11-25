@@ -60,6 +60,80 @@ def _rejoin_cut_pieces(main, contours, box_area, crop=None, reach=14):
     return hull if cv2.contourArea(hull) <= 1.35 * area + 0.02 * box_area else main
 
 
+def round_body(image, bbox, static_lines=(), *, style="printed"):
+    """The whole printed ball/bob around a detection: (bbox, polygon) or None.
+
+    A detector box can clip a round body (a ring bob boxed from its string end to its
+    middle). Cutting the sprite from that box leaves the rest of the ring printed on
+    the page while the cut piece swings. The body is measured from its own ink
+    instead: enclosed paper (a ring's or an outlined ball's interior) is filled, thin
+    strokes (the string, force arrows, a velocity arrow) are opened away, and the
+    solid blob under the detection is the body. A blob merged with a large support
+    (a ball resting on a hatched block) fails the size check and returns None.
+    """
+    h, w = image.shape[:2]
+    x0, y0, x1, y1 = (float(v) for v in bbox)
+    bw, bh = x1 - x0, y1 - y0
+    if bw < 6 or bh < 6:
+        return None
+    pad = int(0.6 * max(bw, bh)) + 4
+    X, Y = max(0, int(x0) - pad), max(0, int(y0) - pad)
+    Z, V = min(w, int(np.ceil(x1)) + pad), min(h, int(np.ceil(y1)) + pad)
+    ink = foreground(image[Y:V, X:Z])
+    for a, b in static_lines:
+        cv2.line(
+            ink,
+            tuple(np.rint(np.array(a) - [X, Y]).astype(int)),
+            tuple(np.rint(np.array(b) - [X, Y]).astype(int)),
+            0,
+            3,
+        )
+    gap = 5 if style == "handwritten" else 3
+    ink = cv2.morphologyEx(ink, cv2.MORPH_CLOSE, np.ones((gap, gap), np.uint8))
+    paper = (ink == 0).astype(np.uint8)
+    _, labels = cv2.connectedComponents(paper, connectivity=4)
+    outside = np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
+    holes = (paper > 0) & ~np.isin(labels, outside)
+    solid = ((ink > 0) | holes).astype(np.uint8)
+    k = max(5, int(0.3 * min(bw, bh))) | 1
+    solid = cv2.morphologyEx(
+        solid, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
+    )
+    count, blobs, stats, _ = cv2.connectedComponentsWithStats(solid, connectivity=8)
+    if count <= 1:
+        return None
+    dx0, dy0 = int(x0) - X, int(y0) - Y
+    dx1, dy1 = int(np.ceil(x1)) - X, int(np.ceil(y1)) - Y
+    inside = blobs[max(0, dy0) : dy1, max(0, dx0) : dx1]
+    if not inside.size:
+        return None
+    counts = np.bincount(inside.ravel(), minlength=count)
+    counts[0] = 0
+    best = int(np.argmax(counts))
+    if counts[best] < 0.3 * bw * bh:
+        return None
+    bx, by, bw2, bh2, area = stats[best]
+    # The body, not a support it touches: comparable in size to the detection.
+    if bw2 * bh2 > 4.0 * bw * bh or bw2 * bh2 < 0.4 * bw * bh:
+        return None
+    if bx == 0 or by == 0 or bx + bw2 >= solid.shape[1] or by + bh2 >= solid.shape[0]:
+        return None  # it runs out of the search window: not a compact body
+    # Opening keeps a convex body's edge; 2 px more keeps the outline's soft rim.
+    body = cv2.dilate((blobs == best).astype(np.uint8), np.ones((3, 3), np.uint8), iterations=2)
+    contours, _ = cv2.findContours(body, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    contour = max(contours, key=cv2.contourArea)
+    polygon = cv2.approxPolyDP(contour, 0.8, True).reshape(-1, 2).astype(float) + [X, Y]
+    if len(polygon) < 3:
+        return None
+    refined = [
+        float(max(0, polygon[:, 0].min())),
+        float(max(0, polygon[:, 1].min())),
+        float(min(w, polygon[:, 0].max())),
+        float(min(h, polygon[:, 1].max())),
+    ]
+    return refined, polygon.tolist()
+
+
 def body_mask(image, bbox, static_lines=(), *, style="printed"):
     h, w = image.shape[:2]
     x, y, z, v = map(int, bbox)

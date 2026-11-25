@@ -368,10 +368,35 @@ export function reconstructionCheck(
   const copy = new Uint8ClampedArray(p);
   const region = rectRegion(best.x, best.y, w, h, width, height)!;
   reconstruct(copy, width, height, region, paper);
+  // The check measures how well bare *paper* is rebuilt. A few printed marks may
+  // fall in the window (a dashed path, a label's edge); the rebuild is not meant to
+  // reproduce those, so they and their anti-aliased rims are left out of the score.
+  // Otherwise one stray stroke beside a body sends the whole figure into overlay
+  // mode, leaving the printed body standing while a proxy moves.
+  const faint = paper - 25,
+    margin = 2;
+  const paperPixel = new Uint8Array(w * h).fill(1);
+  for (let yy = best.y; yy < best.y + h; yy++)
+    for (let xx = best.x; xx < best.x + w; xx++) {
+      if (luminance(p, (yy * width + xx) * 4) >= faint) continue;
+      for (let dy = -margin; dy <= margin; dy++)
+        for (let dx = -margin; dx <= margin; dx++) {
+          const lx = xx - best.x + dx,
+            ly = yy - best.y + dy;
+          if (lx >= 0 && ly >= 0 && lx < w && ly < h)
+            paperPixel[ly * w + lx] = 0;
+        }
+    }
+  let counted = 0;
+  for (let k = 0; k < paperPixel.length; k++) counted += paperPixel[k];
+  // Too little bare paper to judge: score every pixel as before.
+  const all = counted < 0.5 * w * h;
+  if (all) counted = w * h;
   let total = 0;
   const mean = [0, 0, 0];
   for (let yy = best.y; yy < best.y + h; yy++)
     for (let xx = best.x; xx < best.x + w; xx++) {
+      if (!all && !paperPixel[(yy - best.y) * w + (xx - best.x)]) continue;
       const i = (yy * width + xx) * 4;
       total +=
         Math.abs(copy[i] - p[i]) +
@@ -379,16 +404,17 @@ export function reconstructionCheck(
         Math.abs(copy[i + 2] - p[i + 2]);
       for (let c = 0; c < 3; c++) mean[c] += p[i + c];
     }
-  for (let c = 0; c < 3; c++) mean[c] /= w * h;
+  for (let c = 0; c < 3; c++) mean[c] /= counted;
   let deviation = 0;
   for (let yy = best.y; yy < best.y + h; yy++)
     for (let xx = best.x; xx < best.x + w; xx++) {
+      if (!all && !paperPixel[(yy - best.y) * w + (xx - best.x)]) continue;
       const i = (yy * width + xx) * 4;
       for (let c = 0; c < 3; c++) deviation += Math.abs(p[i + c] - mean[c]);
     }
   return {
-    error: total / (3 * w * h),
-    texture: deviation / (3 * w * h),
+    error: total / (3 * counted),
+    texture: deviation / (3 * counted),
     window: [best.x, best.y, best.x + w, best.y + h],
   };
 }

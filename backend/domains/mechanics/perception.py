@@ -2,6 +2,7 @@
 
 import copy
 import math
+import re
 
 import numpy as np
 
@@ -145,7 +146,18 @@ def measure(image, detections, lang, style, check, *, trace_min_pixels=8):
         check()
         if d.type not in {"block", "ball", "bob", "cart"}:
             continue
-        fit = sprites.body_mask(image, d.bbox, lines, style=style)
+        whole = (
+            sprites.round_body(image, d.bbox, lines, style=style)
+            if d.type in {"ball", "bob"}
+            else None
+        )
+        if whole:
+            # The body's own outline, not the detector's possibly clipped box, is
+            # what moves: the whole ring/disk, with nothing left printed behind.
+            d.bbox = whole[0]
+            fit = {"polygon": whole[1], "confidence": 0.85, "warning": None}
+        else:
+            fit = sprites.body_mask(image, d.bbox, lines, style=style)
         # An uncertain body inside a detected label is retained as rejected
         # evidence, not silently counted as a second physical mass.
         a, b, c, e = d.bbox
@@ -706,12 +718,26 @@ def calibrate(scene, assignments, evidence):
             body["on_surface"] = None
     if kind == "projectile":
         bodies[0]["on_surface"] = None  # the launch surface is not a continuing constraint
+        speed = next((r for r in assignments if r["accepted"] and r["kind"] == "speed"), None)
+        # "uₓ = 6 m/s" / "vx = ..." names the horizontal component: the launch is
+        # horizontal unless an angle is printed (a printed angle is kept by param()).
+        horizontal = bool(
+            speed and re.fullmatch(r"[uv]_?[xX]", str(speed.get("name") or "").replace("ₓ", "x"))
+        )
+        if horizontal:
+            param("launch_angle", value(0.0, "deg", speed["confidence"], "ocr"))
         arrow = next((a for a in scene["annotations"] if a["id"].startswith("velocity")), None)
         if arrow:
             points = arrow["geometry"]["points"]
             dx, dy = np.array(points[-1]) - np.array(points[0])
             mirrored(dx)
-            param("launch_angle", value(math.degrees(math.atan2(-dy, abs(dx))), "deg"))
+            angle = math.degrees(math.atan2(-dy, abs(dx)))
+            # A launch arrow drawn level is horizontal: a fraction of a pixel of
+            # drop over its length (-0.1 deg) is drawing noise, not a downward
+            # throw, and must not fail the 0-90 deg check and fall back to 45 deg.
+            if abs(angle) < 3.0:
+                angle = 0.0
+            param("launch_angle", value(angle, "deg"))
         else:
             fit = next((v for k, v in evidence.items() if k.startswith("trajectory")), None)
             if fit:
@@ -724,7 +750,6 @@ def calibrate(scene, assignments, evidence):
                 # No launch vector or arc was measured: a declared prior, never a measurement.
                 param("launch_angle", assumed("launch_angle"))
                 warning(scene, "launch_angle_assumed")
-        speed = next((r for r in assignments if r["accepted"] and r["kind"] == "speed"), None)
         param(
             "launch_speed",
             value(speed["number"], "m/s", speed["confidence"], "ocr")

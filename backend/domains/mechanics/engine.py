@@ -390,6 +390,19 @@ def analyze_mechanics_page(
             except Exception:
                 raw = []
                 ocr_notes = [("ocr_failed", None)]
+        # Labels the detector boxed but no reading covers get a focused read with the
+        # same local page reader. An injected reader (tests, evaluation) is the only
+        # text source, so its readings, or its failure, are never supplemented.
+        if text_reader is None:
+            try:
+                from .fast_ocr import read_unclaimed_labels
+
+                raw = list(raw)
+                read_unclaimed_labels(
+                    source, raw, [d.bbox for d in boxes if d.type == "text_label"], check
+                )
+            except Exception:
+                pass
         raw = readings(raw, w, h)
         raw_engines = readings(ocr.get("engine_readings", []), w, h)
         all_text = readings(fuse_mechanics(raw, {"engine_readings": raw_engines}), w, h)
