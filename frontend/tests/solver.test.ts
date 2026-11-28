@@ -47,3 +47,14 @@ test("signed wire flow and short decomposition", () => {
   assert.deepEqual(out.short_circuit.short_paths[0].components, ["S1"]);
   close(out.short_circuit.short_paths[0].current, 12 / 0.051);
 });
+
+test("finite galvanometer coil resistance limits the branch current", () => {
+  const net: Netlist = JSON.parse(readFileSync(new URL("single_resistor.json", dir), "utf8")).netlist;
+  const meter = net.components.find(part => part.type === "resistor")!;
+  meter.type = "galvanometer";
+  meter.value.number = 2;
+  net.components.find(part => part.type === "dc_source")!.value.number = 12;
+  const result = solve(net);
+  close(Math.abs(result.components[meter.id].current), 6);
+  assert.equal(result.short_circuit.detected, false);
+});

@@ -23,7 +23,9 @@ def low_path(net, a, b, exclude=None):
     for c in net.components:
         if c.disabled or c.id == exclude:
             continue
-        if (c.type == "switch" and c.switch_closed) or c.type in METERS:
+        if (c.type == "switch" and c.switch_closed) or (
+            c.type in METERS and (c.value.number or 0) <= 1e-3
+        ):
             x, y = [t.node for t in c.terminals]
             adj[x].append((y, c.id))
             adj[y].append((x, c.id))
@@ -109,9 +111,9 @@ def solve(net, *, dt=None, state=None, repair=True):
         if c.type in RESISTIVE:
             g = 1 / max(abs(value), 1e-9)
         elif c.type == "switch":
-            g = 1 / (0.001 if c.switch_closed else 1e9)
+            g = 1000.0 if c.switch_closed else 0.0
         elif c.type in METERS:
-            g = 1e6
+            g = 1 / max(c.value.number or 0, 1e-6)
         elif c.type == "voltmeter":
             g = 1e-9
         elif c.type == "inductor" and not dt:

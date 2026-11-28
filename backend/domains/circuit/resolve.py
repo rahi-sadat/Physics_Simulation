@@ -91,6 +91,7 @@ def resolve(net, keep_constraints=True):
         c
         for c in net.components
         if not c.disabled
+        and c.type != "switch"
         and c.value.status != "user"
         and (c.value.number is None or keep_constraints and c.value.status == "solved")
     ]

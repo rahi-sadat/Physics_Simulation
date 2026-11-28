@@ -38,6 +38,7 @@ export function resolveLocal(input: Netlist, keep = true): Netlist {
     unknown = net.components.filter(
       (c) =>
         !c.disabled &&
+        c.type !== "switch" &&
         c.value.status !== "user" &&
         (c.value.number === null || (keep && c.value.status === "solved")),
     );

@@ -55,3 +55,17 @@ def test_floating_and_conflicting_sources_are_explicit():
     out = solve(n)
     assert any(w["code"] == "conflicting_sources" for w in out["warnings"])
     assert out["invariants"]["relative_power_error"] < 1e-9
+
+
+def test_galvanometer_coil_resistance_limits_current():
+    net = Netlist.model_validate(
+        json.loads((FIXTURES / "single_resistor.json").read_text())["netlist"]
+    )
+    meter = next(c for c in net.components if c.type == "resistor")
+    meter.type = "galvanometer"
+    meter.value.number = 2
+    source = next(c for c in net.components if c.type == "dc_source")
+    source.value.number = 12
+    result = solve(net)
+    assert abs(result["components"][meter.id]["current"]) == pytest.approx(6)
+    assert not result["short_circuit"]["detected"]

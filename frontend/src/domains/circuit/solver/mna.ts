@@ -66,7 +66,10 @@ function lowPath(
       if (
         c.disabled ||
         c.id === exclude ||
-        !((c.type === "switch" && c.switch_closed) || meters.has(c.type))
+        !(
+          (c.type === "switch" && c.switch_closed) ||
+          (meters.has(c.type) && (c.value.number ?? 0) <= 1e-3)
+        )
       )
         continue;
       const [x, y] = c.terminals.map((t) => t.node),
@@ -143,8 +146,8 @@ export function solve(
     let g = 0,
       h = 0;
     if (resistive.has(c.type)) g = 1 / Math.max(Math.abs(value), 1e-9);
-    else if (c.type === "switch") g = 1 / (c.switch_closed ? 0.001 : 1e9);
-    else if (meters.has(c.type)) g = 1e6;
+    else if (c.type === "switch") g = c.switch_closed ? 1000 : 0;
+    else if (meters.has(c.type)) g = 1 / Math.max(c.value.number ?? 0, 1e-6);
     else if (c.type === "voltmeter") g = 1e-9;
     else if (c.type === "inductor" && !dt) g = 1e6;
     else if (c.type === "capacitor" && dt) {

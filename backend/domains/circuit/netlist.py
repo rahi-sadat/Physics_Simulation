@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, model_validator, field_validator
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, model_validator, field_validator
 
 
 class Model(BaseModel):
@@ -14,7 +14,7 @@ class Value(Model):
     number: float | None = None
     unit: str = "ohm"
     status: Literal["given", "solved", "assumed", "user"] = "assumed"
-    source: Literal["ocr", "vlm", "constraint", "prior", "user"] = "prior"
+    source: Literal["ocr", "vlm", "constraint", "prior", "user", "symbol"] = "prior"
     confidence: float = Field(default=0, ge=0, le=1)
     unit_inferred: bool = False
 
@@ -30,6 +30,7 @@ class Polarity(Model):
 
 
 class Component(Model):
+    _measured_contacts: bool = PrivateAttr(default=False)
     id: str
     type: str  # extensible; unknowns are retained and explicitly warned
     label: str | None = None
