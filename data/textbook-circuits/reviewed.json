@@ -1,0 +1,146 @@
+{
+  "classes": [
+    "resistor",
+    "voltage_source",
+    "capacitor",
+    "switch",
+    "ammeter",
+    "voltmeter",
+    "galvanometer"
+  ],
+  "records": [
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-26 234204.png",
+      "sha256": "cfb036248e0caa10cdc8847cb3f74807aa3c9e88886b5abc770e133f89e85990",
+      "split": "train",
+      "duplicate": false,
+      "label": "Screenshot 2026-11-26 234204.txt"
+    },
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-26 235139.png",
+      "sha256": "193e0095da6643e9b21536b8705cb9b0955d7c4dd166e05b6f54a59705f2c496",
+      "split": "test",
+      "duplicate": false,
+      "label": "Screenshot 2026-11-26 235139.txt"
+    },
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-26 235836.png",
+      "sha256": "2b117c9c6e47c8ee5e8da28323427c1b90ced9dcc6b7f8b7033d3664fe3a425f",
+      "split": "train",
+      "duplicate": false,
+      "label": "Screenshot 2026-11-26 235836.txt"
+    },
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-27 000241.png",
+      "sha256": "8d7bf83362a93929fb39e822e5d9d02d3f0c764f30ff1fa85e2559fede675228",
+      "split": "train",
+      "duplicate": false,
+      "label": "Screenshot 2026-11-27 000241.txt"
+    },
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-27 012019.png",
+      "sha256": "b256d6e2a598e6fda3b9cb64e851e63ac0a2b5a2c0e06dcfcb2eedc762d6ac01",
+      "split": "test",
+      "duplicate": false,
+      "label": "Screenshot 2026-11-27 012019.txt"
+    },
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-27 012413.png",
+      "sha256": "2cf1a77a219b80daccac0331ec645ac01b3c4f0ae2a2f767cdcbeeedecb45bd3",
+      "split": "train",
+      "duplicate": false,
+      "label": "Screenshot 2026-11-27 012413.txt"
+    },
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-27 012743.png",
+      "sha256": "b2636c28fdaf0fbab0b1915c1cdc54bad1ca51c8fa6a4adbff050ed22cb0a520",
+      "split": "val",
+      "duplicate": false,
+      "label": "Screenshot 2026-11-27 012743.txt"
+    },
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-27 012833.png",
+      "sha256": "a9007f95ff1ed76f0eb92c9dea41f5d04dba8ec9ef1c407d23ac63166b193617",
+      "split": "train",
+      "duplicate": false,
+      "label": "Screenshot 2026-11-27 012833.txt"
+    },
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-27 013023.png",
+      "sha256": "d5b61dd4830005038a021851bd433e296efddda03755bcec57e22016faf65d33",
+      "split": "train",
+      "duplicate": false,
+      "label": "Screenshot 2026-11-27 013023.txt"
+    },
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-27 013307.png",
+      "sha256": "852c70816e49d61c52c961bffaec9b2af63ba0f6ebf9c68d40e55c4a63c2e936",
+      "split": "train",
+      "duplicate": false,
+      "label": "Screenshot 2026-11-27 013307.txt"
+    },
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-27 013329.png",
+      "sha256": "0a1d9fff72455b81eabd1fd31fec10c91710bd17eae6acc95b941af4fcab12d8",
+      "split": "val",
+      "duplicate": false,
+      "label": "Screenshot 2026-11-27 013329.txt"
+    },
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-27 013448.png",
+      "sha256": "ce27bbbc62d1b29ec38df14102641c492b6fa84a788830a297dd0a7df7ec4d99",
+      "split": "train",
+      "duplicate": false,
+      "label": "Screenshot 2026-11-27 013448.txt"
+    },
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-27 013606.png",
+      "sha256": "ed9d14ae6be53359a837c9e01e53ab3955636f3dcdf5cb136e591fb07bc431b4",
+      "split": "train",
+      "duplicate": false,
+      "label": "Screenshot 2026-11-27 013606.txt"
+    },
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-27 013734.png",
+      "sha256": "0688e81dbd64aadff48fe43e183582c2444dbd35b41b30dc00867659d7d498bd",
+      "split": "test",
+      "duplicate": false,
+      "label": "Screenshot 2026-11-27 013734.txt"
+    },
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-27 013928.png",
+      "sha256": "4be5fbe81c2e1a6f87c18e3c63fee0eb303bb1a7620feb1c85940c331bbc07ab",
+      "split": "train",
+      "duplicate": false,
+      "label": "Screenshot 2026-11-27 013928.txt"
+    },
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-27 014121.png",
+      "sha256": "3fb63a8a7f164626880ad961092dadc1a3fb188a2dcef4d373476ff3eaaa65c1",
+      "split": "train",
+      "duplicate": false,
+      "label": "Screenshot 2026-11-27 014121.txt"
+    },
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-27 014239.png",
+      "sha256": "8a05a862a85cc777aa312bedd1fd54888780e27edbf12a9683e8f63cd56d3a3d",
+      "split": "train",
+      "duplicate": false,
+      "label": "Screenshot 2026-11-27 014239.txt"
+    },
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-27 014317 - Copy.png",
+      "sha256": "854f62db586232d0973aed536e6f13790b331d84060afe7f9795a1085e1f15d5",
+      "split": "test",
+      "duplicate": false,
+      "label": "Screenshot 2026-11-27 014317 - Copy.txt"
+    },
+    {
+      "file": "circuit textbook diagram/Screenshot 2026-11-27 014317.png",
+      "sha256": "854f62db586232d0973aed536e6f13790b331d84060afe7f9795a1085e1f15d5",
+      "split": "test",
+      "duplicate": true,
+      "label": "Screenshot 2026-11-27 014317.txt"
+    }
+  ]
+}

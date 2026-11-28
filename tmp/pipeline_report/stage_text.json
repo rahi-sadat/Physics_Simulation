@@ -1,0 +1,142 @@
+{
+  "detections": [
+    {
+      "id": "D1",
+      "type": "text_label",
+      "bbox": [
+        0.10865480452775955,
+        0.0,
+        38.45185852050781,
+        31.05998420715332
+      ],
+      "confidence": 0.8563685417175293,
+      "source": "model"
+    },
+    {
+      "id": "D2",
+      "type": "block",
+      "bbox": [
+        283.4292907714844,
+        58.82469177246094,
+        513.0037231445312,
+        222.0835418701172
+      ],
+      "confidence": 0.9156138896942139,
+      "source": "model"
+    },
+    {
+      "id": "D3",
+      "type": "incline",
+      "bbox": [
+        103.6441421508789,
+        65.77465057373047,
+        833.927978515625,
+        435.98822021484375
+      ],
+      "confidence": 0.897619903087616,
+      "source": "model"
+    },
+    {
+      "id": "D4",
+      "type": "text_label",
+      "bbox": [
+        321.32427978515625,
+        111.66543579101562,
+        470.2944641113281,
+        198.37225341796875
+      ],
+      "confidence": 0.8475148677825928,
+      "source": "model"
+    },
+    {
+      "id": "D5",
+      "type": "angle_mark",
+      "bbox": [
+        628.947998046875,
+        331.6182556152344,
+        665.2015991210938,
+        421.0353088378906
+      ],
+      "confidence": 0.8480945229530334,
+      "source": "model"
+    },
+    {
+      "id": "D6",
+      "type": "text_label",
+      "bbox": [
+        554.7423095703125,
+        344.0453186035156,
+        627.8062133789062,
+        387.3890380859375
+      ],
+      "confidence": 0.9018274545669556,
+      "source": "model"
+    },
+    {
+      "id": "D7",
+      "type": "floor",
+      "bbox": [
+        47.16462707519531,
+        403.5309143066406,
+        877.6199951171875,
+        435.7384948730469
+      ],
+      "confidence": 0.6350860595703125,
+      "source": "model"
+    },
+    {
+      "id": "D8",
+      "type": "ground_hatch",
+      "bbox": [
+        46.67104721069336,
+        415.6348571777344,
+        885.4013671875,
+        455.18994140625
+      ],
+      "confidence": 0.864105224609375,
+      "source": "model"
+    }
+  ],
+  "stage_states": [
+    {
+      "id": "received",
+      "status": "completed"
+    },
+    {
+      "id": "preprocess",
+      "status": "completed"
+    },
+    {
+      "id": "understand",
+      "status": "completed"
+    },
+    {
+      "id": "detect",
+      "status": "completed"
+    },
+    {
+      "id": "text",
+      "status": "running"
+    },
+    {
+      "id": "geometry",
+      "status": "pending"
+    },
+    {
+      "id": "associate",
+      "status": "pending"
+    },
+    {
+      "id": "archetype",
+      "status": "pending"
+    },
+    {
+      "id": "validate",
+      "status": "pending"
+    },
+    {
+      "id": "done",
+      "status": "pending"
+    }
+  ]
+}

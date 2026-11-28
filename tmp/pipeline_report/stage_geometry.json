@@ -1,0 +1,94 @@
+{
+  "texts": [
+    {
+      "text": "?",
+      "bbox": [
+        0.0,
+        0.0,
+        36.92,
+        32.46413793103448
+      ],
+      "confidence": 0.90429,
+      "source": "ocr",
+      "engine": "rapidocr-page",
+      "provenance": [
+        "rapidocr-page"
+      ],
+      "alternatives": []
+    },
+    {
+      "text": "m=5 kg",
+      "bbox": [
+        300.45241379310346,
+        82.75172413793103,
+        488.23517241379307,
+        217.06413793103448
+      ],
+      "confidence": 0.91848,
+      "source": "ocr",
+      "engine": "rapidocr-page",
+      "provenance": [
+        "rapidocr-page"
+      ],
+      "alternatives": []
+    },
+    {
+      "text": "30\u00b0",
+      "bbox": [
+        548.7075862068965,
+        335.4627586206896,
+        628.2765517241379,
+        392.1158620689655
+      ],
+      "confidence": 0.98151,
+      "source": "ocr",
+      "engine": "rapidocr-page",
+      "provenance": [
+        "rapidocr-page"
+      ],
+      "alternatives": []
+    }
+  ],
+  "stage_states": [
+    {
+      "id": "received",
+      "status": "completed"
+    },
+    {
+      "id": "preprocess",
+      "status": "completed"
+    },
+    {
+      "id": "understand",
+      "status": "completed"
+    },
+    {
+      "id": "detect",
+      "status": "completed"
+    },
+    {
+      "id": "text",
+      "status": "completed"
+    },
+    {
+      "id": "geometry",
+      "status": "running"
+    },
+    {
+      "id": "associate",
+      "status": "pending"
+    },
+    {
+      "id": "archetype",
+      "status": "pending"
+    },
+    {
+      "id": "validate",
+      "status": "pending"
+    },
+    {
+      "id": "done",
+      "status": "pending"
+    }
+  ]
+}

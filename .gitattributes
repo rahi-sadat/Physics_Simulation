@@ -20,3 +20,5 @@
 *.zip binary
 data/datasets/circuit_cvat_2740033_yolo_20261124.zip filter=lfs diff=lfs merge=lfs -text
 data/datasets/circuits_cvat_2740033_annotations_20261124.zip filter=lfs diff=lfs merge=lfs -text
+output/circuit-textbook/circuit-textbook-labeled.zip filter=lfs diff=lfs merge=lfs -text
+output/pdf/inclined_plane_pipeline_report.pdf filter=lfs diff=lfs merge=lfs -text

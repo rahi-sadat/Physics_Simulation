@@ -1,0 +1,468 @@
+[
+  {
+    "source": "circuit textbook diagram/photo_79_2026-11-27_01-48-03.jpg",
+    "sha256": "85e09d0f57dad5ee7743f90ae43bded4d148d20b09ee968d36f12ac52e85743d",
+    "split": "photograph from the annotated archive",
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "label": null,
+        "value": 6.0,
+        "value_status": "given",
+        "internal_resistance": null,
+        "closed": null,
+        "nodes": [
+          "n4",
+          "n17"
+        ],
+        "current_A": 1.3333333333333333
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "label": null,
+        "value": 3.0,
+        "value_status": "given",
+        "internal_resistance": null,
+        "closed": null,
+        "nodes": [
+          "n4",
+          "n17"
+        ],
+        "current_A": 2.6666666666666665
+      },
+      {
+        "id": "V1",
+        "type": "dc_source",
+        "label": null,
+        "value": 12.0,
+        "value_status": "given",
+        "internal_resistance": null,
+        "closed": null,
+        "nodes": [
+          "n4",
+          "n23"
+        ],
+        "current_A": -4.0
+      },
+      {
+        "id": "R3",
+        "type": "resistor",
+        "label": "R3",
+        "value": 1.0,
+        "value_status": "given",
+        "internal_resistance": null,
+        "closed": null,
+        "nodes": [
+          "n23",
+          "n17"
+        ],
+        "current_A": -4.0
+      }
+    ],
+    "provenance": "extracted",
+    "warnings": {
+      "dangling_wire": 11,
+      "image_edge_cut": 1,
+      "ocr_partial": 1,
+      "polarity_uncertain": 1
+    },
+    "toggled": {},
+    "entry": "browser upload of the full page, automatic figure extraction and simulation",
+    "figure_bbox": [
+      162,
+      797,
+      1446,
+      1387
+    ]
+  },
+  {
+    "source": "circuit textbook diagram/photo_55_2026-11-27_01-48-03.jpg",
+    "sha256": "6ce8816ba8aa07d8b0fddc92c3658fbfc7c6dfb8f94bcb3d583c9e18660471be",
+    "split": "photograph from the annotated archive",
+    "components": [
+      {
+        "id": "S1",
+        "type": "switch",
+        "label": null,
+        "value": null,
+        "value_status": "given",
+        "internal_resistance": null,
+        "closed": false,
+        "nodes": [
+          "n10",
+          "n19"
+        ],
+        "current_A": 0.0
+      },
+      {
+        "id": "R1",
+        "type": "resistor",
+        "label": null,
+        "value": 12.0,
+        "value_status": "given",
+        "internal_resistance": null,
+        "closed": null,
+        "nodes": [
+          "n10",
+          "n21"
+        ],
+        "current_A": 0.75
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "label": null,
+        "value": 4.0,
+        "value_status": "given",
+        "internal_resistance": null,
+        "closed": null,
+        "nodes": [
+          "n3",
+          "n10"
+        ],
+        "current_A": 0.75
+      },
+      {
+        "id": "G1",
+        "type": "galvanometer",
+        "label": null,
+        "value": 2.0,
+        "value_status": "given",
+        "internal_resistance": null,
+        "closed": null,
+        "nodes": [
+          "n19",
+          "n16"
+        ],
+        "current_A": 0.0
+      },
+      {
+        "id": "R3",
+        "type": "resistor",
+        "label": null,
+        "value": 20.0,
+        "value_status": "given",
+        "internal_resistance": null,
+        "closed": null,
+        "nodes": [
+          "n16",
+          "n21"
+        ],
+        "current_A": 0.4615384615384616
+      },
+      {
+        "id": "R4",
+        "type": "resistor",
+        "label": null,
+        "value": 6.0,
+        "value_status": "given",
+        "internal_resistance": null,
+        "closed": null,
+        "nodes": [
+          "n3",
+          "n16"
+        ],
+        "current_A": 0.46153846153846134
+      },
+      {
+        "id": "V1",
+        "type": "dc_source",
+        "label": null,
+        "value": 12.0,
+        "value_status": "given",
+        "internal_resistance": null,
+        "closed": null,
+        "nodes": [
+          "n3",
+          "n21"
+        ],
+        "current_A": -1.2115384615384615
+      }
+    ],
+    "provenance": "partial",
+    "warnings": {
+      "dangling_wire": 14,
+      "image_edge_cut": 1,
+      "not_connected": 1,
+      "ocr_partial": 1,
+      "off_axis_snap": 1,
+      "polarity_uncertain": 1
+    },
+    "toggled": {
+      "S1": [
+        {
+          "id": "S1",
+          "type": "switch",
+          "label": null,
+          "value": null,
+          "value_status": "given",
+          "internal_resistance": null,
+          "closed": true,
+          "nodes": [
+            "n10",
+            "n19"
+          ],
+          "current_A": -0.023997504259298807
+        },
+        {
+          "id": "R1",
+          "type": "resistor",
+          "label": null,
+          "value": 12.0,
+          "value_status": "given",
+          "internal_resistance": null,
+          "closed": null,
+          "nodes": [
+            "n10",
+            "n21"
+          ],
+          "current_A": 0.755999376064978
+        },
+        {
+          "id": "R2",
+          "type": "resistor",
+          "label": null,
+          "value": 4.0,
+          "value_status": "given",
+          "internal_resistance": null,
+          "closed": null,
+          "nodes": [
+            "n3",
+            "n10"
+          ],
+          "current_A": 0.7320018718050658
+        },
+        {
+          "id": "G1",
+          "type": "galvanometer",
+          "label": null,
+          "value": 2.0,
+          "value_status": "given",
+          "internal_resistance": null,
+          "closed": null,
+          "nodes": [
+            "n19",
+            "n16"
+          ],
+          "current_A": -0.02399750425939562
+        },
+        {
+          "id": "R3",
+          "type": "resistor",
+          "label": null,
+          "value": 20.0,
+          "value_status": "given",
+          "internal_resistance": null,
+          "closed": null,
+          "nodes": [
+            "n16",
+            "n21"
+          ],
+          "current_A": 0.4560005759401394
+        },
+        {
+          "id": "R4",
+          "type": "resistor",
+          "label": null,
+          "value": 6.0,
+          "value_status": "given",
+          "internal_resistance": null,
+          "closed": null,
+          "nodes": [
+            "n3",
+            "n16"
+          ],
+          "current_A": 0.47999808019953544
+        },
+        {
+          "id": "V1",
+          "type": "dc_source",
+          "label": null,
+          "value": 12.0,
+          "value_status": "given",
+          "internal_resistance": null,
+          "closed": null,
+          "nodes": [
+            "n3",
+            "n21"
+          ],
+          "current_A": -1.2119999520046019
+        }
+      ]
+    },
+    "entry": "browser upload of the full page, automatic figure extraction and simulation",
+    "figure_bbox": [
+      364,
+      645,
+      1280,
+      1545
+    ]
+  },
+  {
+    "source": "new-parallel-switch.png",
+    "sha256": "2423db93813dd1844a3e99711e0570947cb492e7c82dce0a8cfddc2303d3ad04",
+    "split": "drawn after training",
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "label": null,
+        "value": 5.0,
+        "value_status": "given",
+        "internal_resistance": null,
+        "closed": null,
+        "nodes": [
+          "n1",
+          "n3"
+        ],
+        "current_A": 0.6000000000000002
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "label": null,
+        "value": 10.0,
+        "value_status": "given",
+        "internal_resistance": null,
+        "closed": null,
+        "nodes": [
+          "n3",
+          "n2"
+        ],
+        "current_A": 0.6
+      },
+      {
+        "id": "V1",
+        "type": "dc_source",
+        "label": null,
+        "value": 9.0,
+        "value_status": "given",
+        "internal_resistance": null,
+        "closed": null,
+        "nodes": [
+          "n1",
+          "n2"
+        ],
+        "current_A": -0.6000000000000001
+      },
+      {
+        "id": "R3",
+        "type": "resistor",
+        "label": null,
+        "value": 15.0,
+        "value_status": "given",
+        "internal_resistance": null,
+        "closed": null,
+        "nodes": [
+          "n4",
+          "n2"
+        ],
+        "current_A": 0.0
+      },
+      {
+        "id": "retry.4.S1",
+        "type": "switch",
+        "label": null,
+        "value": null,
+        "value_status": "given",
+        "internal_resistance": null,
+        "closed": false,
+        "nodes": [
+          "n3",
+          "n4"
+        ],
+        "current_A": 0.0
+      }
+    ],
+    "provenance": "partial",
+    "warnings": {
+      "dangling_wire": 6,
+      "not_connected": 1,
+      "ocr_partial": 1,
+      "polarity_uncertain": 1
+    },
+    "toggled": {
+      "retry.4.S1": [
+        {
+          "id": "R1",
+          "type": "resistor",
+          "label": null,
+          "value": 5.0,
+          "value_status": "given",
+          "internal_resistance": null,
+          "closed": null,
+          "nodes": [
+            "n1",
+            "n3"
+          ],
+          "current_A": 0.8181699180047102
+        },
+        {
+          "id": "R2",
+          "type": "resistor",
+          "label": null,
+          "value": 10.0,
+          "value_status": "given",
+          "internal_resistance": null,
+          "closed": null,
+          "nodes": [
+            "n3",
+            "n2"
+          ],
+          "current_A": 0.490915040997645
+        },
+        {
+          "id": "V1",
+          "type": "dc_source",
+          "label": null,
+          "value": 9.0,
+          "value_status": "given",
+          "internal_resistance": null,
+          "closed": null,
+          "nodes": [
+            "n1",
+            "n2"
+          ],
+          "current_A": -0.8181699180047103
+        },
+        {
+          "id": "R3",
+          "type": "resistor",
+          "label": null,
+          "value": 15.0,
+          "value_status": "given",
+          "internal_resistance": null,
+          "closed": null,
+          "nodes": [
+            "n4",
+            "n2"
+          ],
+          "current_A": 0.3272548770066295
+        },
+        {
+          "id": "retry.4.S1",
+          "type": "switch",
+          "label": null,
+          "value": null,
+          "value_status": "given",
+          "internal_resistance": null,
+          "closed": true,
+          "nodes": [
+            "n3",
+            "n4"
+          ],
+          "current_A": 0.3272548770070216
+        }
+      ]
+    },
+    "entry": "page upload, detected figure, automatic circuit analysis",
+    "figure_bbox": [
+      0,
+      0,
+      540,
+      290
+    ]
+  }
+]

@@ -1,0 +1,614 @@
+{
+  "review": "automatic proposals, unreviewed",
+  "model_sha256": "7f1b40e15fbb22c22b0fccaed174bc6820dde05f4ee872b3f0cacbb604aca1af",
+  "names": {
+    "0": "resistor",
+    "1": "voltage_source",
+    "2": "capacitor",
+    "3": "switch",
+    "4": "ammeter",
+    "5": "voltmeter"
+  },
+  "records": [
+    {
+      "file": "circuit textbook diagram/photo_100_2026-11-27_01-48-04.jpg",
+      "sha256": "6ee36c185e6e6079f787ee89b39f1aa0d40535ce137e6e597b22e399ce973454",
+      "label": "photo_100_2026-11-27_01-48-04.txt",
+      "count": 13
+    },
+    {
+      "file": "circuit textbook diagram/photo_10_2026-11-27_01-48-02.jpg",
+      "sha256": "743866ef3a3b033605763527e2395fda7e98f197bc97d5ba3a3457652a833a25",
+      "label": "photo_10_2026-11-27_01-48-02.txt",
+      "count": 15
+    },
+    {
+      "file": "circuit textbook diagram/photo_11_2026-11-27_01-48-02.jpg",
+      "sha256": "eefc4d363308ebe756b55a9a884b416333641b526a835174ffa1c0a5ff054d37",
+      "label": "photo_11_2026-11-27_01-48-02.txt",
+      "count": 8
+    },
+    {
+      "file": "circuit textbook diagram/photo_12_2026-11-27_01-48-02.jpg",
+      "sha256": "5f15c35c1e9a5058f12c982c1055d1f6b87856df35df2195bf6f8962588c48fb",
+      "label": "photo_12_2026-11-27_01-48-02.txt",
+      "count": 6
+    },
+    {
+      "file": "circuit textbook diagram/photo_13_2026-11-27_01-48-02.jpg",
+      "sha256": "7edce72a390e093a7e525e3ea3768bb7f3bd98279c653d31525c88dd37c04cfc",
+      "label": "photo_13_2026-11-27_01-48-02.txt",
+      "count": 12
+    },
+    {
+      "file": "circuit textbook diagram/photo_14_2026-11-27_01-48-02.jpg",
+      "sha256": "190ecce030d711f380fb767366816459392356c74482ebfc0110fe6c9a076081",
+      "label": "photo_14_2026-11-27_01-48-02.txt",
+      "count": 8
+    },
+    {
+      "file": "circuit textbook diagram/photo_15_2026-11-27_01-48-02.jpg",
+      "sha256": "317dddccfd72f408e8f2fa2871140f8ba501b0dfa8dae7be50965a57c861f3ee",
+      "label": "photo_15_2026-11-27_01-48-02.txt",
+      "count": 9
+    },
+    {
+      "file": "circuit textbook diagram/photo_16_2026-11-27_01-48-02.jpg",
+      "sha256": "57c91b29dae8a85927ab56d7fa77b813526662e37f39dfc18015c7e24f00ac90",
+      "label": "photo_16_2026-11-27_01-48-02.txt",
+      "count": 7
+    },
+    {
+      "file": "circuit textbook diagram/photo_17_2026-11-27_01-48-02.jpg",
+      "sha256": "380e91bda72f31af7535a76725bae3cbe56bdb43b59205cbb3f1ac57fe82a2b5",
+      "label": "photo_17_2026-11-27_01-48-02.txt",
+      "count": 9
+    },
+    {
+      "file": "circuit textbook diagram/photo_18_2026-11-27_01-48-02.jpg",
+      "sha256": "a9d6ba8f5556da472b4243cab8e44e71c88699e576aff9708c1112c66a180377",
+      "label": "photo_18_2026-11-27_01-48-02.txt",
+      "count": 7
+    },
+    {
+      "file": "circuit textbook diagram/photo_19_2026-11-27_01-48-02.jpg",
+      "sha256": "d209bed0cd64e2883b1b2ebdf66dedc065265a03571b87def991482820bbc605",
+      "label": "photo_19_2026-11-27_01-48-02.txt",
+      "count": 9
+    },
+    {
+      "file": "circuit textbook diagram/photo_1_2026-11-27_01-48-02.jpg",
+      "sha256": "1e32b61699b837fbb8337200772757b60bead743da71b002ad2927357b61066e",
+      "label": "photo_1_2026-11-27_01-48-02.txt",
+      "count": 22
+    },
+    {
+      "file": "circuit textbook diagram/photo_20_2026-11-27_01-48-02.jpg",
+      "sha256": "6136cfb197e29097639ec9bae46df4c1809af6078055fab947b518bab781a5c4",
+      "label": "photo_20_2026-11-27_01-48-02.txt",
+      "count": 16
+    },
+    {
+      "file": "circuit textbook diagram/photo_21_2026-11-27_01-48-02.jpg",
+      "sha256": "9e7742375cc559fed98ab61b35577223cdd45fb3390d87bcb4e43a247d8e58d3",
+      "label": "photo_21_2026-11-27_01-48-02.txt",
+      "count": 8
+    },
+    {
+      "file": "circuit textbook diagram/photo_22_2026-11-27_01-48-02.jpg",
+      "sha256": "9514c8d4c12b08841132dfe3d72b8f722c07a292e335ae5551fff5735b08f3f7",
+      "label": "photo_22_2026-11-27_01-48-02.txt",
+      "count": 11
+    },
+    {
+      "file": "circuit textbook diagram/photo_23_2026-11-27_01-48-02.jpg",
+      "sha256": "4e7bdea87f696309132c2b2ea38c28e6eb437878cda71414c6682e188ff44ed5",
+      "label": "photo_23_2026-11-27_01-48-02.txt",
+      "count": 12
+    },
+    {
+      "file": "circuit textbook diagram/photo_24_2026-11-27_01-48-02.jpg",
+      "sha256": "865a8f939a143deb7d193e3373f19786a45b94a60a076572561ca9c5283a852e",
+      "label": "photo_24_2026-11-27_01-48-02.txt",
+      "count": 13
+    },
+    {
+      "file": "circuit textbook diagram/photo_25_2026-11-27_01-48-02.jpg",
+      "sha256": "cde7a16f9787a7abe1da68eddc07020b970b29a2bc88fe5419c260bfe6a4b03a",
+      "label": "photo_25_2026-11-27_01-48-02.txt",
+      "count": 11
+    },
+    {
+      "file": "circuit textbook diagram/photo_26_2026-11-27_01-48-02.jpg",
+      "sha256": "86a5c2acfae6b2d473dac59ebcb34c5eafd8f6716a0f532e58c0c8e998f90c42",
+      "label": "photo_26_2026-11-27_01-48-02.txt",
+      "count": 10
+    },
+    {
+      "file": "circuit textbook diagram/photo_27_2026-11-27_01-48-02.jpg",
+      "sha256": "482107aba7171ec35fa32bc614b6d217d72518dd8ff9c624a255e6c8b782d137",
+      "label": "photo_27_2026-11-27_01-48-02.txt",
+      "count": 8
+    },
+    {
+      "file": "circuit textbook diagram/photo_28_2026-11-27_01-48-02.jpg",
+      "sha256": "7891ae69c2861dcd140cdbdab2f2d35ace37de5193865e27ea317f6a72cff5c1",
+      "label": "photo_28_2026-11-27_01-48-02.txt",
+      "count": 3
+    },
+    {
+      "file": "circuit textbook diagram/photo_29_2026-11-27_01-48-02.jpg",
+      "sha256": "00ceb818729cc5324d4a3cd5849bc2808bf404d4cc552383dca8337f00642cfd",
+      "label": "photo_29_2026-11-27_01-48-02.txt",
+      "count": 5
+    },
+    {
+      "file": "circuit textbook diagram/photo_2_2026-11-27_01-48-02.jpg",
+      "sha256": "69d5e9eb5d5116bbf02737b2279a4853eaf15abe9d646f7049f0869c5d858708",
+      "label": "photo_2_2026-11-27_01-48-02.txt",
+      "count": 13
+    },
+    {
+      "file": "circuit textbook diagram/photo_30_2026-11-27_01-48-02.jpg",
+      "sha256": "22e7b6ee4b692be3e4e10f1b12fafd948e70e1bfd0542ff18876a4ba46815e69",
+      "label": "photo_30_2026-11-27_01-48-02.txt",
+      "count": 9
+    },
+    {
+      "file": "circuit textbook diagram/photo_31_2026-11-27_01-48-02.jpg",
+      "sha256": "8900dcd9e232d8350a1d36ee13d89e219fbb409b6204d86f901867e80ecebaec",
+      "label": "photo_31_2026-11-27_01-48-02.txt",
+      "count": 9
+    },
+    {
+      "file": "circuit textbook diagram/photo_32_2026-11-27_01-48-02.jpg",
+      "sha256": "d09d49def067236796581c4903aa4018de729e2ba874edcd26e3897406985976",
+      "label": "photo_32_2026-11-27_01-48-02.txt",
+      "count": 6
+    },
+    {
+      "file": "circuit textbook diagram/photo_33_2026-11-27_01-48-03.jpg",
+      "sha256": "42a25c633cb46721ae404461eaee2d00bef9042ae10fd1a3df583c9a6fd2805b",
+      "label": "photo_33_2026-11-27_01-48-03.txt",
+      "count": 4
+    },
+    {
+      "file": "circuit textbook diagram/photo_34_2026-11-27_01-48-03.jpg",
+      "sha256": "936b895a03f4a46c6d1698259b26779ffe4e4042e1cbebdc01fafa48bf2b3589",
+      "label": "photo_34_2026-11-27_01-48-03.txt",
+      "count": 13
+    },
+    {
+      "file": "circuit textbook diagram/photo_35_2026-11-27_01-48-03.jpg",
+      "sha256": "35a9579dbb3552f00cecde9d6311608ed26a317316010eafdedf10b9c99891a2",
+      "label": "photo_35_2026-11-27_01-48-03.txt",
+      "count": 13
+    },
+    {
+      "file": "circuit textbook diagram/photo_36_2026-11-27_01-48-03.jpg",
+      "sha256": "7f206eb996ab130ce5b0ca4b06f1248449498348c2b6e46e1f71dceb1e83eec9",
+      "label": "photo_36_2026-11-27_01-48-03.txt",
+      "count": 7
+    },
+    {
+      "file": "circuit textbook diagram/photo_37_2026-11-27_01-48-03.jpg",
+      "sha256": "0ba1752f94566ccdd044509b4e5b59e8c159a5003f6c287959ae56f472413fb0",
+      "label": "photo_37_2026-11-27_01-48-03.txt",
+      "count": 7
+    },
+    {
+      "file": "circuit textbook diagram/photo_38_2026-11-27_01-48-03.jpg",
+      "sha256": "1603e7a87fccab99a1477f804c0dc838305bf76617fb4a0d672551b1b8816c0b",
+      "label": "photo_38_2026-11-27_01-48-03.txt",
+      "count": 10
+    },
+    {
+      "file": "circuit textbook diagram/photo_39_2026-11-27_01-48-03.jpg",
+      "sha256": "c95c0162c78e696a6dfc8924f73c3b666c8cc1d1c744da8fabae5963d7381373",
+      "label": "photo_39_2026-11-27_01-48-03.txt",
+      "count": 9
+    },
+    {
+      "file": "circuit textbook diagram/photo_3_2026-11-27_01-48-02.jpg",
+      "sha256": "a3aa65d44d5baa26877f995eb33719f30c752341f2ff8d3b20e26c17e6008c7a",
+      "label": "photo_3_2026-11-27_01-48-02.txt",
+      "count": 7
+    },
+    {
+      "file": "circuit textbook diagram/photo_40_2026-11-27_01-48-03.jpg",
+      "sha256": "5c779cf5c6fd83b32331127dd2ba11e0ef5a236516a9bbac6191eee37b005eb0",
+      "label": "photo_40_2026-11-27_01-48-03.txt",
+      "count": 10
+    },
+    {
+      "file": "circuit textbook diagram/photo_41_2026-11-27_01-48-03.jpg",
+      "sha256": "af05937454db0594a8a20c8d169396c6e2d3169fae33c68fac3cfc097f3e4252",
+      "label": "photo_41_2026-11-27_01-48-03.txt",
+      "count": 10
+    },
+    {
+      "file": "circuit textbook diagram/photo_42_2026-11-27_01-48-03.jpg",
+      "sha256": "186d91c1ca3d5ae3d925b48b38c9fd6dc25ff234a272c38742a14225d3605344",
+      "label": "photo_42_2026-11-27_01-48-03.txt",
+      "count": 6
+    },
+    {
+      "file": "circuit textbook diagram/photo_43_2026-11-27_01-48-03.jpg",
+      "sha256": "8826b130bf39d131f2ba138c663f7055cf6dce37512d2e9e7f8eab3113cd4b52",
+      "label": "photo_43_2026-11-27_01-48-03.txt",
+      "count": 8
+    },
+    {
+      "file": "circuit textbook diagram/photo_44_2026-11-27_01-48-03.jpg",
+      "sha256": "e05b667e3d832740494a7b11679b4fa5377bc99ff31b275e6a37d918bbd6e1a0",
+      "label": "photo_44_2026-11-27_01-48-03.txt",
+      "count": 6
+    },
+    {
+      "file": "circuit textbook diagram/photo_45_2026-11-27_01-48-03.jpg",
+      "sha256": "f458b94fab46d41a652d36f6a409251b40404648faf7a634a503e484af9a35a9",
+      "label": "photo_45_2026-11-27_01-48-03.txt",
+      "count": 8
+    },
+    {
+      "file": "circuit textbook diagram/photo_46_2026-11-27_01-48-03.jpg",
+      "sha256": "86bf9be39c09e51666a4e4ddc7b9c351254fcb633132b55258c318808776ee35",
+      "label": "photo_46_2026-11-27_01-48-03.txt",
+      "count": 7
+    },
+    {
+      "file": "circuit textbook diagram/photo_47_2026-11-27_01-48-03.jpg",
+      "sha256": "e6caa49866616af003b765a96156d0a5230c4254e1c2c613dd184409268fb83d",
+      "label": "photo_47_2026-11-27_01-48-03.txt",
+      "count": 9
+    },
+    {
+      "file": "circuit textbook diagram/photo_48_2026-11-27_01-48-03.jpg",
+      "sha256": "b42af1c1f43dbec02788bb97e6d16ed10e02055f9919913e05bb688142065fcb",
+      "label": "photo_48_2026-11-27_01-48-03.txt",
+      "count": 6
+    },
+    {
+      "file": "circuit textbook diagram/photo_49_2026-11-27_01-48-03.jpg",
+      "sha256": "b333ce62d97b1332b62597538d7af0a3a4d79bd40211280b591fb9fb63e0ab25",
+      "label": "photo_49_2026-11-27_01-48-03.txt",
+      "count": 3
+    },
+    {
+      "file": "circuit textbook diagram/photo_4_2026-11-27_01-48-02.jpg",
+      "sha256": "207dee0b91955b93a7ea18d68dfb95a67f87f5f4d6bcecff8384d9cabcecac65",
+      "label": "photo_4_2026-11-27_01-48-02.txt",
+      "count": 12
+    },
+    {
+      "file": "circuit textbook diagram/photo_50_2026-11-27_01-48-03.jpg",
+      "sha256": "13452f980004fc5398052d208142ed2d4d7af70dfcc23e96829604970094eb7f",
+      "label": "photo_50_2026-11-27_01-48-03.txt",
+      "count": 11
+    },
+    {
+      "file": "circuit textbook diagram/photo_51_2026-11-27_01-48-03.jpg",
+      "sha256": "c74ca52672afe6fe8d9f76a14b59e9ca9cdfaba6799d78ac595500bab932c372",
+      "label": "photo_51_2026-11-27_01-48-03.txt",
+      "count": 8
+    },
+    {
+      "file": "circuit textbook diagram/photo_52_2026-11-27_01-48-03.jpg",
+      "sha256": "fa7b2456654561969f09cf83b8d5c06e388bbf3e4683800c904aa0d51a452b5a",
+      "label": "photo_52_2026-11-27_01-48-03.txt",
+      "count": 14
+    },
+    {
+      "file": "circuit textbook diagram/photo_53_2026-11-27_01-48-03.jpg",
+      "sha256": "f81315e07cb31df0fd7bb4ff40565169b264963f8d96e3b1749d89e3dc6b2d0a",
+      "label": "photo_53_2026-11-27_01-48-03.txt",
+      "count": 13
+    },
+    {
+      "file": "circuit textbook diagram/photo_54_2026-11-27_01-48-03.jpg",
+      "sha256": "83df93740b14a64ffc3dbc9bb9239ab540f17e6a1ab080a5b047abc68705c621",
+      "label": "photo_54_2026-11-27_01-48-03.txt",
+      "count": 10
+    },
+    {
+      "file": "circuit textbook diagram/photo_55_2026-11-27_01-48-03.jpg",
+      "sha256": "6ce8816ba8aa07d8b0fddc92c3658fbfc7c6dfb8f94bcb3d583c9e18660471be",
+      "label": "photo_55_2026-11-27_01-48-03.txt",
+      "count": 7
+    },
+    {
+      "file": "circuit textbook diagram/photo_56_2026-11-27_01-48-03.jpg",
+      "sha256": "c69656e9865eb6b72025de79a383744e320693ca2057ab3414d4bc23e1ba061c",
+      "label": "photo_56_2026-11-27_01-48-03.txt",
+      "count": 10
+    },
+    {
+      "file": "circuit textbook diagram/photo_57_2026-11-27_01-48-03.jpg",
+      "sha256": "c0c1360e8ffa89b0a5e8ac56369af847a7845bd800f26a8df2b04d13b103d84d",
+      "label": "photo_57_2026-11-27_01-48-03.txt",
+      "count": 12
+    },
+    {
+      "file": "circuit textbook diagram/photo_58_2026-11-27_01-48-03.jpg",
+      "sha256": "9949d588e36560c0d59a93dd6d1c3b5e384e346cda8c9f9b8e3cc64ee0a81a89",
+      "label": "photo_58_2026-11-27_01-48-03.txt",
+      "count": 15
+    },
+    {
+      "file": "circuit textbook diagram/photo_59_2026-11-27_01-48-03.jpg",
+      "sha256": "b31f63ef7ff00970b49952b5aaa0517d6a4428a670afe561da1ae4c916c96913",
+      "label": "photo_59_2026-11-27_01-48-03.txt",
+      "count": 10
+    },
+    {
+      "file": "circuit textbook diagram/photo_5_2026-11-27_01-48-02.jpg",
+      "sha256": "326f84bf014472af2c7e7b2eaaf6cd4bf66c776a57c1259402efcd76ef8620a5",
+      "label": "photo_5_2026-11-27_01-48-02.txt",
+      "count": 12
+    },
+    {
+      "file": "circuit textbook diagram/photo_60_2026-11-27_01-48-03.jpg",
+      "sha256": "a275984897b59bf1b51a1c8744901b4bcc58a79fa46214fef1dcc3cd28eae93d",
+      "label": "photo_60_2026-11-27_01-48-03.txt",
+      "count": 15
+    },
+    {
+      "file": "circuit textbook diagram/photo_61_2026-11-27_01-48-03.jpg",
+      "sha256": "def4e58a2d21a832101574150c22a0495db96a3816d8e5e1e908dbbb7bc87d56",
+      "label": "photo_61_2026-11-27_01-48-03.txt",
+      "count": 6
+    },
+    {
+      "file": "circuit textbook diagram/photo_62_2026-11-27_01-48-03.jpg",
+      "sha256": "e81627d0ede4a2e91c01953ad8378b0dc897236f275d7e31b189438270c97f0b",
+      "label": "photo_62_2026-11-27_01-48-03.txt",
+      "count": 9
+    },
+    {
+      "file": "circuit textbook diagram/photo_63_2026-11-27_01-48-03.jpg",
+      "sha256": "af34faf282729db64e23b3bf94d2043ed828dee3af43f4eb6cb03440b4cf10d7",
+      "label": "photo_63_2026-11-27_01-48-03.txt",
+      "count": 9
+    },
+    {
+      "file": "circuit textbook diagram/photo_64_2026-11-27_01-48-03.jpg",
+      "sha256": "92254a8829dab319178c89ab7e9b35ae9646a1228788a6d234e8785596a71048",
+      "label": "photo_64_2026-11-27_01-48-03.txt",
+      "count": 7
+    },
+    {
+      "file": "circuit textbook diagram/photo_65_2026-11-27_01-48-03.jpg",
+      "sha256": "6630a684f4947117f22f7d75a6cfb0651b71105e6e1598ccc5722b902b21bcc4",
+      "label": "photo_65_2026-11-27_01-48-03.txt",
+      "count": 7
+    },
+    {
+      "file": "circuit textbook diagram/photo_66_2026-11-27_01-48-03.jpg",
+      "sha256": "30fdfaca5c86097ffdad77f872953682aca5e036ca9abffa4e5d5cd33bc9b56f",
+      "label": "photo_66_2026-11-27_01-48-03.txt",
+      "count": 9
+    },
+    {
+      "file": "circuit textbook diagram/photo_67_2026-11-27_01-48-03.jpg",
+      "sha256": "45db147110ce3d3ef6ce94a5a94459bde6f934d582bd9a9fc0abb523203038db",
+      "label": "photo_67_2026-11-27_01-48-03.txt",
+      "count": 11
+    },
+    {
+      "file": "circuit textbook diagram/photo_68_2026-11-27_01-48-03.jpg",
+      "sha256": "75f2ab8da662722fbf4bf5cd7ebd0fc9af0fc4882242b9779192a876f0fda487",
+      "label": "photo_68_2026-11-27_01-48-03.txt",
+      "count": 4
+    },
+    {
+      "file": "circuit textbook diagram/photo_69_2026-11-27_01-48-03.jpg",
+      "sha256": "7cc2bc2ed76a23e01bed52475cd1159eb43383ef666f72c198fdecbf4f6c0d8c",
+      "label": "photo_69_2026-11-27_01-48-03.txt",
+      "count": 9
+    },
+    {
+      "file": "circuit textbook diagram/photo_6_2026-11-27_01-48-02.jpg",
+      "sha256": "2cc84c14fb25dd8f5cc90657d272eca70dca36fe7964d664a40799c8ca67145f",
+      "label": "photo_6_2026-11-27_01-48-02.txt",
+      "count": 15
+    },
+    {
+      "file": "circuit textbook diagram/photo_70_2026-11-27_01-48-03.jpg",
+      "sha256": "40e0d4f8b75d7eb6cf5e877def94d93206636c92d9d62d90475f0a04bed4a75f",
+      "label": "photo_70_2026-11-27_01-48-03.txt",
+      "count": 8
+    },
+    {
+      "file": "circuit textbook diagram/photo_71_2026-11-27_01-48-03.jpg",
+      "sha256": "96ed4d117913ea8f5bfb08970d72c4bafdb8580826b924ca72179aacc6460832",
+      "label": "photo_71_2026-11-27_01-48-03.txt",
+      "count": 8
+    },
+    {
+      "file": "circuit textbook diagram/photo_72_2026-11-27_01-48-03.jpg",
+      "sha256": "b971aae4df1c7791ea412bfae2c2d08027a310e04980f213eb645d9f182bbcfb",
+      "label": "photo_72_2026-11-27_01-48-03.txt",
+      "count": 6
+    },
+    {
+      "file": "circuit textbook diagram/photo_73_2026-11-27_01-48-03.jpg",
+      "sha256": "f4842a23031e64cc5c3f1c29c960119e2bef1455f4a1875bf53a106c7b38ea0a",
+      "label": "photo_73_2026-11-27_01-48-03.txt",
+      "count": 11
+    },
+    {
+      "file": "circuit textbook diagram/photo_74_2026-11-27_01-48-03.jpg",
+      "sha256": "2fff5fa7e3821c33260f00bd95c43d97fb2551e2e1295873fd7118a1cad9e10d",
+      "label": "photo_74_2026-11-27_01-48-03.txt",
+      "count": 6
+    },
+    {
+      "file": "circuit textbook diagram/photo_75_2026-11-27_01-48-03.jpg",
+      "sha256": "73c98f0f030caaca92eaf7b97e36a584cc1c9418f8da5deff1efa60acc0f86de",
+      "label": "photo_75_2026-11-27_01-48-03.txt",
+      "count": 9
+    },
+    {
+      "file": "circuit textbook diagram/photo_76_2026-11-27_01-48-03.jpg",
+      "sha256": "fcda5d38301831160965c66ecb91929da33e92e2d548ca4f284d2982b5a1b863",
+      "label": "photo_76_2026-11-27_01-48-03.txt",
+      "count": 11
+    },
+    {
+      "file": "circuit textbook diagram/photo_77_2026-11-27_01-48-03.jpg",
+      "sha256": "54814240296dac8fa3e7e015ef24a6935db93833a6dbe94d858ef895f814bb42",
+      "label": "photo_77_2026-11-27_01-48-03.txt",
+      "count": 12
+    },
+    {
+      "file": "circuit textbook diagram/photo_78_2026-11-27_01-48-03.jpg",
+      "sha256": "7100fef34ef37071cedb664e28753a45d2f0fb5a447750ec37c2ef74e2be30c4",
+      "label": "photo_78_2026-11-27_01-48-03.txt",
+      "count": 7
+    },
+    {
+      "file": "circuit textbook diagram/photo_79_2026-11-27_01-48-03.jpg",
+      "sha256": "85e09d0f57dad5ee7743f90ae43bded4d148d20b09ee968d36f12ac52e85743d",
+      "label": "photo_79_2026-11-27_01-48-03.txt",
+      "count": 8
+    },
+    {
+      "file": "circuit textbook diagram/photo_7_2026-11-27_01-48-02.jpg",
+      "sha256": "a7f4c61a1ba7d3d48a4f145ada94643b1738b4d95f5d2c64395fab89c6934ee4",
+      "label": "photo_7_2026-11-27_01-48-02.txt",
+      "count": 12
+    },
+    {
+      "file": "circuit textbook diagram/photo_80_2026-11-27_01-48-03.jpg",
+      "sha256": "5ba41925773cd09db0e7ff06387a67472dbc342caa16ab1ea1530d0fec58dd42",
+      "label": "photo_80_2026-11-27_01-48-03.txt",
+      "count": 10
+    },
+    {
+      "file": "circuit textbook diagram/photo_81_2026-11-27_01-48-03.jpg",
+      "sha256": "95ed297e4a183fad5bd01d2e2d34e9254c7d0792bcd475b1147264972837adde",
+      "label": "photo_81_2026-11-27_01-48-03.txt",
+      "count": 13
+    },
+    {
+      "file": "circuit textbook diagram/photo_82_2026-11-27_01-48-03.jpg",
+      "sha256": "2c456e354b8854097265a8b1503809d0e4d0b66e9c38edfecd445fbb154b10de",
+      "label": "photo_82_2026-11-27_01-48-03.txt",
+      "count": 3
+    },
+    {
+      "file": "circuit textbook diagram/photo_83_2026-11-27_01-48-03.jpg",
+      "sha256": "444fa5a75ea0a5c11d9ae7fd710d1402641d75d68278bf37e1c7097f3082c1e7",
+      "label": "photo_83_2026-11-27_01-48-03.txt",
+      "count": 4
+    },
+    {
+      "file": "circuit textbook diagram/photo_84_2026-11-27_01-48-03.jpg",
+      "sha256": "9cb26594b8568d56033cac7ef1a16e7020616c7f05d91c04bd4f2383f872f6fb",
+      "label": "photo_84_2026-11-27_01-48-03.txt",
+      "count": 8
+    },
+    {
+      "file": "circuit textbook diagram/photo_85_2026-11-27_01-48-03.jpg",
+      "sha256": "e2dba73f4de96f39618c6b327d3b03290ad9e1000b8d5a667afde922dc102a07",
+      "label": "photo_85_2026-11-27_01-48-03.txt",
+      "count": 9
+    },
+    {
+      "file": "circuit textbook diagram/photo_86_2026-11-27_01-48-03.jpg",
+      "sha256": "835be845336f77347a23b43c360e83300f3986a445faee30e123a9a5402aef0d",
+      "label": "photo_86_2026-11-27_01-48-03.txt",
+      "count": 7
+    },
+    {
+      "file": "circuit textbook diagram/photo_87_2026-11-27_01-48-03.jpg",
+      "sha256": "5ab15ba2b9e2582a4469ddcd0aa2eba6f240c972585cdd8fa26a1e43822de4dc",
+      "label": "photo_87_2026-11-27_01-48-03.txt",
+      "count": 26
+    },
+    {
+      "file": "circuit textbook diagram/photo_88_2026-11-27_01-48-03.jpg",
+      "sha256": "381cdeb2f11bbc6a4aaa1bc41fe2364b527267e47a6512e7a7528c9361732034",
+      "label": "photo_88_2026-11-27_01-48-03.txt",
+      "count": 8
+    },
+    {
+      "file": "circuit textbook diagram/photo_89_2026-11-27_01-48-03.jpg",
+      "sha256": "11498b8be965b3cdfe9d093b5d72e61962b564c7ac8a61290fc28b4d073fa22e",
+      "label": "photo_89_2026-11-27_01-48-03.txt",
+      "count": 17
+    },
+    {
+      "file": "circuit textbook diagram/photo_8_2026-11-27_01-48-02.jpg",
+      "sha256": "86ad11feb4b28faebee8be208e05e19e7eb40ff9ff521f1f9ee2468924e07d89",
+      "label": "photo_8_2026-11-27_01-48-02.txt",
+      "count": 5
+    },
+    {
+      "file": "circuit textbook diagram/photo_90_2026-11-27_01-48-03.jpg",
+      "sha256": "62c92324e6a76cd7281c8646eaf80e7fb8899550df80c9f80c715d614654920c",
+      "label": "photo_90_2026-11-27_01-48-03.txt",
+      "count": 20
+    },
+    {
+      "file": "circuit textbook diagram/photo_91_2026-11-27_01-48-03.jpg",
+      "sha256": "ba2d1268d6ce7f78bf60a3f8068f8619011c362a2ef9365f95df4d577cc07df2",
+      "label": "photo_91_2026-11-27_01-48-03.txt",
+      "count": 8
+    },
+    {
+      "file": "circuit textbook diagram/photo_92_2026-11-27_01-48-04.jpg",
+      "sha256": "688ec811ba3fbd7e80deecacede696f073a417df8b47e821fae3648c2c1f5a59",
+      "label": "photo_92_2026-11-27_01-48-04.txt",
+      "count": 28
+    },
+    {
+      "file": "circuit textbook diagram/photo_93_2026-11-27_01-48-04.jpg",
+      "sha256": "168fac751d8ae6e9d6aa18245e6a869d4fb609152ddf653eb5d15f27799fba05",
+      "label": "photo_93_2026-11-27_01-48-04.txt",
+      "count": 13
+    },
+    {
+      "file": "circuit textbook diagram/photo_94_2026-11-27_01-48-04.jpg",
+      "sha256": "8e13627c921723062e74ee63e6c4d8e71d595ad2cc1c9df425da0ae7cf0c664e",
+      "label": "photo_94_2026-11-27_01-48-04.txt",
+      "count": 12
+    },
+    {
+      "file": "circuit textbook diagram/photo_95_2026-11-27_01-48-04.jpg",
+      "sha256": "04e54a0277da7b40006c0522fc7c0b3067d52fb006e1218e84a98ba3778a3ffe",
+      "label": "photo_95_2026-11-27_01-48-04.txt",
+      "count": 13
+    },
+    {
+      "file": "circuit textbook diagram/photo_96_2026-11-27_01-48-04.jpg",
+      "sha256": "3f90d357b2623c652f4ee3d33467507019e3a902c5555f9383a19d698cbb24b7",
+      "label": "photo_96_2026-11-27_01-48-04.txt",
+      "count": 6
+    },
+    {
+      "file": "circuit textbook diagram/photo_97_2026-11-27_01-48-04.jpg",
+      "sha256": "d6600def82045878ba0e9b30d88ce636ff67c64fe957ebc0789386f31072e7cb",
+      "label": "photo_97_2026-11-27_01-48-04.txt",
+      "count": 13
+    },
+    {
+      "file": "circuit textbook diagram/photo_98_2026-11-27_01-48-04.jpg",
+      "sha256": "e6963105d2882f68a3f1946dbc66c280882c2ee2b35bae65a742aec8275075b6",
+      "label": "photo_98_2026-11-27_01-48-04.txt",
+      "count": 18
+    },
+    {
+      "file": "circuit textbook diagram/photo_99_2026-11-27_01-48-04.jpg",
+      "sha256": "8feb0425e33116b005c8761cdf9f6e9398ed7995ba66ddf4342ef66ac648cd64",
+      "label": "photo_99_2026-11-27_01-48-04.txt",
+      "count": 9
+    },
+    {
+      "file": "circuit textbook diagram/photo_9_2026-11-27_01-48-02.jpg",
+      "sha256": "4ab2e1e5d66105686be2c4de092a63b54f6ce03ed208a9a83513893a91b6f8c7",
+      "label": "photo_9_2026-11-27_01-48-02.txt",
+      "count": 15
+    }
+  ]
+}

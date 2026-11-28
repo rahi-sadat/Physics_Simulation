@@ -1,0 +1,44 @@
+{
+  "stage_states": [
+    {
+      "id": "received",
+      "status": "completed"
+    },
+    {
+      "id": "preprocess",
+      "status": "running"
+    },
+    {
+      "id": "understand",
+      "status": "pending"
+    },
+    {
+      "id": "detect",
+      "status": "pending"
+    },
+    {
+      "id": "text",
+      "status": "pending"
+    },
+    {
+      "id": "geometry",
+      "status": "pending"
+    },
+    {
+      "id": "associate",
+      "status": "pending"
+    },
+    {
+      "id": "archetype",
+      "status": "pending"
+    },
+    {
+      "id": "validate",
+      "status": "pending"
+    },
+    {
+      "id": "done",
+      "status": "pending"
+    }
+  ]
+}
