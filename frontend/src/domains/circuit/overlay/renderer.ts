@@ -215,7 +215,10 @@ export class Renderer {
     ctx.globalAlpha = 1;
     const fontSize = Math.max(10, 11 / scale);
     for (const warning of net.warnings) {
-      if (warning.ref?.startsWith("xy:")) {
+      if (
+        warning.code !== "inferred_junction" &&
+        warning.ref?.startsWith("xy:")
+      ) {
         const [x, y] = warning.ref.slice(3).split(",").map(Number);
         ctx.strokeStyle = "#c15b00";
         ctx.lineWidth = 2 / scale;
@@ -283,34 +286,87 @@ export class Renderer {
       ctx.lineWidth = selected ? 2 / scale : 1 / scale;
       ctx.strokeRect(x1 - 3, y1 - 3, x2 - x1 + 6, y2 - y1 + 6);
       ctx.restore();
-      if (
+      if (c.type === "switch") {
+        this.drawSwitch(ctx, c, scale);
+      } else if (
         supported.has(c.type) &&
-        (!this.imageReady ||
-          c.virtual ||
-          (c.value.status === "user" && this.edit))
+        (!this.imageReady || !this.showImage)
       ) {
         this.symbol(ctx, c);
       }
-      if (this.labelMode !== "off") {
+      const internalLabel =
+        c.internal_resistance != null
+          ? this.texts.find(
+              (item) =>
+                item.outcome === "assigned" &&
+                item.assigned_to === c.id &&
+                (item.role === "internal" ||
+                  item.parsed?.source_internal_resistance !== undefined),
+            )
+          : undefined;
+      const compound = internalLabel?.parsed?.source_internal_resistance;
+      const updatedInternal =
+        c.internal_resistance != null &&
+        c.internal_resistance !==
+          (compound ?? internalLabel?.parsed?.number ?? 0);
+      const edits: string[] = [];
+      if (
+        (c.value.status === "user" ||
+          (updatedInternal && compound !== undefined)) &&
+        c.value.number !== null &&
+        ["ohm", "V"].includes(c.value.unit)
+      ) {
+        const value = format(
+          c.value.number,
+          c.value.unit === "ohm" ? "Ω" : "V",
+        );
+        const label = this.texts.find(
+          (item) =>
+            item.outcome === "assigned" &&
+            item.assigned_to === c.id &&
+            ["value", "combined"].includes(item.role ?? "") &&
+            item.parsed?.unit === c.value.unit,
+        );
+        let text =
+          label?.role === "combined" && label.parsed?.label
+            ? label.parsed.label + " = " + value
+            : value;
+        if (compound !== undefined && c.internal_resistance != null)
+          text += ", " + format(c.internal_resistance, "Ω");
+        if (!this.drawBoundLabel(ctx, label, text, net)) edits.push(text);
+      }
+      if (
+        updatedInternal &&
+        compound === undefined &&
+        c.internal_resistance != null
+      ) {
+        const value = "r = " + format(c.internal_resistance, "Ω");
+        if (!this.drawBoundLabel(ctx, internalLabel, value, net))
+          edits.push(value);
+      }
+      const edited = edits.join(", ");
+      if (this.labelMode !== "off" || edited) {
         const current = !supported.has(c.type)
           ? t("ui.unknown_short")
           : reading
             ? format(reading.current, "A")
             : "—";
-        let text = `${c.label || c.id}${uncertain ? " ?" : ""} · ${current}`;
+        const compact = edited || current;
+        const name = (c.label || c.id) + (uncertain && !edited ? " ?" : "");
+        let text = [name, edited, current].filter(Boolean).join(" · ");
         if (this.labelMode === "full" && reading)
           text += ` · ${format(reading.v_drop, "V")} · ${format(reading.power, "W")}`;
         const placement = placePartBadge(
           c.bbox,
           [
             [ctx.measureText(text).width + 12, fontSize + 8],
-            [ctx.measureText(current).width + 12, fontSize + 8],
+            [ctx.measureText(compact).width + 12, fontSize + 8],
           ],
           occupied,
           net.image.width,
           net.image.height,
         );
-        if (placement.compact) text = current;
+        if (placement.compact) text = compact;
         const textWidth = ctx.measureText(text).width + 12,
           placed = placement.rect;
         occupied.push(placed);
@@ -340,15 +396,6 @@ export class Renderer {
         );
         ctx.fillStyle = "#318b89";
         ctx.fillRect(x1, y2 + 4, (x2 - x1) * ratio, 3);
-      }
-      if (c.type === "switch") {
-        const [a, b] = c.terminals.map((t) => t.xy);
-        ctx.strokeStyle = "#e15c30";
-        ctx.lineWidth = 2 / scale;
-        ctx.beginPath();
-        ctx.moveTo(...a);
-        ctx.lineTo(b[0], c.switch_closed ? b[1] : b[1] - 12);
-        ctx.stroke();
       }
       if (this.edit) {
         ctx.fillStyle = "#d45f30";
@@ -462,6 +509,81 @@ export class Renderer {
   textHit(x: number, y: number) {
     return this.showText ? textAt(this.texts, x, y) : undefined;
   }
+  private drawSwitch(
+    ctx: CanvasRenderingContext2D,
+    c: Component,
+    scale: number,
+  ) {
+    const [x, y, r, b] = c.bbox;
+    const [hinge, contact] = c.terminals.map((t) => t.xy);
+    const dx = contact[0] - hinge[0],
+      dy = contact[1] - hinge[1];
+    const angle = c.switch_closed ? 0 : -Math.PI / 7;
+    ctx.save();
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(x, y, r - x, b - y);
+    ctx.strokeStyle = "#c74a24";
+    ctx.lineWidth = Math.max(1.5, 2 / scale);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(...hinge);
+    ctx.lineTo(
+      hinge[0] + dx * Math.cos(angle) - dy * Math.sin(angle),
+      hinge[1] + dy * Math.cos(angle) + dx * Math.sin(angle),
+    );
+    ctx.stroke();
+    for (const point of [hinge, contact]) {
+      ctx.beginPath();
+      ctx.arc(
+        ...point,
+        Math.max(1.5, Math.min(3, Math.hypot(dx, dy) * 0.08)),
+        0,
+        2 * Math.PI,
+      );
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  private drawBoundLabel(
+    ctx: CanvasRenderingContext2D,
+    label: OCRText | undefined,
+    value: string,
+    net: Netlist,
+  ) {
+    if (
+      !label ||
+      label.assignments?.some((a) => a.component_id !== label.assigned_to)
+    )
+      return false;
+    let [x, y, r, b] = label.bbox;
+    const originalArea = (r - x) * (b - y);
+    for (const part of net.components) {
+      const [left, top, right, bottom] = part.bbox;
+      if (left >= r || right <= x || top >= b || bottom <= y) continue;
+      const cuts: Rect[] = [
+        [x, y, left, b],
+        [right, y, r, b],
+        [x, y, r, top],
+        [x, bottom, r, b],
+      ];
+      const area = ([a, t, c, d]: Rect) =>
+        Math.max(0, c - a) * Math.max(0, d - t);
+      const best = cuts.sort((first, second) => area(second) - area(first))[0];
+      if (area(best) < 0.75 * originalArea) return false;
+      [x, y, r, b] = best;
+    }
+    if (r <= x || b <= y) return false;
+    ctx.save();
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(x, y, r - x, b - y);
+    ctx.fillStyle = "#174b46";
+    ctx.font = `600 ${b - y}px sans-serif`;
+    ctx.textBaseline = "middle";
+    ctx.fillText(value, x, (y + b) / 2, r - x);
+    ctx.restore();
+    return true;
+  }
   symbol(ctx: CanvasRenderingContext2D, c: Component) {
     const [a, b] = c.terminals.map((t) => t.xy),
       mx = (a[0] + b[0]) / 2,
@@ -486,7 +608,16 @@ export class Renderer {
     } else if (
       ["dc_source", "battery", "ac_source", "current_source"].includes(c.type)
     ) {
-      ctx.arc(0, 0, Math.max(10, length / 2), 0, Math.PI * 2);
+      ctx.arc(
+        0,
+        0,
+        Math.max(
+          3,
+          Math.min(length, c.bbox[2] - c.bbox[0], c.bbox[3] - c.bbox[1]) / 2,
+        ),
+        0,
+        Math.PI * 2,
+      );
       ctx.fill();
       ctx.fillStyle = "#31534f";
       ctx.fillText("+", -8, 4);

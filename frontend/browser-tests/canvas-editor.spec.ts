@@ -260,3 +260,43 @@ test("a typical edited Run validates, resolves and renders within 50 ms", async 
     "edited",
   );
 });
+
+test("tap the printed switch twice and bind edited resistance and voltage on the diagram", async ({
+  page,
+}) => {
+  const net = JSON.parse(
+    readFileSync("../fixtures/switch_open.json", "utf8"),
+  ).netlist;
+  await page.addInitScript(() => {
+    const labels = new Set<string>();
+    Object.assign(window, { drawnCircuitLabels: labels });
+    const fill = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (
+      ...args: Parameters<typeof fill>
+    ) {
+      if (this.canvas.id === "overlay") labels.add(args[0]);
+      return fill.apply(this, args);
+    };
+  });
+  await load(page, net);
+  await expect(page.locator("#supplied")).toHaveText("0 W");
+  await click(page, 325, 180);
+  await expect(page.locator("#supplied")).not.toHaveText("0 W");
+  await page.getByRole("tab", { name: "Parameters" }).click();
+  await page.locator('input[type="number"][data-param="R1"]').fill("27");
+  await page.locator('input[type="number"][data-param="V1"]').fill("9");
+  for (const value of ["27 Ω", "9 V"]) {
+    await expect
+      .poll(() =>
+        page.evaluate((v) => {
+          const labels = (
+            window as unknown as { drawnCircuitLabels: Set<string> }
+          ).drawnCircuitLabels;
+          return [...labels].some((label) => label.includes(v));
+        }, value),
+      )
+      .toBe(true);
+  }
+  await click(page, 325, 180);
+  await expect(page.locator("#supplied")).toHaveText("0 W");
+});

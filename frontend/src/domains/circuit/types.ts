@@ -21,8 +21,11 @@ export interface OCRText {
     unit: string | null;
     unit_inferred?: boolean;
     label?: string | null;
+    source_internal_resistance?: number;
   } | null;
   assigned_to?: string;
+  role?: string;
+  assignments?: { component_id: string; role: string }[];
   outcome?: "assigned" | "unassigned" | "ignored";
   reason?: string;
   engine?: string;

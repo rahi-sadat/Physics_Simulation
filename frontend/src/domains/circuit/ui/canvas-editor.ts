@@ -713,7 +713,11 @@ export class CanvasEditor {
     if (this.renderer.canvas.hasPointerCapture(e.pointerId))
       this.renderer.canvas.releasePointerCapture(e.pointerId);
     if (drag.pan) {
-      this.suppressClick();
+      if (
+        this.actions.editing() ||
+        distance([e.clientX, e.clientY], drag.screen) > 5
+      )
+        this.suppressClick();
       return;
     }
     const xy = this.position(e),
@@ -811,7 +815,8 @@ export class CanvasEditor {
           const c = n.components.find((c) => c.id === part.id)!;
           c.switch_closed = !c.switch_closed;
         });
-      this.popover.open(part.id);
+      if (part.type !== "switch" || this.actions.editing())
+        this.popover.open(part.id);
       return;
     }
     if (this.actions.editing()) this.consume(e);
