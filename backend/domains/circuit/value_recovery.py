@@ -49,11 +49,144 @@ def _overlap(a, b):
     return ix * iy / smaller
 
 
+def label_windows(component, texts, shape):
+    x, y, r, b = component.bbox
+    h, w = shape[:2]
+    candidates = []
+    for item in texts:
+        box = item["bbox"]
+        a, t, c, d = box
+        if c - a < 1.35 * (d - t) or d - t < 5 or not any(ch.isdigit() for ch in item["text"]):
+            continue
+        if item.get("outcome") == "assigned" and item.get("assigned_to") != component.id:
+            continue
+        cx, cy = (a + c) / 2, (t + d) / 2
+        distance = math.hypot(max(x - cx, 0, cx - r), max(y - cy, 0, cy - b))
+        if distance > max(55, r - x, b - y) or (x < cx < r and y < cy < b):
+            continue
+        a, t, c, d = max(0, int(a) - 2), max(0, int(t) - 2), min(w, int(c) + 2), min(h, int(d) + 2)
+        # Clip the adjacent symbol out of the line, keeping the full printed
+        # value even when it extends to the edge of the source image.
+        orientation = component.orientation_deg % 90
+        if min(orientation, 90 - orientation) < 15 and not item.get("ocr_conflict"):
+            if cx > r and y < cy < b:
+                a = max(a, int(r) + 1)
+            elif cx < x and y < cy < b:
+                c = min(c, int(x))
+            elif cy < y and x < cx < r:
+                d = min(d, int(y))
+            elif cy > b and x < cx < r:
+                t = max(t, int(b) + 1)
+        if c > a + 4 and d > t + 4:
+            priority = 0 if item.get("ocr_conflict") else 1
+            candidates.append(((priority, distance + 0.05 * (c - a)), (a, t, c, d)))
+    return [box for _, box in sorted(candidates)[:3]]
+
+
+def printed_word_windows(image, component, texts, missing=False):
+    """Split a merged horizontal OCR line into words aligned with its resistor."""
+    if component.type != "resistor" or abs((component.orientation_deg + 90) % 180 - 90) > 18:
+        return []
+    x, y, r, b = component.bbox
+    mid = (x + r) / 2
+    size = r - x
+    H, W = image.shape[:2]
+    words = set()
+    for item in texts:
+        if item.get("assigned_to") not in (None, component.id):
+            continue
+        a, t, c, d = item["bbox"]
+        if not (a < mid < c and c - a > 1.5 * (d - t) and any(ch.isdigit() for ch in item["text"])):
+            continue
+        distance = max(y - (t + d) / 2, (t + d) / 2 - b, 0)
+        # In R = value, the value is often right of the zigzag midpoint.
+        expression = missing and "=" in item["text"] and distance < 0.55 * size
+        if 0 < y - (t + d) / 2 < 1.25 * size and t < y:
+            d = min(d, y)
+        elif 0 < (t + d) / 2 - b < 1.25 * size and d > b:
+            t = max(t, b)
+        else:
+            continue
+        a, t, c, d = max(0, int(a)), max(0, int(t)), min(W, math.ceil(c)), min(H, math.ceil(d))
+        if d - t < 5 or d - t > 2.0 * size or c - a < 8:
+            continue
+        gray = cv2.cvtColor(image[t:d, a:c], cv2.COLOR_BGR2GRAY)
+        _, mask = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+        _, _, stats, _ = cv2.connectedComponentsWithStats(mask)
+        glyphs = sorted(
+            (int(xx), int(yy), int(w), int(h))
+            for xx, yy, w, h, _ in stats[1:]
+            if h >= max(5, 0.32 * (d - t)) and w <= 2 * h and h <= 1.5 * size
+        )
+        groups = []
+        for xx, yy, w, h in glyphs:
+            if groups:
+                left, top, right, bottom = groups[-1]
+                if xx - right <= 0.35 * h and abs((bottom + top) / 2 - yy - h / 2) < 0.22 * h:
+                    groups[-1] = [left, min(yy, top), max(right, xx + w), max(bottom, yy + h)]
+                    continue
+            groups.append([xx, yy, xx + w, yy + h])
+        if len(groups) < 2:
+            continue
+        for left, top, right, bottom in groups:
+            if (
+                abs(a + (left + right) / 2 - mid) <= max(6, size * (0.88 if expression else 0.42))
+                and right - left >= bottom - top
+            ):
+                words.add(
+                    (
+                        max(0, a + left - 1),
+                        max(0, t + top - 2),
+                        min(W, a + right + 2),
+                        min(H, t + bottom + 2),
+                    )
+                )
+    def distance_to_symbol(box):
+        horizontal = abs((box[0] + box[2]) / 2 - mid)
+        return horizontal + (max(y - box[3], box[1] - b, 0) if missing else 0)
+
+    return sorted(words, key=distance_to_symbol)
+
+
+def diagonal_label_windows(component, shape):
+    """Read the short horizontal captions printed directly beside an oblique body."""
+    angle = component.orientation_deg % 90
+    if component.type != "resistor" or not 16 < angle < 74:
+        return []
+    x, y, r, b = component.bbox
+    h, w = shape[:2]
+    size = max(r - x, b - y)
+    mid = (x + r) / 2
+    left, right = max(0, int(mid - 0.68 * size)), min(w, math.ceil(mid + 0.8 * size))
+    return [
+        (left, int(b), right, min(h, math.ceil(b + size * 0.74))),
+        (left, max(0, int(y - size * 0.74)), right, math.ceil(y)),
+    ]
+
+
 def recover(image, components, texts, deadline, check=lambda: None, reader=None):
     """Append focused readings for value-less components; return how many were added."""
     targets = missing_values(components)
+    # A current label beside a resistance can be fused into its digits.
+    # Verify assigned, unlabelled readings only when the ink separates them.
+    if reader is None:
+        for c in components:
+            assigned = [
+                t
+                for t in texts
+                if t.get("assigned_to") == c.id
+                and t.get("role") == "value"
+                and not (t.get("parsed") or {}).get("label")
+            ]
+            if (
+                c.type == "resistor"
+                and c.value.status == "given"
+                and printed_word_windows(image, c, assigned)
+            ):
+                targets.append(c)
     if not targets or time.monotonic() >= deadline:
         return 0
+    line_reader = None
     if reader is None:
         from ...core.config import load_config
         from ...core.ocr_hybrid.router import Run, fuse
@@ -63,6 +196,9 @@ def recover(image, components, texts, deadline, check=lambda: None, reader=None)
         # Printed values are Latin digits and unit symbols: the primary engine
         # alone reads them, without paying for the slower Bangla pass again.
         engine = WorkerAdapter("rapidocr", load_config().get("ocr", {}))
+
+        def line_reader(crop, until):
+            return engine.recognize_line(crop, Run(until, check, {}))
 
         def reader(crop, until):
             if not LOCK.acquire(timeout=max(0.0, until - time.monotonic())):
@@ -86,11 +222,104 @@ def recover(image, components, texts, deadline, check=lambda: None, reader=None)
 
     added = 0
     h, w = image.shape[:2]
+    # Read aligned words first for all targets. A whole-region detector pass
+    # on one difficult label can otherwise consume the recovery time budget.
+    completed = set()
+    if line_reader:
+        for component in targets:
+            missing = component.value.status != "given"
+            windows = printed_word_windows(image, component, texts, missing=missing)
+            if missing:
+                windows += diagonal_label_windows(component, image.shape)
+            for box in windows:
+                if time.monotonic() >= deadline:
+                    break
+                a, t, c, d = box
+                if c <= a or d <= t or any(
+                    old.get("assigned_to") not in (None, component.id)
+                    and old.get("role") == "value" and _overlap(box, old["bbox"]) > 0.55
+                    for old in texts
+                ):
+                    continue
+                try:
+                    rows = line_reader(image[t:d, a:c], deadline)
+                except Exception as exc:
+                    log.debug("Word OCR failed: %s", exc)
+                    break
+                for row in rows:
+                    val = parse(row["text"], component.type)
+                    if (
+                        row["confidence"] < 0.78
+                        or not val
+                        or val["number"] is None
+                        or val["unit"] != "ohm"
+                        or val.get("unit_inferred")
+                    ):
+                        continue
+                    row.update(
+                        bbox=list(box),
+                        polygon=[[a, t], [c, t], [c, d], [a, d]],
+                        source="ocr",
+                        ocr_backend="hybrid",
+                        component_id=component.id,
+                        recovered_for=component.id,
+                        provenance=["rapidocr-word"],
+                    )
+                    row["refines_assigned_value"] = any(
+                        old.get("assigned_to") == component.id
+                        and old.get("role") == "value"
+                        and _overlap(box, old["bbox"]) > 0.8
+                        and old["bbox"][2] - old["bbox"][0] > 1.35 * (c - a)
+                        for old in texts
+                    )
+                    texts.append(row)
+                    completed.add(component.id)
+                    added += 1
+                    break
+                if component.id in completed:
+                    break
     for component in targets:
+        if component.id in completed or component.value.status == "given":
+            continue
         check()
         remaining = deadline - time.monotonic()
         if remaining <= 0.5:
             break
+        if line_reader is not None:
+            recovered_line = False
+            for a, t, c, d in label_windows(component, texts, image.shape):
+                if time.monotonic() >= deadline:
+                    break
+                try:
+                    rows = line_reader(image[t:d, a:c], deadline)
+                except Exception as exc:
+                    log.debug("Focused line OCR failed: %s", exc)
+                    break
+                for row in rows:
+                    val = parse(row["text"], component.type)
+                    if (
+                        val
+                        and val["number"] is not None
+                        and val["unit"] == component_unit(component.type)
+                        and row["confidence"] >= 0.78
+                        and not val.get("internal")
+                    ):
+                        row.update(
+                            bbox=[a, t, c, d],
+                            polygon=[[a, t], [c, t], [c, d], [a, d]],
+                            ocr_backend="hybrid",
+                            source="ocr",
+                            recovered_for=component.id,
+                            provenance=["rapidocr-line"],
+                        )
+                        texts.append(row)
+                        added += 1
+                        recovered_line = True
+                        break
+                if recovered_line:
+                    break
+            if recovered_line:
+                continue
         window = _window(component, image.shape)
         if window is None:
             continue

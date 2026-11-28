@@ -105,12 +105,12 @@ def analyze_image(
         }
     association = associate(components, texts)
     try:
-        from .value_recovery import missing_values, recover
+        from .value_recovery import recover
 
         # Its own short allowance: the page OCR may use its whole text stage, and a
         # value read here is worth more than one left to a prior. Wires keep a reserve.
         values_deadline = min(budget.deadline("values", reserve=8), time.monotonic() + 6)
-        if missing_values(components) and time.monotonic() < values_deadline:
+        if time.monotonic() < values_deadline:
             report("text")
             if recover(
                 image,

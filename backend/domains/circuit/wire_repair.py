@@ -38,7 +38,7 @@ def prune_spurs(adj, width, components):
                 del adj[q]
 
 
-def separate_crossings(adj, binary, annotations, width):
+def separate_crossings(adj, binary, annotations, width, separated=None):
     warnings = []
     distance = cv2.distanceTransform(binary, cv2.DIST_L2, 5)
     branches = {p for p in adj if len(adj[p]) >= 3}
@@ -70,21 +70,27 @@ def separate_crossings(adj, binary, annotations, width):
         peak = max(distance[p[1], p[0]] for p in region)
         if dotted or peak > max(width * 1.35, width / 2 + 1.8):
             continue
+        directions = {}
+        for port in ports:
+            previous, current = region, port
+            for _ in range(max(6, round(4 * width))):
+                following = adj[current] - previous
+                if len(following) != 1:
+                    break
+                previous, current = {current}, next(iter(following))
+            directions[port] = np.array(current) - center
         left = set(ports)
         pairs = []
         stable = True
         while left:
             a = min(left)
             left.remove(a)
-            va = np.array(a) - center
+            va = directions[a]
             b = min(
                 left,
-                key=lambda q: (
-                    np.dot(va, np.array(q) - center)
-                    / max(1e-9, np.linalg.norm(np.array(q) - center))
-                ),
+                key=lambda q: np.dot(va, directions[q]) / max(1e-9, np.linalg.norm(directions[q])),
             )
-            vb = np.array(b) - center
+            vb = directions[b]
             left.remove(b)
             if np.dot(va, vb) / max(1e-9, np.linalg.norm(va) * np.linalg.norm(vb)) > -0.85:
                 stable = False
@@ -101,7 +107,10 @@ def separate_crossings(adj, binary, annotations, width):
         for a, b in pairs:
             adj[a].add(b)
             adj[b].add(a)
-        warnings.append(("ambiguous_crossing", f"xy:{round(x)},{round(y)}"))
+        ref = f"xy:{round(x)},{round(y)}"
+        if separated is not None:
+            separated.append((pairs[0][0], pairs[1][0], ref))
+        warnings.append(("ambiguous_crossing", ref))
     return warnings
 
 

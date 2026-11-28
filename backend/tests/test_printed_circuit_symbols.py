@@ -30,7 +30,17 @@ def test_plate_shape_and_outer_polarity(lengths, kind, vertical):
     assert plate_evidence(im, box) == (kind, vertical, polarity)
 
 
-@pytest.mark.parametrize("letter,kind", [("A", "ammeter"), ("V", "voltmeter"), ("O", None)])
+def test_plus_sign_at_crop_edge_does_not_reverse_battery():
+    im = paper()
+    for x, top, bottom in ((109, 79, 109), (126, 85, 103), (97, 76, 90)):
+        cv2.line(im, (x, top), (x, bottom), (0, 0, 0), 2)
+    cv2.line(im, (93, 83), (101, 83), (0, 0, 0), 1)
+    assert plate_evidence(im, (102, 72, 131, 111)) == ("voltage_source", False, True)
+
+
+@pytest.mark.parametrize(
+    "letter,kind", [("A", "ammeter"), ("V", "voltmeter"), ("G", "galvanometer"), ("O", None)]
+)
 def test_face_requires_centered_glyph_and_two_external_leads(letter, kind):
     im = paper()
     cv2.circle(im, (120, 100), 25, (0, 0, 0), 2)
@@ -41,6 +51,30 @@ def test_face_requires_centered_glyph_and_two_external_leads(letter, kind):
     [(shape, box, vertical)] = outlined_symbols(im)
     assert (shape, vertical) == ("meter_face", True)
     assert meter_letter(im, box) == kind
+
+
+def test_galvanometer_label_beside_lower_arc():
+    from backend.domains.circuit.printed_symbols import meter_mark
+
+    im = paper()
+    cv2.circle(im, (120, 95), 24, (0, 0, 0), 2)
+    cv2.putText(im, "G", (136, 127), cv2.FONT_HERSHEY_COMPLEX, 0.68, (0, 0, 0), 1, cv2.LINE_AA)
+    assert meter_mark(im, (96, 71, 144, 119)) == "galvanometer"
+
+
+def test_missing_resistance_reads_expression_offset_from_body_midpoint():
+    from types import SimpleNamespace
+    from backend.domains.circuit.value_recovery import printed_word_windows
+
+    im = paper()
+    c = SimpleNamespace(id="R1", bbox=(100, 65, 166, 83), type="resistor", orientation_deg=0)
+    cv2.putText(im, "R1 =", (101, 107), cv2.FONT_HERSHEY_SIMPLEX, 0.60, (0, 0, 0), 1)
+    cv2.putText(im, "3R", (163, 107), cv2.FONT_HERSHEY_SIMPLEX, 0.60, (0, 0, 0), 1)
+    line = {"text": "R = 392", "bbox": [99, 87, 198, 113]}
+    words = printed_word_windows(im, c, [line], missing=True)
+    assert any(left <= 165 and right >= 183 for left, _, right, _ in words)
+    line["assigned_to"] = "R7"
+    assert not printed_word_windows(im, c, [line], missing=True)
 
 
 def test_wired_rectangles_route_as_circuit_despite_junction_ball_detections(monkeypatch):
@@ -159,3 +193,92 @@ def test_label_overlapping_resistor_bend_preserves_supply_connection():
     resistor, source = ([t.node for t in c.terminals] for c in parts)
     assert len(set(resistor)) == 2
     assert resistor == source
+
+
+@pytest.mark.parametrize("angle", [0, 45, 90, 135])
+def test_current_arrow_has_two_fins_and_an_unbroken_wire(angle):
+    im = np.full((100, 100, 3), 255, np.uint8)
+    cv2.line(im, (10, 50), (90, 50), (0, 0, 0), 2)
+    cv2.polylines(im, [np.array([(42, 44), (53, 50), (42, 56)])], False, (0, 0, 0), 2)
+    im = cv2.warpAffine(
+        im, cv2.getRotationMatrix2D((50, 50), angle, 1), (100, 100), borderValue=(255, 255, 255)
+    )
+    boxes, _, _ = resolve_boxes(im, [("switch", 0.8, (39, 39, 60, 60))])
+    assert [e[0] for e in boxes] == ["arrow"]
+
+
+def test_compound_source_rating_and_bridge_arm_assignments():
+    from backend.core.ocr_hybrid.normalize import parse
+    from backend.domains.circuit.netlist import Component, Terminal
+    from backend.domains.circuit.label_assignment import associate
+
+    part = Component(
+        id="V1",
+        type="dc_source",
+        bbox=(55, 50, 66, 70),
+        terminals=[Terminal(id=str(x), xy=(x, 60), node=str(x)) for x in (55, 66)],
+    )
+    labels = [dict(text="6 V, 0.5 Ω", bbox=[35, 24, 82, 42], confidence=0.94, ocr_backend="hybrid")]
+    associate([part], labels)
+    assert part.value.number == 6
+    assert part.internal_resistance == 0.5
+    assert parse("Q = 125 Ω", "resistor")["label"] == "Q"
+
+
+def test_opposite_side_ratings_keep_source_resistance_when_reassociated():
+    from backend.domains.circuit.netlist import Component, Terminal
+    from backend.domains.circuit.label_assignment import associate
+
+    part = Component(
+        id="V1",
+        type="dc_source",
+        bbox=(28, 80, 50, 95),
+        orientation_deg=90,
+        terminals=[Terminal(id=str(y), xy=(39, y), node=str(y)) for y in (80, 95)],
+    )
+    texts = [
+        dict(text="12 V", bbox=(48, 76, 82, 97), confidence=0.96, ocr_backend="hybrid"),
+        dict(text="6 Ω", bbox=(0, 76, 24, 97), confidence=0.96, ocr_backend="hybrid"),
+    ]
+    for _ in range(2):
+        associate([part], texts)
+        assert part.value.number == 12
+        assert part.internal_resistance == 6
+        assert texts[1]["role"] == "internal"
+
+
+def test_a_fraction_bar_with_adjacent_digits_has_no_circuit_terminals():
+    from backend.domains.circuit.printed_symbols import isolated_mark
+
+    im = np.full((60, 80, 3), 255, np.uint8)
+    for start, end in [((31, 12), (31, 20)), ((28, 24), (35, 24)), ((30, 28), (33, 34))]:
+        cv2.line(im, start, end, (0, 0, 0), 1)
+    assert isolated_mark(im, (27, 19, 36, 27))
+
+
+def test_split_word_reading_can_correct_merged_current_and_resistance():
+    from backend.domains.circuit.netlist import Component, Terminal
+    from backend.domains.circuit.label_assignment import associate
+
+    part = Component(
+        id="R1",
+        type="resistor",
+        bbox=(120, 90, 145, 100),
+        terminals=[Terminal(id=str(x), xy=(x, 95), node=str(x)) for x in (120, 145)],
+    )
+    texts = [dict(text="112Ω", bbox=(104, 102, 146, 121), confidence=0.98, ocr_backend="hybrid")]
+    associate([part], texts)
+    assert part.value.number == 112
+    texts.append(
+        dict(
+            text="2Ω",
+            bbox=(121, 104, 145, 119),
+            confidence=0.95,
+            ocr_backend="hybrid",
+            component_id="R1",
+            refines_assigned_value=True,
+        )
+    )
+    associate([part], texts)
+    assert part.value.number == 2
+    assert texts[1]["assigned_to"] == part.id

@@ -9,7 +9,7 @@ from ..value_tokens import BN_PREFIXES, BN_UNITS, DIGITS, PREFIX, UNITS
 NUMBER = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
 # A bare R/C/L names a resistor/capacitor/inductor only when a value is assigned to
 # it ("C = 2 µF", "R = 10 Ω"); lower-case "r =" stays the internal-resistance form.
-NAME = r"(?:[RCLVEIKSG]\d+|[RCLVE]x|E|ε|[RCL](?=\s*[=:]))"
+NAME = r"(?:[RCLVEIKSG]\d+|[RCLVE]x|E|ε|[RCLPQS](?=\s*[=:]))"
 UNIT = r"(?:ohms?|volts?|amps?|farads?|henry|watts?|[ΩωVvAaFfHhWw])"
 
 
@@ -34,6 +34,19 @@ def parse(text, context=None):
     """
     original = text
     text = normalize(text)
+    pair = re.fullmatch(r"(.+?[Vv])\s*[,;]\s*(.+)", text)
+    if pair and context in {None, "dc_source", "voltage_source", "battery"}:
+        emf = parse(pair[1], context)
+        resistance = parse(pair[2], "resistor")
+        if (
+            emf
+            and resistance
+            and emf["unit"] == "V"
+            and resistance["unit"] == "ohm"
+            and resistance["number"] is not None
+            and resistance["number"] >= 0
+        ):
+            return {**emf, "source_internal_resistance": resistance["number"], "normalized": text}
     edits = ["unicode_or_unit_alias"] if text != original.strip() else []
     label = None
     internal = False

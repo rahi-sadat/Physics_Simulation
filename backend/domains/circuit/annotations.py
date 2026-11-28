@@ -105,3 +105,37 @@ def dashed_mask(binary):
     )
     mask[protected > 0] = 0
     return mask
+
+
+def preserve_terminal_leads(binary, mask, components, stroke):
+    """Keep continuous ink leaving a terminal when a dashed guide overlaps its axis."""
+    if not mask.any():
+        return
+    height, width = binary.shape
+    radius = max(1.5, min(4, 1.5 * stroke))
+    for part in components:
+        ends = [np.array(t.xy, dtype=float) for t in part.terminals]
+        length = float(np.linalg.norm(ends[1] - ends[0]))
+        if length < 2:
+            continue
+        for tip, other in (ends, ends[::-1]):
+            axis = (tip - other) / length
+            end = tip + axis * min(70, max(15, 1.6 * length))
+            lo = np.maximum(0, np.floor(np.minimum(tip, end) - radius - 3)).astype(int)
+            hi = np.minimum((width, height), np.ceil(np.maximum(tip, end) + radius + 3)).astype(int)
+            x, y = lo
+            r, b = hi
+            if x >= r or y >= b or not mask[y:b, x:r].any():
+                continue
+            yy, xx = np.ogrid[y:b, x:r]
+            dx, dy = xx - tip[0], yy - tip[1]
+            axial = dx * axis[0] + dy * axis[1]
+            perp = np.abs(dy * axis[0] - dx * axis[1])
+            corridor = (axial >= -2) & (perp <= radius) & (binary[y:b, x:r] != 0)
+            _, labels = cv2.connectedComponents(corridor.astype(np.uint8))
+            touched = np.unique(labels[(np.abs(axial) <= 2) & (perp <= radius)])
+            # Selecting only the connected ink prevents jumping a blank gap to
+            # a separate dash or to the opposite contact of an open switch.
+            touched = touched[touched != 0]
+            if touched.size:
+                mask[y:b, x:r][np.isin(labels, touched)] = 0

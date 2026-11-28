@@ -13,6 +13,12 @@ def label_allowed(component, value):
     label = value.get("label")
     if not label:
         return True
+    if (
+        label in {"P", "Q", "R", "S"}
+        and value.get("unit") == "ohm"
+        and value.get("number") is not None
+    ):
+        return component.type in {"resistor", "rheostat"}
     if value.get("emf_symbol"):
         return component_unit(component.type) == "V"
     families = {
@@ -97,9 +103,77 @@ def parse_item(item, context=None):
     return value
 
 
+def source_side_ratings(components, texts):
+    """A cell may print its EMF and internal resistance on opposite sides."""
+    for source in components:
+        if source.type not in {"dc_source", "battery"} or source.internal_resistance is not None:
+            continue
+        emf = next(
+            (
+                t
+                for t in texts
+                if t.get("assigned_to") == source.id
+                and t.get("role") in {"combined", "value"}
+                and (t.get("parsed") or {}).get("unit") == "V"
+            ),
+            None,
+        )
+        if emf is None:
+            continue
+        cx, cy = center(source.bbox)
+        horizontal = abs(source.orientation_deg % 180 - 90) > 45
+        span = max(source.bbox[2] - source.bbox[0], source.bbox[3] - source.bbox[1])
+        vx, vy = center(emf["bbox"])
+        candidates = []
+        for item in texts:
+            value = item.get("parsed") or {}
+            if (
+                item.get("outcome") == "assigned"
+                or item.get("user_confirmed")
+                or item.get("ocr_conflict")
+                or item.get("confidence", 0) < 0.75
+                or value.get("number") is None
+                or value.get("unit") != "ohm"
+                or value.get("unit_inferred")
+                or value.get("label")
+            ):
+                continue
+            x, y = center(item["bbox"])
+            near_side = (vy - cy) * (y - cy) < 0 if horizontal else (vx - cx) * (x - cx) < 0
+            axial = abs(x - cx) if horizontal else abs(y - cy)
+            distance = math.hypot(x - cx, y - cy)
+            if not near_side or axial > 0.5 * span or distance > 1.8 * span:
+                continue
+            if any(
+                other.id != source.id and math.dist((x, y), center(other.bbox)) < 1.5 * distance
+                for other in components
+            ):
+                continue
+            candidates.append(item)
+        if len(candidates) == 1:
+            item = candidates[0]
+            source.internal_resistance = max(0, item["parsed"]["number"])
+            assignment = {"component_id": source.id, "role": "internal", "parsed": item["parsed"]}
+            item.update(
+                assigned_to=source.id,
+                role="internal",
+                reason="opposed_source_ratings",
+                outcome="assigned",
+                assignments=[assignment],
+                association=assignment.copy(),
+            )
+
+
 def associate(components, texts, weight=1.0):
     warnings = []
     confirmed = set()
+    for item in texts:
+        if item.get("reason") == "opposed_source_ratings" and not item.get("user_confirmed"):
+            previous = next((c for c in components if c.id == item.get("assigned_to")), None)
+            if previous and previous.internal_resistance == (item.get("parsed") or {}).get(
+                "number"
+            ):
+                previous.internal_resistance = None
     for index, item in enumerate(texts):
         if item.get("user_confirmed"):
             confirmed.add(index)
@@ -314,7 +388,16 @@ def associate(components, texts, weight=1.0):
                 applied = (
                     c.value.source != "user"
                     and c.value.status != "user"
-                    and (c.value.number is None or confidence > c.value.confidence or same_reading)
+                    and (
+                        c.value.number is None
+                        or confidence > c.value.confidence
+                        or same_reading
+                        or (
+                            c.value.source == "ocr"
+                            and item.get("refines_assigned_value")
+                            and item.get("component_id") == c.id
+                        )
+                    )
                 )
                 if applied:
                     if (
@@ -331,6 +414,11 @@ def associate(components, texts, weight=1.0):
                         confidence=confidence,
                         unit_inferred=v.get("unit_inferred", False),
                     )
+                    if "source_internal_resistance" in v:
+                        c.internal_resistance = v["source_internal_resistance"]
+                        item["assignments"].append(
+                            {"component_id": c.id, "role": "internal", "parsed": v}
+                        )
                     claimed.add(index)
                     if v.get("unit_inferred"):
                         warnings.append(("unit_inferred", c.id))
@@ -407,4 +495,5 @@ def associate(components, texts, weight=1.0):
                 role="value",
             )
             item["assignments"].append({"component_id": c.id, "role": "value", "parsed": v})
+    source_side_ratings(components, texts)
     return warnings

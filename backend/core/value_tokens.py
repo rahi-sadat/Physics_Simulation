@@ -66,6 +66,8 @@ BN_PREFIXES = [
 ]
 FAMILIES = {
     "resistor": "ohm",
+    "galvanometer": "ohm",
+    "ammeter": "ohm",
     "rheostat": "ohm",
     "lamp": "ohm",
     "fuse": "ohm",

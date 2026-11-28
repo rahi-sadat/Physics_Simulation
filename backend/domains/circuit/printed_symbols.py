@@ -36,12 +36,28 @@ def _glyph_bitmap(mask):
 @lru_cache(maxsize=1)
 def _letters():
     templates = []
-    for letter in "AVOWHY":
+    for letter in "AVGOWHYC":
         for font in (cv2.FONT_HERSHEY_SIMPLEX, cv2.FONT_HERSHEY_COMPLEX, cv2.FONT_HERSHEY_TRIPLEX):
             for thickness in (1, 2):
                 glyph = np.zeros((48, 48), np.uint8)
                 cv2.putText(glyph, letter, (5, 36), font, 1.3, 255, thickness, cv2.LINE_AA)
                 templates.append((letter, _glyph_bitmap(glyph)))
+    # Textbooks frequently use a serif typeface for instrument letters.
+    from PIL import Image, ImageDraw, ImageFont
+
+    for font_name in ("DejaVuSerif.ttf", "times.ttf", "LiberationSerif-Regular.ttf"):
+        try:
+            font = ImageFont.truetype(font_name, 32)
+        except OSError:
+            continue
+        for size in (13, 17, 24, 32):
+            face = font.font_variant(size=size)
+            for letter in "AVGOWHYC":
+                tile = Image.new("L", (48, 48))
+                ImageDraw.Draw(tile).text((3, 2), letter, font=face, fill=255)
+                templates.append(
+                    (letter, _glyph_bitmap((np.asarray(tile) > 100).astype(np.uint8) * 255))
+                )
     return templates
 
 
@@ -62,14 +78,62 @@ def meter_letter(image, bbox):
     _, _, w, h = cv2.boundingRect(face)
     if not (0.22 * (b - y) < h < 0.65 * (b - y) and 0.22 * (r - x) < w < 0.65 * (r - x)):
         return None
+    return {"A": "ammeter", "V": "voltmeter", "G": "galvanometer"}.get(_read_glyph(face))
+
+
+def _read_glyph(face):
     glyph = _glyph_bitmap(face)
     scores = {}
     for letter, template in _letters():
         score = (glyph & template).sum() / (glyph | template).sum()
         scores[letter] = max(scores.get(letter, 0), score)
+    # O encloses a counter. A printed G has an opening and may lose its
+    # small serif during scanning, leaving O its nearest optical rival.
+    contours, hierarchy = cv2.findContours(
+        glyph.astype(np.uint8), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE
+    )
+    open_face = not any(
+        h[-1] >= 0 and cv2.contourArea(c) > 10 for c, h in zip(contours, hierarchy[0])
+    )
+    if open_face:
+        scores.pop("O", None)
     winner, runner = sorted(scores, key=scores.get, reverse=True)[:2]
-    if scores[winner] >= 0.60 and scores[winner] - scores[runner] >= 0.09:
-        return {"A": "ammeter", "V": "voltmeter"}.get(winner)
+    if winner == "G" and open_face and scores["G"] > 0.52 and scores["G"] - scores[runner] > 0.025:
+        return "G"
+    if scores[winner] >= 0.60 and scores[winner] - scores[runner] >= 0.07:
+        return winner
+
+
+def meter_mark(image, bounds):
+    inside = meter_letter(image, bounds)
+    if inside:
+        return inside
+    # Needle meters and meters with coil resistance inside often carry the G
+    # outside the rim. Read a single glyph, constrained by the face diameter.
+    x, y, r, b = [int(v) for v in bounds]
+    size = min(r - x, b - y)
+    h, w = image.shape[:2]
+    left_edge = max(0, r - size // 4)
+    top_edge = max(0, y - size // 4)
+    region = image[top_edge : min(h, b + size // 2), left_edge : min(w, r + size)]
+    if not region.size:
+        return None
+    ink = _ink(region)
+    # A letter set against the lower-right arc can start left of the rim's
+    # rightmost point. Remove the meter face while retaining the whole letter.
+    yy, xx = np.ogrid[:ink.shape[0], :ink.shape[1]]
+    cx, cy = (x + r) / 2 - left_edge, (y + b) / 2 - top_edge
+    ink[((xx - cx) / ((r - x) / 2 + 2)) ** 2 + ((yy - cy) / ((b - y) / 2 + 2)) ** 2 <= 1] = 0
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(ink)
+    for i, (left, top, gw, gh, _) in enumerate(stats[1:], 1):
+        if (
+            left + left_edge - r < size * 0.55
+            and 0.26 * size < gh < 0.85 * size
+            and 0.22 * size < gw < 0.8 * size
+            and _read_glyph((labels == i).astype(np.uint8) * 255) == "G"
+        ):
+            return "galvanometer"
+    return None
 
 
 def outlined_symbols(image):
@@ -154,10 +218,22 @@ def plate_evidence(image, bbox):
             rows, cv2.MORPH_OPEN, np.ones((1, max(6, round(span * 0.30))), np.uint8)
         )
         _, _, stats, centers = cv2.connectedComponentsWithStats(long_lines)
+        measurements = [
+            (s, center) for s, center in zip(stats[1:], centers[1:])
+            if s[2] >= max(6, 3 * s[3])
+            and abs(center[0] - (rows.shape[1] - 1) / 2) <= 0.26 * span
+        ]
+        # A cropped polarity mark just outside the cell may contribute a third
+        # stroke at the edge. Prefer complete plates on the component axis.
+        interior = [
+            (s, center) for s, center in measurements
+            if 0 < s[1] and s[1] + s[3] < rows.shape[0]
+        ]
+        if len(interior) >= 2:
+            measurements = interior
         strokes = sorted(
             (cy, cx, w)
-            for (_, _, w, h, _), (cx, cy) in zip(stats[1:], centers[1:])
-            if w >= max(6, 3 * h) and abs(cx - (rows.shape[1] - 1) / 2) <= 0.26 * span
+            for (_, _, w, h, _), (cx, cy) in measurements
         )
         if (
             len(strokes) < 2
@@ -256,7 +332,7 @@ def refine_from_labels(image, components, texts):
                     *item.get("normalizations", []),
                     "leading_resistor_stroke",
                 ]
-        if marker in {"A", "V"}:
+        if marker in {"A", "V", "G"}:
             letters.append((marker, box))
         value = parse_item(item)
         if (
@@ -306,10 +382,20 @@ def refine_from_labels(image, components, texts):
             and y <= rect[1] < rect[3] <= b
             and math.dist(center(rect), (cx, cy)) <= 0.22 * min(r - x, b - y)
         }
+        if not markers:
+            # Some meter faces contain a pointer or the coil resistance, with
+            # the identifying G printed immediately beside the circular rim.
+            markers = {
+                m
+                for m, rect in letters
+                if m == "G"
+                and 0 <= rect[0] - r <= 0.45 * (r - x)
+                and abs(center(rect)[1] - cy) <= 0.45 * (b - y)
+            }
         if len(markers) != 1:
             continue
         marker = markers.pop()
-        instrument = {"A": "ammeter", "V": "voltmeter"}[marker]
+        instrument = {"A": "ammeter", "V": "voltmeter", "G": "galvanometer"}[marker]
         # A circled, centered letter with opposed leads identifies one part.
         # Remove contradictory detections occupying the same meter face.
         occupants = [
@@ -342,3 +428,294 @@ def refine_from_labels(image, components, texts):
 def _next_id(components, prefix):
     used = {c.id for c in components}
     return next(f"{prefix}{i}" for i in range(1, len(used) + 2) if f"{prefix}{i}" not in used)
+
+
+def open_contacts(image):
+    """Find an open blade ending in a dot beside a separated fixed contact."""
+    from scipy.spatial import cKDTree
+
+    ink = _ink(image)
+    dist = cv2.distanceTransform(ink, cv2.DIST_L2, 5)
+    radii = dist[dist > 0]
+    if not radii.size:
+        return []
+    cutoff = max(2.35, 2.1 * float(np.percentile(radii, 75)))
+    maxima = (dist >= cutoff) & (dist >= cv2.dilate(dist, np.ones((5, 5), np.uint8)) - 0.02)
+    _, _, _, centers = cv2.connectedComponentsWithStats(maxima.astype(np.uint8))
+    centers = centers[1:]
+    if len(centers) < 2:
+        return []
+    h, w = ink.shape
+    tree = cKDTree(centers)
+
+    def samples(a, b):
+        pts = np.linspace(a, b, 18).round().astype(int)
+        return (ink[pts[:, 1].clip(0, h - 1), pts[:, 0].clip(0, w - 1)] > 0).mean()
+
+    result = []
+    used = set()
+    for i, fixed in enumerate(centers):
+        radius = float(dist[round(fixed[1]), round(fixed[0])])
+        for j in tree.query_ball_point(fixed, radius * 7):
+            if i == j or tuple(sorted((i, j))) in used:
+                continue
+            tip = centers[j]
+            other = float(dist[round(tip[1]), round(tip[0])])
+            gap = np.linalg.norm(tip - fixed)
+            if not (0.65 * radius < other < 1.55 * radius and 2.7 * radius < gap < 7 * radius):
+                continue
+            if samples(fixed + (tip - fixed) * 0.33, fixed + (tip - fixed) * 0.68) > 0.27:
+                continue
+            best = None
+            for theta in np.arange(0, 2 * np.pi, np.pi / 24):
+                axis = np.array([np.cos(theta), np.sin(theta)])
+                if samples(fixed + axis * radius * 1.5, fixed + axis * radius * 3.4) < 0.85:
+                    continue
+                lateral = abs((tip - fixed) @ np.array([-axis[1], axis[0]]))
+                if not 0.30 * gap < lateral < 1.02 * gap:
+                    continue
+                for length in np.linspace(gap * 0.85, gap * 2.05, 10):
+                    hinge = fixed - axis * length
+                    if samples(hinge - axis * radius, hinge - axis * radius * 3.2) < 0.80:
+                        continue
+                    open_gap = samples(fixed - axis * radius * 1.5, hinge + axis * radius)
+                    blade = samples(hinge, tip)
+                    if blade > 0.65 and open_gap < 0.35:
+                        score = blade - open_gap
+                        if best is None or score > best[0]:
+                            best = (score, hinge)
+            if best:
+                hinge = best[1]
+                pts = np.vstack((fixed, tip, hinge))
+                box = np.r_[
+                    np.maximum(0, pts.min(axis=0) - radius),
+                    np.minimum((w - 1, h - 1), pts.max(axis=0) + radius),
+                ]
+                result.append((box.tolist(), [hinge.tolist(), fixed.tolist()]))
+                used.add(tuple(sorted((i, j))))
+    return result
+
+
+def direction_arrow(image, bbox):
+    """A continuous shaft with two sloping fins meeting on the same side."""
+    x, y, r, b = [int(round(z)) for z in bbox]
+    size = max(r - x, b - y)
+    if size < 6 or min(r - x, b - y) < 4:
+        return False
+    h, w = image.shape[:2]
+    margin = max(6, round(size * 0.45))
+    left, top = max(0, x - margin), max(0, y - margin)
+    ink = _ink(image[top : min(h, b + margin + 1), left : min(w, r + margin + 1)])
+    lines = cv2.HoughLinesP(
+        ink, 1, np.pi / 180, max(7, int(size * 0.65)), minLineLength=int(size * 0.92), maxLineGap=1
+    )
+    if lines is None:
+        return False
+    center = np.array([(x + r) / 2 - left, (y + b) / 2 - top])
+    for x1, y1, x2, y2 in lines.reshape(-1, 4):
+        vec = np.array([x2 - x1, y2 - y1])
+        length = np.linalg.norm(vec)
+        unit = vec / length
+        normal = np.array([-unit[1], unit[0]])
+        if abs((center - [x1, y1]) @ normal) > max(2, size * 0.16):
+            continue
+        extent = (abs(unit[0]) * (r - x) + abs(unit[1]) * (b - y)) / 2
+        start = (np.array([x1, y1]) - center) @ unit
+        if start > -extent - 2 or start + length < extent + 2:
+            continue
+        iy, ix = np.nonzero(ink[y - top : b - top + 1, x - left : r - left + 1])
+        points = np.stack((ix + x - left, iy + y - top), axis=1) - [x1, y1]
+        along = points @ unit
+        side = points @ normal
+        thickness = max(1.3, min(3, size * 0.09))
+        slopes = []
+        for sign in (-1, 1):
+            mask = sign * side > thickness
+            if np.count_nonzero(mask) < 3:
+                break
+            a = along[mask]
+            v = sign * side[mask]
+            if np.ptp(v) < 1.6 or np.ptp(a) < 2.4 or np.ptp(a) > extent * 1.55:
+                break
+            if np.std(a) < 1e-5 or np.std(v) < 1e-5:
+                break
+            slopes.append((float(np.corrcoef(a, v)[0, 1]), np.mean(a), np.max(v)))
+        if (
+            len(slopes) == 2
+            and slopes[0][0] * slopes[1][0] > 0.34
+            and abs(slopes[0][1] - slopes[1][1]) < max(3, extent * 0.38)
+            and min(slopes[0][2], slopes[1][2]) > 0.47 * max(slopes[0][2], slopes[1][2])
+        ):
+            return True
+    return False
+
+
+def separated_cells(image):
+    """Recover wide cell symbols from opposed leads and two unequal parallel plates."""
+    from scipy.spatial import cKDTree
+
+    ink = _ink(image)
+    result = []
+    for turned in (False, True):
+        m = ink.T.copy() if turned else ink
+        lines = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((7, 1), np.uint8))
+        _, _, stats, _ = cv2.connectedComponentsWithStats(lines)
+        plates = [
+            (x + (w - 1) / 2, y + (h - 1) / 2, h, w)
+            for x, y, w, h, area in stats[1:]
+            if h >= 8 and h >= 3 * w and h < min(m.shape) * 0.4
+        ]
+        if len(plates) < 2:
+            continue
+        tree = cKDTree([p[:2] for p in plates])
+        H, W = m.shape
+
+        def lead(x, y, height, sign):
+            # Oblique connecting wires can meet an upright cell on a slant.
+            reach = max(6, min(16, height * 0.63))
+            steps = np.linspace(2.5, reach, 12)
+            slopes = np.linspace(-1.2, 1.2, 21)
+            xx = np.rint(x + sign * steps).astype(int)
+            yy = np.rint(y + slopes[:, None] * steps).astype(int)
+            ok = (xx >= 0) & (xx < W) & (yy >= 0) & (yy < H)
+            return np.max(np.mean(ok & (m[yy.clip(0, H - 1), xx.clip(0, W - 1)] > 0), axis=1))
+
+        for i, (x, y, h, w) in enumerate(plates):
+            for j in tree.query_ball_point((x, y), h * 2.7):
+                r, b, hh, ww = plates[j]
+                big, small = max(h, hh), min(h, hh)
+                if not (
+                    0.27 * big < r - x < 1.75 * big
+                    and 1.19 * small < big < 2.75 * small
+                    and abs(b - y) < 0.15 * big
+                ):
+                    continue
+                if min(lead(x, y, h, -1), lead(r, b, hh, 1)) < 0.74:
+                    continue
+                if max(lead(x, y, h, 1), lead(r, b, hh, -1)) > 0.48:
+                    continue
+                box = [
+                    x - w / 2,
+                    min(y - h / 2, b - hh / 2),
+                    r + ww / 2,
+                    max(y + h / 2, b + hh / 2),
+                ]
+                if turned:
+                    box = [box[1], box[0], box[3], box[2]]
+                result.append((box, turned, h > hh))
+    return result
+
+
+def plug_key(image, bbox):
+    """Recognize a plugged contact from two opposed arcs and an inserted dot."""
+    x, y, r, b = map(int, bbox)
+    h, w = image.shape[:2]
+    ink = _ink(image[max(0, y - 2) : min(h, b + 3), max(0, x - 2) : min(w, r + 3)])
+    if min(ink.shape) < 7:
+        return None
+    for face in (ink, ink.T):
+        _, labels, stats, centers = cv2.connectedComponentsWithStats(face)
+        height, width = face.shape
+        arcs = []
+        for i, (left, top, gw, gh, _) in enumerate(stats[1:], 1):
+            if gh < height * 0.49 or gw > width * 0.42 or gh < gw * 1.55:
+                continue
+            rows, cols = np.where(labels == i)
+            rel = (rows - top) / max(1, gh - 1)
+            mid = cols[(rel > 0.33) & (rel < 0.67)]
+            upper = cols[rel < 0.20]
+            lower = cols[rel > 0.80]
+            if not len(mid) or not len(upper) or not len(lower):
+                continue
+            bend = min(abs(mid.mean() - upper.mean()), abs(mid.mean() - lower.mean()))
+            if (
+                bend < max(0.8, 0.07 * gh)
+                or (mid.mean() - upper.mean()) * (mid.mean() - lower.mean()) <= 0
+            ):
+                continue
+            arcs.append((mid.mean(), np.sign(mid.mean() - upper.mean()), top + gh / 2, gh))
+        for a, sa, ya, ha in arcs:
+            for c, sc, yc, hc in arcs:
+                if sa != -1 or sc != 1 or c - a < 0.55 * min(ha, hc) or abs(ya - yc) > 0.2 * ha:
+                    continue
+                for i, (xx, yy, ww, hh, area) in enumerate(stats[1:], 1):
+                    cx, cy = centers[i]
+                    if (
+                        abs(cx - (a + c) / 2) < 0.19 * (c - a)
+                        and abs(cy - (ya + yc) / 2) < 0.2 * ha
+                        and 0.1 * ha < min(ww, hh)
+                        and max(ww, hh) < 0.48 * ha
+                        and area >= 0.52 * ww * hh
+                    ):
+                        return True
+    return None
+
+
+def isolated_mark(image, box):
+    """A small standalone glyph or fraction bar has no lead leaving its body."""
+    x, y, r, b = map(int, box)
+    h, w = image.shape[:2]
+    size = max(r - x, b - y)
+    if size < 3 or min(x, y, w - r, h - b) < 5:
+        return False
+    margin = max(5, round(size * 0.55))
+    left, top = max(0, x - margin), max(0, y - margin)
+    ink = _ink(image[top : min(h, b + margin + 1), left : min(w, r + margin + 1)])
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(ink)
+    # A fraction bar can share its detector box with the tip of a digit. The
+    # digit then reaches the crop boundary even though the bar has no leads.
+    cx, cy = (x + r) / 2 - left, (y + b) / 2 - top
+    for a, t, ww, hh, _ in stats[1:]:
+        if not (
+            a <= cx <= a + ww
+            and abs(t + hh / 2 - cy) <= max(2, (b - y) * 0.3)
+            and ww >= 2.5 * hh
+            and x - left - 1 <= a
+            and a + ww <= r - left + 2
+        ):
+            continue
+        above = ink[max(0, t - ww) : max(0, t - 1), a : a + ww]
+        below = ink[t + hh + 1 : t + hh + ww + 1, a : a + ww]
+        if above.any() and below.any():
+            return True
+    parts = np.unique(labels[y - top : b - top + 1, x - left : r - left + 1])
+    for k in parts:
+        if not k:
+            continue
+        a, t, ww, hh, _ = stats[k]
+        if max(x - left - a, y - top - t, a + ww - (r - left), t + hh - (b - top)) >= margin * 0.70:
+            return False
+    return True
+
+
+def repeated_resistors(image, boxes):
+    """Match a printed resistor against the same typeface elsewhere on the page."""
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    ink = _ink(image)
+    matched = []
+    for _, box in sorted(boxes, key=lambda row: -row[0])[:12]:
+        x, y, r, b = [int(round(v)) for v in box]
+        width, height = r - x, b - y
+        if min(width, height) < 5 or max(width, height) < 13:
+            continue
+        if not (
+            _lead_pair(ink, (x, y, width, height), False)
+            or _lead_pair(ink, (x, y, width, height), True)
+        ):
+            continue
+        pattern = gray[y:b, x:r]
+        if not pattern.size or pattern.std() < 18:
+            continue
+        scores = cv2.matchTemplate(gray, pattern, cv2.TM_CCOEFF_NORMED)
+        peaks = (scores >= 0.84) & (scores >= cv2.dilate(scores, np.ones((5, 5), np.uint8)))
+        for top, left in np.argwhere(peaks):
+            if (left == x and top == y) or any(
+                abs(left - a) < width * 0.65 and abs(top - t) < height * 0.65
+                for a, t, _, _ in matched
+            ):
+                continue
+            if _lead_pair(ink, (left, top, width, height), False) or _lead_pair(
+                ink, (left, top, width, height), True
+            ):
+                matched.append([int(left), int(top), int(left + width), int(top + height)])
+    return matched

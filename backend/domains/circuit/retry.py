@@ -41,7 +41,7 @@ def recover(image, components, annotations, detector, check=lambda: None):
             new.bbox = tuple(v + (x if k % 2 == 0 else y) for k, v in enumerate(new.bbox))
             # A lower-threshold crop must not reinsert a contradictory class
             # over a plate symbol already resolved on the full page.
-            if any((new.type == old.type or old.type in {"ammeter", "voltmeter"} or {new.type, old.type} <= {"dc_source", "capacitor", "battery"})
+            if any((new.type == old.type or old.type in {"ammeter", "voltmeter", "galvanometer"} or {new.type, old.type} <= {"dc_source", "capacitor", "battery"})
                    and iou(new.bbox, old.bbox) > 0.4 for old in result):
                 continue
             new.id = "retry." + str(len(result)) + "." + new.id

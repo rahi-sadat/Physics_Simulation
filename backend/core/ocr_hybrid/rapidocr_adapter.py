@@ -104,6 +104,17 @@ class RapidOCRAdapter:
         keys = model_file(keys, "rec_keys_path") if keys else None
         return local_engine(*paths, keys, thread_count())
 
+    def recognize_line(self, image):
+        # A known label rectangle needs recognition only. A second text
+        # detector can merge the adjacent resistor into the line again.
+        crop = cv2.copyMakeBorder(image, 4, 4, 4, 4, cv2.BORDER_CONSTANT, value=(255, 255, 255))
+        output = self.get_engine()(crop, use_det=False, use_cls=False, use_rec=True)
+        h, w = image.shape[:2]
+        return [
+            record(text, [(0, 0), (w, 0), (w, h), (0, h)], score, self.name)
+            for text, score in zip(output.txts or (), output.scores or ())
+        ]
+
     def extract(self, image, run, components=None):
         if not run.available():
             return []

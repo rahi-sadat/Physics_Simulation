@@ -65,6 +65,29 @@ def refine_terminals(binary, components):
             continue
         center = np.array([(x + right) / 2, (y + bottom) / 2])
         original = np.array(c.terminals[1].xy) - np.array(c.terminals[0].xy)
+        if c.type in {"ammeter", "voltmeter", "galvanometer"} or getattr(
+            c, "_measured_contacts", False
+        ):
+            # Text beside a meter can resemble another lead. Its measured face
+            # and external leads already determine its terminals.
+            masks.append(
+                np.array([(x, y), (right, y), (right, bottom), (x, bottom)])
+                .round()
+                .astype(np.int32)
+            )
+            continue
+        if c.type == "resistor" and min(abs(original)) > 0.28 * np.linalg.norm(original):
+            length = np.linalg.norm(original)
+            axis = original / length
+            normal = np.array([-axis[1], axis[0]])
+            a, b = (np.array(t.xy) for t in c.terminals)
+            pad = min(length * 0.19, max(4, min(right - x, bottom - y) * 0.23))
+            masks.append(
+                np.array([a - normal * pad, b - normal * pad, b + normal * pad, a + normal * pad])
+                .round()
+                .astype(np.int32)
+            )
+            continue
         angle = math.atan2(original[1], original[0]) if np.linalg.norm(original) else 0.0
         candidates = [angle, 0.0, math.pi / 4, math.pi / 2, 3 * math.pi / 4]
         # A symbol drawn at an arbitrary slant (a resistor on a diagonal branch): its

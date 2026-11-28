@@ -35,7 +35,7 @@ def _worker_main(connection, engine_name, config):
             engine = BanglaAdapter(config.get("bangla"), reader=reader)
         connection.send(("ready", None))
         while True:
-            image, boxes, deadline = connection.recv()
+            image, boxes, deadline, *operations = connection.recv()
             components = [SimpleNamespace(bbox=box) for box in boxes] if boxes else None
             diagnostics = {}
             run = Run(
@@ -45,7 +45,11 @@ def _worker_main(connection, engine_name, config):
                 publish=lambda rows: connection.send(("partial", rows)),
             )
             try:
-                readings = engine.extract(image, run, components)
+                readings = (
+                    engine.recognize_line(image)
+                    if operations == ["line"]
+                    else engine.extract(image, run, components)
+                )
                 connection.send(("done", (readings, diagnostics)))
             except Exception as exc:
                 connection.send(("error", f"{type(exc).__name__}: {exc}"))
@@ -162,7 +166,7 @@ class OCRWorker:
         )
         self.rewarming.start()
 
-    def extract(self, image, components, run):
+    def extract(self, image, components, run, *, line=False):
         readings = []
         acquired = False
         try:
@@ -175,7 +179,8 @@ class OCRWorker:
                 run.diagnostics.setdefault("engine_timeouts", []).append(self.name)
                 return readings
             boxes = [tuple(c.bbox) for c in components] if components else []
-            self.connection.send((image, boxes, run.deadline))
+            message = (image, boxes, run.deadline)
+            self.connection.send((*message, "line") if line else message)
             while True:
                 status, data = self._receive(run.deadline, run.check)
                 if status == "partial":
@@ -267,6 +272,9 @@ atexit.register(close_workers)
 class WorkerAdapter:
     def __init__(self, name, config):
         self.name, self.config = name, config
+
+    def recognize_line(self, image, run):
+        return worker_for(self.name, self.config).extract(image, None, run, line=True)
 
     def extract(self, image, run, components=None):
         worker = worker_for(self.name, self.config)

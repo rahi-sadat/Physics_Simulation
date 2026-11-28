@@ -17,6 +17,83 @@ from .wire_geometry import (
 from .wire_repair import prune_spurs, separate_crossings, repair_gaps
 
 
+def wire_groups(adj):
+    membership = {}
+    groups = []
+    for p in sorted(adj):
+        if p in membership:
+            continue
+        group = []
+        stack = [p]
+        index = len(groups)
+        while stack:
+            q = stack.pop()
+            if q in membership:
+                continue
+            membership[q] = index
+            group.append(q)
+            stack.extend(adj[q])
+        groups.append(group)
+    return membership, groups
+
+
+def parallel_junctions(components, separated, membership, candidates, width, short_side):
+    """Resolve an undotted rail only with evidence of adjacent parallel branches.
+
+    A middle branch running between two rails can visually cross both rails.
+    Its siblings then form an isolated loop, or touch the circuit at one end.
+    Require two outer branches with identical nets and a middle branch joining
+    the corresponding crossing sites. An ordinary wire crossover stays split.
+    """
+    if not separated:
+        return []
+    branches = []
+    for part in components:
+        if part.type not in {"resistor", "rheostat", "lamp"}:
+            continue
+        a, b = part.terminals
+        tolerance = min(50, max(12, min(40, short_side * 0.04), math.dist(a.xy, b.xy) * 0.6))
+        hits = [
+            terminal_hit(t, other, candidates, tolerance, width) for t, other in ((a, b), (b, a))
+        ]
+        if all(hits):
+            ends = [np.array(hit[0], dtype=float) for hit in hits]
+            nets = tuple(membership[hit[0]] for hit in hits)
+            if nets[0] != nets[1]:
+                branches.append((nets, ends))
+    result = set()
+    for nets, ends in branches:
+        delta = ends[1] - ends[0]
+        length = max(1.0, np.linalg.norm(delta))
+        axis = delta / length
+        normal = np.array([-axis[1], axis[0]])
+        sides = []
+        for i in (0, 1):
+            options = [(nets[i], None)]
+            for split in separated:
+                a, b, _ = split
+                groups = (membership[a], membership[b])
+                if nets[i] not in groups or groups[0] == groups[1]:
+                    continue
+                offset = (np.array(a) + b) / 2 - ends[i]
+                if abs(offset @ normal) > max(5, width * 3) or (offset @ axis) * (2 * i - 1) < -3:
+                    continue
+                options.append((groups[1 - groups.index(nets[i])], split))
+            sides.append(options)
+        for left, first in sides[0]:
+            for right, second in sides[1]:
+                if not (first or second) or left == right:
+                    continue
+                offsets = [
+                    ((a + b) / 2 - ends[0]) @ normal
+                    for nodes, (a, b) in branches
+                    if set(nodes) == {left, right}
+                ]
+                if offsets and min(offsets) < -width * 2 and max(offsets) > width * 2:
+                    result.update(site for site in (first, second) if site is not None)
+    return sorted(result)
+
+
 def prepare_trace(
     image,
     components,
@@ -31,9 +108,10 @@ def prepare_trace(
     binary = binary_image(image, alternative)
     h, w = binary.shape
     width = stroke_width(binary)
-    from .annotations import dashed_mask
+    from .annotations import dashed_mask, preserve_terminal_leads
 
     annotation_mask = dashed_mask(binary)
+    preserve_terminal_leads(binary, annotation_mask, components, width)
     binary[annotation_mask > 0] = 0
     if handwritten:
         binary = (cv2.GaussianBlur(binary, (3, 3), 0.5) > 80).astype(np.uint8) * 255
@@ -52,10 +130,13 @@ def prepare_trace(
             # Keep connected strokes spanning the body; a nearby separate
             # glyph in the same detector box can still be erased normally.
             count, labels, stats, _ = cv2.connectedComponentsWithStats(saved)
-            spanning = np.flatnonzero(
-                (stats[1:, cv2.CC_STAT_WIDTH] >= 0.70 * (right - x))
-                | (stats[1:, cv2.CC_STAT_HEIGHT] >= 0.70 * (bottom - y))
-            ) + 1
+            spanning = (
+                np.flatnonzero(
+                    (stats[1:, cv2.CC_STAT_WIDTH] >= 0.70 * (right - x))
+                    | (stats[1:, cv2.CC_STAT_HEIGHT] >= 0.70 * (bottom - y))
+                )
+                + 1
+            )
             body_ink = np.where(np.isin(labels, spanning), saved, 0) if count > 1 else saved
             bodies.append([x, y, right, bottom, saved, False, body_ink])
 
@@ -67,9 +148,13 @@ def prepare_trace(
             if ix * iy >= 0.5 * (right - x) * (bottom - y):
                 body[5] = True
 
+    # Keep the actual winding wire under a padded OCR box. A serif or digit
+    # confined to the box cannot extend across the surrounding circuit.
+    _, ink_ids, ink_stats, _ = cv2.connectedComponentsWithStats(binary)
+    original = binary.copy()
     for item in [*texts, *annotations]:
         check()
-        if item.get("type") == "junction":
+        if item.get("type") in {"junction", "arrow"}:
             continue
         if "text" in item:
             if item.get("wire_overlap") and item.get("outcome") != "assigned":
@@ -80,6 +165,21 @@ def prepare_trace(
             if parsed is None or (parsed["number"] is None and not parsed["label"]):
                 continue
         erase_label_preserving_wires(binary, item["bbox"], width)
+        if "text" in item:
+            x, y, r, b = [int(v) for v in item["bbox"]]
+            x, r = max(0, x), min(w, r + 1)
+            y, b = max(0, y), min(h, b + 1)
+            if x < r and y < b:
+                ids = ink_ids[y:b, x:r]
+                keep = []
+                for k in np.unique(ids):
+                    if not k:
+                        continue
+                    ix, iy, iw, ih, _ = ink_stats[k]
+                    extent = np.array([x - ix, ix + iw - r, y - iy, iy + ih - b])
+                    if np.count_nonzero(extent > max(5, 3 * width)) >= 2:
+                        keep.append(k)
+                np.copyto(binary[y:b, x:r], original[y:b, x:r], where=np.isin(ids, keep))
         swallowed(item["bbox"])
     for x, y, right, bottom, saved, restore, body_ink in bodies:
         region = binary[y:bottom, x:right]
@@ -107,33 +207,28 @@ def prepare_trace(
                     continue
                 adj[(x, y)].add(q)
     prune_spurs(adj, width, components)
-    warnings = separate_crossings(adj, binary, annotations, width)
+    separated = []
+    warnings = separate_crossings(adj, binary, annotations, width, separated)
     repairs, ghosts = repair_gaps(
         adj, components, annotation_mask, width, handwritten, repair, check
     )
     warnings += repairs
-    membership = {}
-    groups = []
-    for p in sorted(adj):
-        if p in membership:
-            continue
-        group = []
-        stack = [p]
-        index = len(groups)
-        while stack:
-            q = stack.pop()
-            if q in membership:
-                continue
-            membership[q] = index
-            group.append(q)
-            stack.extend(adj[q])
-        groups.append(group)
+    membership, groups = wire_groups(adj)
+    candidates = np.array(sorted(adj), dtype=float).reshape(-1, 2)
+    joined = parallel_junctions(components, separated, membership, candidates, width, min(w, h))
+    if joined:
+        for a, b, ref in joined:
+            adj[a].add(b)
+            adj[b].add(a)
+            warnings.remove(("ambiguous_crossing", ref))
+            warnings.append(("inferred_junction", ref))
+        membership, groups = wire_groups(adj)
     return {
         "adj": adj,
         "membership": membership,
         "groups": groups,
         "warnings": warnings,
-        "candidates": np.array(sorted(adj), dtype=float).reshape(-1, 2),
+        "candidates": candidates,
         "shape": (h, w),
         "stroke_width": width,
         "ghosts": ghosts,
