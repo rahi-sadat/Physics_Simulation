@@ -140,6 +140,28 @@ def test_layout_blank_page():
     assert layout(image) == [[0, 0, 300, 300]]
 
 
+def test_printed_circuit_crop_preserves_network_and_ignores_exercise_frame():
+    from backend.page.circuit_region import circuit_region
+
+    image = np.full((950, 650, 3), 255, np.uint8)
+    black = (15, 15, 15)
+    cv2.rectangle(image, (30, 190), (615, 720), black, 2)
+    cv2.putText(image, "Question 3", (55, 237), cv2.FONT_HERSHEY_SIMPLEX, 1, black, 2)
+
+    def network(y):
+        cv2.rectangle(image, (150, y), (470, y + 120), black, 2)
+        for offset in (30, 60, 90):
+            cv2.line(image, (150, y + offset), (470, y + offset), black, 2)
+
+    network(310)
+    region = (0, 150, 650, 760)
+    x, y, r, b = circuit_region(image, region)
+    assert 30 < x < 150 and 237 < y < 310
+    assert 470 < r < 615 and 430 < b < 550
+    network(555)
+    assert circuit_region(image, region) is None
+
+
 @pytest.fixture()
 def client():
     from backend.app.server import app
@@ -163,6 +185,27 @@ def test_doc_upload_pages_and_crop(client):
 def test_doc_rejects_garbage(client):
     response = client.post("/api/doc", files={"image": ("x.png", b"not an image", "image/png")})
     assert response.status_code == 415
+
+
+def test_camera_circuit_keeps_native_crop_and_serves_aligned_analysis_copy(client, monkeypatch):
+    image = np.full((1400, 920, 3), 225, np.uint8)
+    cv2.line(image, (200, 420), (500, 420), (10, 10, 10), 7)
+    x, y, r, b = (140, 260, 700, 650)
+    candidate = {"id": "f1", "bbox": [x, y, r, b], "domain": "circuit", "printed_circuit_crop": True}
+    monkeypatch.setattr("backend.page.router.find_figures", lambda page: [candidate])
+    data = cv2.imencode(".png", image)[1].tobytes()
+    doc = client.post("/api/doc", files={"image": ("page.png", data, "image/png")}).json()
+    figure = client.post(f"/api/doc/{doc['doc_id']}/page/0/figures").json()["figures"][0]
+
+    def fetch(url):
+        return cv2.imdecode(np.frombuffer(client.get(url).content, np.uint8), cv2.IMREAD_GRAYSCALE)
+
+    original, sample = fetch(figure["crop_url"]), fetch(figure["analysis_url"])
+    assert original.shape == (b - y, r - x)
+    assert sample.shape[1] < original.shape[1]
+    sx, sy = sample.shape[1] / original.shape[1], sample.shape[0] / original.shape[0]
+    assert abs(sx - sy) < 0.005
+    assert sample[round((420 - y) * sy), round((380 - x) * sx)] < 40
 
 
 def test_phone_session_upload_and_inbox(client):

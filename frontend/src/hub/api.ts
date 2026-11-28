@@ -22,6 +22,7 @@ export interface Figure {
   scores: Record<string, number>;
   objects: Record<string, number>;
   crop_url: string;
+  analysis_url?: string;
 }
 
 async function json<T>(response: Response): Promise<T> {

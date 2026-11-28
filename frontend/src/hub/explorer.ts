@@ -422,7 +422,10 @@ export class Explorer {
     frame.height = String(sim.frameSize.height);
     frame.style.width = sim.frameSize.width + "px";
     frame.style.height = sim.frameSize.height + "px";
-    frame.src = domainUrl(sim.domain, sim.fig.crop_url, `${sim.fig.id}.png`);
+    const source = sim.domain === "circuit" && sim.fig.analysis_url
+      ? sim.fig.analysis_url
+      : sim.fig.crop_url;
+    frame.src = domainUrl(sim.domain, source, `${sim.fig.id}.png`);
     sim.frame = frame;
     this.layer.prepend(frame);
     this.layout();

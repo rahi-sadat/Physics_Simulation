@@ -17,6 +17,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from .circuit_region import circuit_region, printed_circuit_sample
+
 
 ROOT = Path(__file__).resolve().parents[2]
 _lock = threading.RLock()
@@ -25,7 +27,7 @@ _models: dict = {}
 # Class weights: core objects decide the domain; generic marks barely count.
 WEIGHTS = {
     "circuit": {"resistor": 1.0, "voltage_source": 1.2, "capacitor": 1.0, "switch": 0.8,
-                "ammeter": 1.0, "voltmeter": 1.0},
+                "ammeter": 1.0, "galvanometer": 1.0, "voltmeter": 1.0},
     "optics": {
         "convex_lens": 1.4,
         "concave_lens": 1.4,
@@ -477,6 +479,23 @@ def find_figures(page, check=lambda: None):
         for i, (x0, y0, x1, y1) in enumerate(layout(image, texts)):
             check()
             routed = route(image[y0:y1, x0:x1])
+            if routed["domain"] == "circuit":
+                refined = circuit_region(image, (x0, y0, x1, y1))
+                if refined is not None:
+                    a, t, c, d = refined
+                    # Route at the same print scale used by the circuit reader.
+                    original = page[int(t / k) : round(d / k), int(a / k) : round(c / k)]
+                    sample = printed_circuit_sample(original, H)
+                    confirmed = route(sample)
+                    if confirmed["domain"] == "circuit" and len(confirmed["detections"]) >= 2:
+                        sx, sy = (c - a) / sample.shape[1], (d - t) / sample.shape[0]
+                        for detection in confirmed["detections"]:
+                            detection["bbox"] = [
+                                v * s for v, s in zip(detection["bbox"], (sx, sy, sx, sy))
+                            ]
+                        confirmed["printed_circuit_crop"] = True
+                        routed = confirmed
+                        x0, y0, x1, y1 = refined
             if (
                 routed["domain"] == "mechanics"
                 and not ({"pivot", "rope", "rod", "bob"} & routed["objects"].keys())

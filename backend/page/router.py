@@ -12,6 +12,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import Response
 
 from ..core.preprocess import MAX_BYTES
+from .circuit_region import printed_circuit_sample
 from .figures import find_figures
 from .store import decode_pages, store
 
@@ -87,6 +88,8 @@ async def page_figures(doc_id: str, index: int):
             figures = find_figures(_page_image(doc, index))
             for f in figures:
                 f["crop_url"] = f"/api/doc/{doc_id}/page/{index}/figure/{f['id']}.png"
+                if f.get("printed_circuit_crop"):
+                    f["analysis_url"] = f["crop_url"] + "?analysis=true"
                 f["seconds"] = round(time.perf_counter() - started, 2)
             doc["figures"][index] = figures
             return figures
@@ -96,14 +99,18 @@ async def page_figures(doc_id: str, index: int):
 
 
 @router.get("/api/doc/{doc_id}/page/{index}/figure/{figure_id}.png")
-def figure_png(doc_id: str, index: int, figure_id: str):
+def figure_png(doc_id: str, index: int, figure_id: str, analysis: bool = False):
     doc = _doc(doc_id)
     figures = doc["figures"].get(index) or []
     figure = next((f for f in figures if f["id"] == figure_id), None)
     if figure is None:
         raise HTTPException(404, detail={"code": "unknown_figure"})
     x0, y0, x1, y1 = figure["bbox"]
-    ok, png = cv2.imencode(".png", _page_image(doc, index)[y0:y1, x0:x1])
+    page = _page_image(doc, index)
+    crop = page[y0:y1, x0:x1]
+    if analysis and figure.get("printed_circuit_crop"):
+        crop = printed_circuit_sample(crop, page.shape[0])
+    ok, png = cv2.imencode(".png", crop)
     if not ok:
         raise HTTPException(500, detail={"code": "encode_failed"})
     return Response(png.tobytes(), media_type="image/png",
