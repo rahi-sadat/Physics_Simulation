@@ -224,6 +224,7 @@ def analyze_image(
 
             recovered, extra = recover(image, components, annotations, detect, check=recovery_check)
             if len(recovered) > len(components):
+                refine_from_labels(image, recovered, texts)
                 associate(recovered, texts, weight=1.8)
                 report("wires")
                 recovered_diagnostics = {}

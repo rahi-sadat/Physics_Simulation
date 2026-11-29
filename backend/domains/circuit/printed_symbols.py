@@ -104,6 +104,31 @@ def _read_glyph(face):
         return winner
 
 
+def standalone_letter(image, box):
+    """Check the proposed body itself even if a separate wire enters the padded box."""
+    x, y, r, b = map(round, box)
+    w, h = r - x, b - y
+    if min(w, h) < 4 or max(w, h) > 2 * min(w, h):
+        return False
+    pad = max(4, round(max(w, h) * 0.5))
+    left, top = max(0, x - pad), max(0, y - pad)
+    patch = image[top : b + pad + 1, left : r + pad + 1]
+    if not patch.size:
+        return False
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(_ink(patch))
+    for i, (a, t, ww, hh, _) in enumerate(stats[1:], 1):
+        if (
+            abs(left + a + ww / 2 - (x + r) / 2) > 0.30 * w
+            or abs(top + t + hh / 2 - (y + b) / 2) > 0.30 * h
+        ):
+            continue
+        if 0.50 * w <= ww <= 1.25 * w and 0.55 * h <= hh <= 1.25 * h:
+            glyph = (labels == i).astype(np.uint8) * 255
+            if _read_glyph(glyph) in {"A", "V", "G", "H", "Y", "C"}:
+                return True
+    return False
+
+
 def meter_mark(image, bounds):
     inside = meter_letter(image, bounds)
     if inside:
@@ -170,8 +195,8 @@ def outlined_symbols(image):
     return result
 
 
-def wired_dot(image, box):
-    """A filled junction dot has at least three rays of ink outside its body."""
+def wired_dot(image, box, include_inline=False):
+    """Recognize a filled wire junction or a marked point on a straight lead."""
     x, y, r, b = box
     radius = (r - x + b - y) / 4
     if radius < 2 or min(r - x, b - y) < 0.65 * max(r - x, b - y):
@@ -198,7 +223,8 @@ def wired_dot(image, box):
     probes = np.zeros_like(valid)
     probes[valid] = ink[py[valid], px[valid]] > 0
     arms = probes.mean(axis=1) >= 0.75
-    return np.count_nonzero(arms & ~np.roll(arms, 1)) >= 3
+    rays = np.count_nonzero(arms & ~np.roll(arms, 1))
+    return rays >= 3 or (include_inline and rays == 2 and np.any(arms & np.roll(arms,32)))
 
 
 def plate_evidence(image, bbox):
@@ -334,6 +360,21 @@ def refine_from_labels(image, components, texts):
                 ]
         if marker in {"A", "V", "G"}:
             letters.append((marker, box))
+        if re.fullmatch(r"[A-Z]", marker):
+            # A nearby wire can enter the detector's padded box. Test the
+            # actual text body for leads before accepting a resistor on it.
+            for c in list(components):
+                if c.type != "resistor":
+                    continue
+                x, y, r, b = c.bbox
+                a, t, u, v = box
+                overlap = max(0, min(r, u) - max(x, a)) * max(0, min(b, v) - max(y, t))
+                if (
+                    overlap >= 0.59 * (r - x) * (b - y)
+                    and overlap >= 0.54 * (u - a) * (v - t)
+                    and isolated_mark(image, box)
+                ):
+                    components.remove(c)
         value = parse_item(item)
         if (
             not value
@@ -497,6 +538,27 @@ def open_contacts(image):
 
 
 def direction_arrow(image, bbox):
+    x, y, r, b = bbox
+    if _arrow_fins(image, bbox):
+        return True
+    # At textbook scale a one-pixel shift can crop a fin or move a Hough
+    # segment onto the shaft edge. Recheck with a stroke-sized margin.
+    size = max(r - x, b - y)
+    if not 6 <= size <= min(image.shape[:2]) * 0.18:
+        return False
+    pad = max(1, round(0.08 * size))
+    return _arrow_fins(
+        image,
+        (
+            max(0, x - pad),
+            max(0, y - pad),
+            min(image.shape[1] - 1, r + pad),
+            min(image.shape[0] - 1, b + pad),
+        ),
+    )
+
+
+def _arrow_fins(image, bbox):
     """A continuous shaft with two sloping fins meeting on the same side."""
     x, y, r, b = [int(round(z)) for z in bbox]
     size = max(r - x, b - y)
@@ -527,6 +589,14 @@ def direction_arrow(image, bbox):
         points = np.stack((ix + x - left, iy + y - top), axis=1) - [x1, y1]
         along = points @ unit
         side = points @ normal
+        # Hough often returns an edge of a thick shaft. Estimate its centre
+        # from the portions on both sides of the proposed arrowhead.
+        oy, ox = np.nonzero(ink)
+        outside = np.column_stack((ox, oy)) - center
+        across = outside @ normal
+        sample = (np.abs(outside @ unit) > extent + 1) & (np.abs(across) <= max(2.5, 0.19 * size))
+        if sample.sum() >= 4:
+            side -= np.median(across[sample]) + (center - [x1,y1]) @ normal
         thickness = max(1.3, min(3, size * 0.09))
         slopes = []
         for sign in (-1, 1):
@@ -535,7 +605,7 @@ def direction_arrow(image, bbox):
                 break
             a = along[mask]
             v = sign * side[mask]
-            if np.ptp(v) < 1.6 or np.ptp(a) < 2.4 or np.ptp(a) > extent * 1.55:
+            if np.ptp(v) < 1.6 or np.ptp(a) < 2.4 or np.ptp(a) > extent * 2.05:
                 break
             if np.std(a) < 1e-5 or np.std(v) < 1e-5:
                 break
@@ -607,13 +677,15 @@ def separated_cells(image):
 
 
 def plug_key(image, bbox):
-    """Recognize a plugged contact from two opposed arcs and an inserted dot."""
+    """Return contact state for opposed arcs, or None for a different symbol."""
     x, y, r, b = map(int, bbox)
+    if min(r - x, b - y) < 4 or max(r - x, b - y) > 2.8 * min(r - x, b - y):
+        return None
     h, w = image.shape[:2]
     ink = _ink(image[max(0, y - 2) : min(h, b + 3), max(0, x - 2) : min(w, r + 3)])
     if min(ink.shape) < 7:
         return None
-    for face in (ink, ink.T):
+    for face in (ink, np.rot90(ink), np.rot90(ink, 3)):
         _, labels, stats, centers = cv2.connectedComponentsWithStats(face)
         height, width = face.shape
         arcs = []
@@ -638,8 +710,17 @@ def plug_key(image, bbox):
             for c, sc, yc, hc in arcs:
                 if sa != -1 or sc != 1 or c - a < 0.55 * min(ha, hc) or abs(ya - yc) > 0.2 * ha:
                     continue
+                if (
+                    c - a < 0.38 * width
+                    or c - a > 2.5 * max(ha, hc)
+                    or min(ha, hc) < 0.70 * max(ha, hc)
+                ):
+                    continue
+                interior = []
                 for i, (xx, yy, ww, hh, area) in enumerate(stats[1:], 1):
                     cx, cy = centers[i]
+                    if a + 0.12 * (c - a) < cx < c - 0.12 * (c - a) and abs(cy - ya) < ha / 2:
+                        interior.append(i)
                     if (
                         abs(cx - (a + c) / 2) < 0.19 * (c - a)
                         and abs(cy - (ya + yc) / 2) < 0.2 * ha
@@ -648,7 +729,83 @@ def plug_key(image, bbox):
                         and area >= 0.52 * ww * hh
                     ):
                         return True
+                if not interior:
+                    return False
+                if len(interior) == 1:
+                    glyph = _glyph_bitmap((labels == interior[0]).astype(np.uint8) * 255)
+                    scores = [
+                        (
+                            np.count_nonzero(glyph & template) / np.count_nonzero(glyph | template),
+                            letter,
+                        )
+                        for letter, template in _key_letters()
+                    ]
+                    if max(scores)[1].lower() == "k" and max(scores)[0] >= 0.55:
+                        # A printed K identifies the key. A separated pair of
+                        # contacts without a visible plug starts open.
+                        return False
     return None
+
+
+@lru_cache(maxsize=1)
+def _key_letters():
+    templates = list(_letters())
+    from PIL import Image, ImageDraw, ImageFont
+
+    for name in ("times.ttf", "DejaVuSerif.ttf", "DejaVuSans.ttf"):
+        try:
+            font = ImageFont.truetype(name, 24)
+        except OSError:
+            continue
+        for letter in "kK":
+            tile = Image.new("L", (48, 48))
+            ImageDraw.Draw(tile).text((4, 2), letter, font=font, fill=255)
+            templates.append((letter, _glyph_bitmap(np.asarray(tile))))
+    return templates
+
+
+def printed_keys(image):
+    """Search gaps between aligned printed leads even without a detector proposal."""
+    ink = _ink(image)
+    for vertical, face in ((False, ink), (True, ink.T)):
+        minimum = max(7, round(min(face.shape) * 0.022))
+        lines = cv2.morphologyEx(face, cv2.MORPH_OPEN, np.ones((1, minimum), np.uint8))
+        _, _, stats, _ = cv2.connectedComponentsWithStats(lines)
+        leads = sorted(
+            (x, y + h // 2, x + w, h) for x, y, w, h, _ in stats[1:] if w >= minimum and w >= 3 * h
+        )
+        for i, (left, cy, end, thick) in enumerate(leads):
+            for start, oy, right, other_thick in leads[i + 1 :]:
+                gap = start - end
+                if gap > max(34, min(max(face.shape) * 0.22, min(face.shape) * 0.52)):
+                    break
+                if gap < 7 or abs(oy - cy) > max(2, thick, other_thick):
+                    continue
+                # Use the lead tips to locate the gap. Trim projecting leads
+                # from the midline while retaining each curved contact body.
+                mid = (cy + oy) // 2
+                pad = max(4, round(0.66 * gap))
+                x = max(0, end - 2)
+                r = min(face.shape[1], start + 2)
+                y = max(0, mid - pad)
+                b = min(face.shape[0], mid + pad + 1)
+                patch = face[y:b, x:r].copy()
+                _, _, parts, _ = cv2.connectedComponentsWithStats(patch)
+                band = max(3, thick, other_thick)
+                crossing = [
+                    (top, top + h)
+                    for _, top, w, h, _ in parts[1:]
+                    if y + top <= mid + band
+                    and y + top + h >= mid - band
+                    and h >= 5
+                    and h > 1.35 * w
+                ]
+                if len(crossing) < 2:
+                    continue
+                y0, y1 = y + min(v[0] for v in crossing), y + max(v[1] for v in crossing)
+                bounds = tuple(map(int, (x, y0, r, y1) if not vertical else (y0, x, y1, r)))
+                if plug_key(image, bounds) is not None:
+                    yield bounds, vertical
 
 
 def isolated_mark(image, box):

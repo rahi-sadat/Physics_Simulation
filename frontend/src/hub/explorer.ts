@@ -243,6 +243,11 @@ export class Explorer {
     scan.remove();
     const secs = ((performance.now() - started) / 1000).toFixed(1) + " s";
     this.step("find", "done", secs);
+    if (!figures.length) {
+      this.note.hidden = false;
+      this.note.textContent = "No diagram detected on this page.";
+      return;
+    }
     this.step("route", "done", `${figures.filter((f) => f.domain !== "unknown").length}/${figures.length}`);
     this.sims = figures.map((fig) => this.makeSim(fig));
     this.sims.forEach((s, i) =>

@@ -18,6 +18,115 @@ def tangent(adj, point, steps=6):
     return delta / max(1e-9, np.linalg.norm(delta))
 
 
+def prune_arrowheads(adj, width, components, side):
+    """Remove paired dead-end fins only where a continuous shaft passes their tip."""
+    limit = max(9, min(42, side * 0.085), 5 * width)
+    terminals = [t.xy for c in components for t in c.terminals]
+    fins = []
+    for tip, neighbors in adj.items():
+        if len(neighbors) != 1 or any(math.dist(tip, t) <= max(3, 2 * width) for t in terminals):
+            continue
+        path = [tip]
+        prev, node = tip, next(iter(neighbors))
+        while len(adj[node]) == 2 and len(path) <= limit:
+            path.append(node)
+            prev, node = node, next(iter(adj[node] - {prev}))
+        if len(adj[node]) >= 3 and 3 <= len(path) <= limit:
+            fins.append((node, path))
+    remove = set()
+    for i, (p, first) in enumerate(fins):
+        for q, second in fins[i + 1 :]:
+            if math.dist(p, q) > max(6, 4 * width, 0.65 * min(len(first), len(second))) or min(
+                len(first), len(second)
+            ) < 0.4 * max(len(first), len(second)):
+                continue
+            v, w = np.subtract(first[0], p), np.subtract(second[0], q)
+            bisector = v / np.linalg.norm(v) + w / np.linalg.norm(w)
+            mag = np.linalg.norm(bisector)
+            if not 0.85 < mag < 1.97:
+                continue
+            axis = bisector / mag
+            # Both directions along the shaft must continue beyond the fins.
+            center = (np.array(p) + q) / 2
+            reach = max(6, min(np.linalg.norm(v), np.linalg.norm(w)) * 1.3)
+            radius = (
+                max(np.linalg.norm(np.array(tip) - center) for tip in (first[0], second[0])) + 2
+            )
+            if any(np.linalg.norm(np.array(t) - center) <= radius + 2 for t in terminals):
+                continue
+            cx, cy = center
+            group = {
+                (x, y)
+                for x in range(math.floor(cx - radius), math.ceil(cx + radius) + 1)
+                for y in range(math.floor(cy - radius), math.ceil(cy + radius) + 1)
+                if (x, y) in adj and (x - cx) ** 2 + (y - cy) ** 2 <= radius**2
+            }
+            ports = {q for p0 in group for q in adj[p0] if q not in group}
+            if len(ports) == 2:
+                a, b = ports
+                ua, ub = a - center, b - center
+                alignment = np.dot(ua, ub) / max(1, np.linalg.norm(ua) * np.linalg.norm(ub))
+                if alignment < -0.90 and abs(axis @ ua) / np.linalg.norm(ua) > 0.78:
+                    # A diagonal head can leave a small cycle where its fins
+                    # meet the shaft. Replace that entire local trace.
+                    remove.update(group)
+                    adj[a].add(b)
+                    adj[b].add(a)
+                    continue
+            band = max(1.7, width)
+            shaft = True
+            for sign in (-1, 1):
+                for distance in np.linspace(0.42 * reach, reach, 4):
+                    x, y = np.rint(center + sign * distance * axis).astype(int)
+                    if not any(
+                        (x + dx, y + dy) in adj
+                        for dx in range(-math.ceil(band), math.ceil(band) + 1)
+                        for dy in range(-math.ceil(band), math.ceil(band) + 1)
+                    ):
+                        shaft = False
+                        break
+            if shaft:
+                remove.update(first)
+                remove.update(second)
+    for p in remove:
+        for q in adj[p] - remove:
+            adj[q].discard(p)
+    for p in remove:
+        del adj[p]
+
+
+def collapse_wire_dots(adj, binary, width):
+    """Contract the skeleton inside a filled circular junction to its ink center."""
+    radii = cv2.distanceTransform(binary, cv2.DIST_L2, 5)
+    peaks = (radii >= max(2.7, 1.38 * width)) & (
+        radii == cv2.dilate(radii, np.ones((5, 5), np.uint8))
+    )
+    _, _, stats, centers = cv2.connectedComponentsWithStats(peaks.astype(np.uint8))
+    for info, (cx, cy) in zip(stats[1:], centers[1:]):
+        x, y = round(cx), round(cy)
+        rad = float(radii[y, x])
+        if rad < 2.7 or max(info[2:4]) > rad or rad > 0.075 * min(binary.shape):
+            continue
+        extent = math.ceil(rad + 1)
+        group = {
+            (u, v)
+            for u in range(x - extent, x + extent + 1)
+            for v in range(y - extent, y + extent + 1)
+            if (u, v) in adj and math.hypot(u - x, v - y) <= rad + 0.8
+        }
+        ports = {q for p in group for q in adj[p] if q not in group}
+        if not 2 <= len(ports) <= 5:
+            continue
+        for p in group:
+            for q in adj[p] - group:
+                adj[q].discard(p)
+        for p in group:
+            del adj[p]
+        adj[x, y] = ports
+        for q in ports:
+            adj[q].add((x, y))
+
+
 def prune_spurs(adj, width, components):
     protected = [t.xy for c in components for t in c.terminals]
     for p in list(adj):

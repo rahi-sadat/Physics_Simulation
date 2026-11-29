@@ -14,7 +14,7 @@ from .wire_geometry import (
     erase_label_preserving_wires,
     terminal_hit,
 )
-from .wire_repair import prune_spurs, separate_crossings, repair_gaps
+from .wire_repair import prune_spurs, prune_arrowheads, collapse_wire_dots, separate_crossings, repair_gaps
 
 
 def wire_groups(adj):
@@ -206,9 +206,11 @@ def prepare_trace(
                 if dx and dy and ((x + dx, y) in pixels or (x, y + dy) in pixels):
                     continue
                 adj[(x, y)].add(q)
+    prune_arrowheads(adj, width, components, min(w,h))
     prune_spurs(adj, width, components)
     separated = []
     warnings = separate_crossings(adj, binary, annotations, width, separated)
+    collapse_wire_dots(adj, binary, width)
     repairs, ghosts = repair_gaps(
         adj, components, annotation_mask, width, handwritten, repair, check
     )

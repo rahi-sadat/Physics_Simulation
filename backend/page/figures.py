@@ -466,6 +466,56 @@ def route(crop, use_text=True):
     }
 
 
+def _drawing_ink(image, box, texts):
+    """Require geometric ink independent of OCR words and page margins."""
+    x, y, r, b = box
+    gray = cv2.cvtColor(image[y:b, x:r], cv2.COLOR_BGR2GRAY)
+    ink = _ink(gray)
+    for left, top, right, bottom in texts:
+        cv2.rectangle(ink, (int(left - x), int(top - y)), (int(right - x), int(bottom - y)), 0, -1)
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(ink)
+    length = max(13, min(65, min(gray.shape) * 0.16))
+    # A wire corner, arc, lens or closed body spans two axes. Isolated scan
+    # edges and repeated word-sized marks do not establish a diagram.
+    for index, (left, top, w, h, area) in enumerate(stats[1:], 1):
+        if max(w, h) < length or min(w, h) < max(5, 0.22 * length):
+            continue
+        if (
+            left <= 1 or top <= 1 or left + w >= ink.shape[1] - 1 or top + h >= ink.shape[0] - 1
+        ) and max(w, h) > 0.8 * max(ink.shape):
+            pad = max(2, int(min(w, h) * 0.07))
+            interior = labels[top + pad : top + h - pad, left + pad : left + w - pad]
+            if np.count_nonzero(interior == index) < 0.12 * area:
+                continue
+        if w > 4 * h and area > 0.55 * w * h:
+            continue
+        if min(w, h) >= 0.60 * length or max(w, h) >= 2.2 * length:
+            return True
+    return False
+
+
+def _include_adjacent_values(box, texts, shape):
+    x, y, r, b = box
+    width, height = r - x, b - y
+    out = list(box)
+    for left, top, right, bottom in texts:
+        tw, th = right - left, bottom - top
+        if tw > 0.40 * width or th > 0.16 * height or tw > 10 * max(1, th):
+            continue
+        dx, dy = max(0, x - right, left - r), max(0, y - bottom, top - b)
+        if dx > max(th, 0.065 * width) or dy > max(th, 0.075 * height) or (dx and dy):
+            continue
+        if max(x - left, right - r) > 0.16 * width or max(y - top, bottom - b) > 0.12 * height:
+            continue
+        out = [
+            min(out[0], int(left) - 2),
+            min(out[1], int(top) - 2),
+            max(out[2], math.ceil(right) + 2),
+            max(out[3], math.ceil(bottom) + 2),
+        ]
+    return max(0, out[0]), max(0, out[1]), min(shape[1], out[2]), min(shape[0], out[3])
+
+
 def find_figures(page, check=lambda: None):
     """Figures in full-page coordinates. Layout and routing run on a <=1800 px copy."""
     H, W = page.shape[:2]
@@ -478,10 +528,13 @@ def find_figures(page, check=lambda: None):
         page_arcs = None
         for i, (x0, y0, x1, y1) in enumerate(layout(image, texts)):
             check()
+            if not _drawing_ink(image, (x0, y0, x1, y1), texts):
+                continue
             routed = route(image[y0:y1, x0:x1])
             if routed["domain"] == "circuit":
                 refined = circuit_region(image, (x0, y0, x1, y1))
                 if refined is not None:
+                    refined = _include_adjacent_values(refined, texts, image.shape)
                     a, t, c, d = refined
                     # Route at the same print scale used by the circuit reader.
                     original = page[int(t / k) : round(d / k), int(a / k) : round(c / k)]
@@ -531,6 +584,13 @@ def find_figures(page, check=lambda: None):
                         )
                         routed = route(image[y0:y1, x0:x1])
                         break
+            if routed["domain"] == "circuit" and not routed.get("printed_circuit_crop"):
+                a, t, c, d = _include_adjacent_values((x0, y0, x1, y1), texts, image.shape)
+                for detection in routed["detections"]:
+                    detection["bbox"] = [
+                        v + s for v, s in zip(detection["bbox"], (x0 - a, y0 - t, x0 - a, y0 - t))
+                    ]
+                x0,y0,x1,y1 = a,t,c,d
             figures.append({"id": f"f{i + 1}", "bbox": [x0, y0, x1, y1], **routed})
     if any(f["domain"] != "unknown" for f in figures):
         figures = [
@@ -570,6 +630,28 @@ def _page_furniture(image, box, texts):
     remaining = cv2.countNonZero(ink)
     if before and remaining < 0.28 * before:
         return True
+    # Chapter dividers are often printed as a dark bar with a stippled end.
+    # Ignore this furniture only when it accounts for the remaining long ink.
+    dark = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV | cv2.THRESH_OTSU)[1]
+    _, _, st, _ = cv2.connectedComponentsWithStats(
+        cv2.morphologyEx(dark, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    )
+    bars = [
+        (a, t, ww, hh)
+        for a, t, ww, hh, area in st[1:]
+        if ww >= 0.50 * gray.shape[1] and ww > 4 * hh and area >= 0.58 * ww * hh
+    ]
+    if bars:
+        residual = ink.copy()
+        for a, t, ww, hh in bars:
+            cv2.rectangle(
+                residual, (max(0, a - ww // 5), max(0, t - 4)), (a + ww + 5, t + hh + 4), 0, -1
+            )
+        _, _, rest, _ = cv2.connectedComponentsWithStats(residual)
+        if not any(
+            ww > 0.26 * gray.shape[1] and hh > 0.10 * gray.shape[0] for _, _, ww, hh, _ in rest[1:]
+        ):
+            return True
     h, w = image.shape[:2]
     # Some scripts join letters along a headline. Repeated word-sized components
     # in shallow rows still identify prose when OCR misses the tilted line.

@@ -18,9 +18,12 @@ from .printed_symbols import (
     outlined_symbols,
     plate_evidence,
     plug_key,
+    printed_keys,
+    wired_dot,
     repeated_resistors,
     resistor_annotation,
     separated_cells,
+    standalone_letter,
 )
 from .zigzags import printed_zigzags
 
@@ -96,7 +99,25 @@ def resolve_boxes(image, boxes, outlines=None):
     boxes = [
         entry
         for entry in boxes
-        if not (entry[0] == "resistor" and resistor_annotation(image, entry[2], entry[1]))
+        if not (
+            entry[0] == "resistor"
+            and (
+                standalone_letter(image, entry[2])
+                or resistor_annotation(image, entry[2], entry[1])
+                or wired_dot(image, entry[2], include_inline=True)
+            )
+        )
+        and not (
+            entry[0] in {"capacitor", "voltage_source", "resistor", "switch"}
+            and entry[1] < 0.55
+            and min(
+                entry[2][0], entry[2][1], image.shape[1] - entry[2][2], image.shape[0] - entry[2][3]
+            )
+            < 1
+            and max(entry[2][2] - entry[2][0], entry[2][3] - entry[2][1])
+            < 0.04 * min(image.shape[:2])
+            and not plate_evidence(image, entry[2])
+        )
     ]
 
     boxes = [
@@ -107,12 +128,19 @@ def resolve_boxes(image, boxes, outlines=None):
         for kind, conf, box in boxes
     ]
 
-    boxes = [
-        ("switch", conf, box)
-        if kind in {"dc_source", "voltage_source", "capacitor"} and plug_key(image, box)
-        else (kind, conf, box)
-        for kind, conf, box in boxes
-    ]
+    ink = _ink(image)
+    connected = []
+    for kind, conf, box in boxes:
+        if (
+            kind in {"switch", "dc_source", "voltage_source", "capacitor", "resistor"}
+            and plug_key(image, box) is not None
+        ):
+            x, y, r, b = map(round, box)
+            if not any(_lead_pair(ink, (x, y, r - x, b - y), axis) for axis in (False, True)):
+                continue
+            kind = "switch"
+        connected.append((kind, conf, box))
+    boxes = connected
 
     boxes = [
         (kind, conf, box)
@@ -145,7 +173,6 @@ def resolve_boxes(image, boxes, outlines=None):
     ):
         if not any(iou(body, other) > 0.22 or nested(body, other) for _, _, other in boxes):
             boxes.append(("resistor", 0.84, body))
-    ink = _ink(image)
     cardinal = set()
     for kind, _, bbox in boxes:
         if kind != "resistor":
@@ -201,6 +228,10 @@ def resolve_boxes(image, boxes, outlines=None):
                 measured[tuple(box)] = evidence
                 boxes[index] = (evidence[0], confidence, box)
     lead_axes = dict(fits)
+    for box, vertical in printed_keys(image):
+        boxes = [e for e in boxes if not (iou(box, e[2]) > 0.22 or nested(box, e[2]))]
+        boxes.append(("switch", 0.79, box))
+        lead_axes[tuple(box)] = vertical
     for kind, box, vertical in outlined_symbols(image) if outlines is None else outlines:
         if kind == "meter_face":
             kind = meter_mark(image, box)
@@ -386,7 +417,9 @@ def detect(image, threshold=None, tiled=False, check=lambda: None):
             else None,
             confidence=confidence,
         )
-        component._measured_contacts = kind == "switch" and isinstance(fitted, list)
+        component._measured_contacts = (kind == "switch" and isinstance(fitted, list)) or (
+            kind in {"dc_source", "battery"} and evidence is not None and evidence[2] is not None
+        )
         if kind in {"dc_source", "battery"}:
             # The long plate marks the positive end. With several cells
             # (long-short-long-short) only the two outermost plates decide.
@@ -442,8 +475,9 @@ def detect(image, threshold=None, tiled=False, check=lambda: None):
                 < 150
                 for f in np.linspace(0.25, 0.75, 20)
             ]
-            if plug_key(image, bbox):
-                component.switch_closed = True
+            key_state = plug_key(image, bbox)
+            if key_state is not None:
+                component.switch_closed = key_state
             elif isinstance(fitted, list) or np.mean(samples) < 0.3:
                 component.switch_closed = False
         cs.append(component)

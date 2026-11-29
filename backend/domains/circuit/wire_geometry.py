@@ -65,6 +65,31 @@ def refine_terminals(binary, components):
             continue
         center = np.array([(x + right) / 2, (y + bottom) / 2])
         original = np.array(c.terminals[1].xy) - np.array(c.terminals[0].xy)
+        if c.type in {"battery", "dc_source", "capacitor"} and max(abs(original)) > 3 * min(
+            abs(original)
+        ):
+            vertical = abs(original[1]) > abs(original[0])
+            face = binary.T if vertical else binary
+            a, t, r, b = map(round, (y, x, bottom, right) if vertical else c.bbox)
+            reach = max(9, min(32, round(0.6 * (r - a))))
+            a, t = max(0, a), max(0, t)
+            r, b = min(face.shape[1] - 1, r), min(face.shape[0] - 1, b)
+            bands = (face[t : b + 1, max(0, a - reach) : a], face[t : b + 1, r + 1 : r + reach + 1])
+            if all(region.shape[1] >= 0.75 * reach and region.shape[0] for region in bands):
+                locations = []
+                for region in bands:
+                    scores = (region > 0).mean(axis=1)
+                    rows = np.flatnonzero(scores >= max(0.75, scores.max() - 0.055))
+                    if rows.size:
+                        locations.append(t + float(np.median(rows)))
+                if len(locations) == 2 and abs(locations[0] - locations[1]) < max(4, 0.3 * (b - t)):
+                    ends = [(a, locations[0]), (r, locations[1])]
+                    if original[int(vertical)] < 0:
+                        ends.reverse()
+                    for terminal, p in zip(c.terminals, ends):
+                        terminal.xy = p[::-1] if vertical else p
+                    masks.append(np.int32([[x, y], [right, y], [right, bottom], [x, bottom]]))
+                    continue
         if c.type in {"ammeter", "voltmeter", "galvanometer"} or getattr(
             c, "_measured_contacts", False
         ):

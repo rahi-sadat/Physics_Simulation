@@ -14,6 +14,7 @@ import math
 import time
 
 import cv2
+import numpy as np
 
 from ...core.matching import search_windows
 from ...core.value_tokens import component_unit
@@ -148,6 +149,39 @@ def printed_word_windows(image, component, texts, missing=False):
     return sorted(words, key=distance_to_symbol)
 
 
+def side_label_windows(image, component):
+    """Find printed lines beside vertical parts even when page OCR supplied no box."""
+    x, y, r, b = component.bbox
+    size = b - y
+    if size < 1.25 * (r - x) or size < 8:
+        return []
+    H, W = image.shape[:2]
+    found = []
+    for left, right in (
+        (max(0, int(x - 2.6 * size)), int(x)),
+        (math.ceil(r), min(W, math.ceil(r + 2.6 * size))),
+    ):
+        top, bottom = max(0, int(y)), min(H, math.ceil(b))
+        if right <= left or bottom <= top:
+            continue
+        gray = cv2.cvtColor(image[top:bottom, left:right], cv2.COLOR_BGR2GRAY)
+        ink = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV | cv2.THRESH_OTSU)[1]
+        grouped = cv2.dilate(ink, np.ones((3, max(3, round(size * 0.20))), np.uint8))
+        _, _, stats, _ = cv2.connectedComponentsWithStats(grouped)
+        for xx, yy, w, h, _ in stats[1:]:
+            if w < 1.45 * h or not 5 <= h <= 0.78 * size:
+                continue
+            box = (
+                max(left, left + int(xx) - 2),
+                max(top, top + int(yy) - 2),
+                min(right, left + int(xx + w) + 2),
+                min(bottom, top + int(yy + h) + 2),
+            )
+            if max(box[0] - r, x - box[2], 0) < size * 0.6:
+                found.append(box)
+    return sorted(found, key=lambda z: max(z[0] - r, x - z[2], 0))
+
+
 def diagonal_label_windows(component, shape):
     """Read the short horizontal captions printed directly beside an oblique body."""
     angle = component.orientation_deg % 90
@@ -230,6 +264,7 @@ def recover(image, components, texts, deadline, check=lambda: None, reader=None)
             missing = component.value.status != "given"
             windows = printed_word_windows(image, component, texts, missing=missing)
             if missing:
+                windows = side_label_windows(image,component) + windows
                 windows += diagonal_label_windows(component, image.shape)
             for box in windows:
                 if time.monotonic() >= deadline:
@@ -252,7 +287,7 @@ def recover(image, components, texts, deadline, check=lambda: None, reader=None)
                         row["confidence"] < 0.78
                         or not val
                         or val["number"] is None
-                        or val["unit"] != "ohm"
+                        or val["unit"] != component_unit(component.type)
                         or val.get("unit_inferred")
                     ):
                         continue

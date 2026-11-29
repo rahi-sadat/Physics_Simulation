@@ -39,6 +39,10 @@ def recover(image, components, annotations, detector, check=lambda: None):
         found, marks = detector(image[y:y2, x:x2], threshold=0.12, tiled=False)
         for new in found:
             new.bbox = tuple(v + (x if k % 2 == 0 else y) for k, v in enumerate(new.bbox))
+            if any(
+                mark.get("type") == "arrow" and iou(new.bbox, mark["bbox"]) > 0.35 for mark in extra
+            ):
+                continue
             # A lower-threshold crop must not reinsert a contradictory class
             # over a plate symbol already resolved on the full page.
             if any((new.type == old.type or old.type in {"ammeter", "voltmeter", "galvanometer"} or {new.type, old.type} <= {"dc_source", "capacitor", "battery"})
