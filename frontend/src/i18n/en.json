@@ -1,4 +1,9 @@
 {
+  "resistance.passive": "No battery source detected. Equivalent resistance between two terminals.",
+  "resistance.terminal": "Terminal",
+  "resistance.unresolved": "Check the resistor values and the connection between these terminals.",
+  "resistance.select": "Select two measurement terminals in Parameters.",
+  "math.equivalent": "Equivalent resistance",
   "mech.unresolved_method": "Recognition unresolved · review retained evidence",
   "mech.correction_required": "Simulation blocked · correct the highlighted interpretation or retry analysis",
   "mech.ocr_orientation_excluded": "Retained alternative · orientation classifier disagrees; excluded from binding",

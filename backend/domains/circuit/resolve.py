@@ -5,7 +5,7 @@ import numpy as np
 from scipy.optimize import least_squares
 from .netlist import Component, Terminal, Value, Node, Polarity
 from .values import parse_constraints
-from .solver.mna import solve, VOLTAGE
+from .solver.mna import solve, VOLTAGE, passive_resistors, passive_resistance
 
 PRIORS = {
     "resistor": 10,
@@ -26,6 +26,8 @@ PRIORS = {
 
 
 def add_virtual_source(net):
+    if passive_resistors(net):
+        return
     if any(c.type in VOLTAGE | {"current_source"} and not c.disabled for c in net.components):
         return
     if len(net.nodes) < 2:
@@ -83,6 +85,15 @@ def add_virtual_source(net):
 
 def resolve(net, keep_constraints=True):
     net = net.model_copy(deep=True)
+    virtual_ids = {w.ref for w in net.warnings if w.code == "virtual_source"}
+    observed = [c for c in net.components if not (c.virtual and c.id in virtual_ids)]
+    if len(observed) < len(net.components) and observed:
+        original = net.components
+        net.components = observed
+        if passive_resistors(net):
+            net.warnings = [w for w in net.warnings if w.ref not in virtual_ids]
+        else:
+            net.components = original
     for con in parse_constraints(net.meta.problem_text):
         if con not in net.constraints:
             net.constraints.append(con)
@@ -259,7 +270,11 @@ def _residual(net):
                 labels.get(b, b), 0
             )
         elif con.type == "equivalent_resistance":
-            value = result["equivalent_resistance"] or 0
+            value = (
+                passive_resistance(net, allow_assumed=True)
+                if passive_resistors(net)
+                else result["equivalent_resistance"]
+            ) or 0
         elif con.type == "ratio" and "/" in con.target:
             a, b = con.target.split("/", 1)
             if a in byid and b in byid:

@@ -110,6 +110,7 @@ export interface Netlist {
   }[];
   warnings: Warning[];
   meta: {
+    resistance_terminals?: [string, string] | null;
     problem_text: string | null;
     language: "en" | "bn";
     degraded: boolean;

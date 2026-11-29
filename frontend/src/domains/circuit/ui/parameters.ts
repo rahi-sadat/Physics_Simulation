@@ -2,7 +2,7 @@ import type { AppState } from "./state";
 import { $, esc } from "../../../shell/dom";
 import { t } from "../../../shell/language";
 import { componentIcon } from "./icons";
-import { voltageTypes } from "../solver/mna";
+import { voltageTypes, passiveNetwork, resistancePorts } from "../solver/mna";
 import type { Component } from "../types";
 
 function parameterCard(c: Component, appState: AppState) {
@@ -49,10 +49,34 @@ function parameterCard(c: Component, appState: AppState) {
   </div>`;
 }
 export function renderParameters(appState: AppState) {
-  $("controls").innerHTML = appState.net.components
-    .filter((c) => !c.disabled)
-    .map((c) => parameterCard(c, appState))
-    .join("");
+  const net = appState.net;
+  let ports = "";
+  if (passiveNetwork(net)) {
+    const pair = net.meta.resistance_terminals ?? resistancePorts(net);
+    const used = new Set(
+      net.components
+        .filter((c) => !c.disabled)
+        .flatMap((c) => c.terminals.map((t) => t.node)),
+    );
+    ports = `<fieldset><legend>${esc(t("resistance.passive"))}</legend>${[0, 1]
+      .map(
+        (i) =>
+          `<label>${esc(t("resistance.terminal"))} ${i + 1} <select data-port="${i}"><option value="">—</option>${net.nodes
+            .filter((n) => used.has(n.id))
+            .map(
+              (n) =>
+                `<option value="${esc(n.id)}" ${pair[i] === n.id ? "selected" : ""}>${esc(n.label || n.id)}</option>`,
+            )
+            .join("")}</select></label>`,
+      )
+      .join(" ")}</fieldset>`;
+  }
+  $("controls").innerHTML =
+    ports +
+    net.components
+      .filter((c) => !c.disabled)
+      .map((c) => parameterCard(c, appState))
+      .join("");
 }
 
 export function addInductorControls(appState: AppState) {

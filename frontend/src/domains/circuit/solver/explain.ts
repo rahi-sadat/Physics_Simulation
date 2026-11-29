@@ -1,6 +1,12 @@
 import type { Netlist, Solution } from "../types";
 import { t, format, digits } from "../../../shell/language";
-import { solve, voltageTypes, supported } from "./mna";
+import {
+  solve,
+  voltageTypes,
+  supported,
+  passiveNetwork,
+  resistancePorts,
+} from "./mna";
 
 export type Reduction = {
   type: "series" | "parallel";
@@ -16,11 +22,14 @@ export function reduceResistance(net: Netlist) {
   const active = net.components.filter((c) => !c.disabled),
     sources = active.filter((c) => voltageTypes.has(c.type));
   if (
-    sources.length !== 1 ||
+    (sources.length !== 1 && !passiveNetwork(net)) ||
     active.some((c) => !resistive.has(c.type) && !voltageTypes.has(c.type))
   )
     return { steps: [] as Reduction[], resistance: null, complex: true };
-  const [start, end] = sources[0].terminals.map((t) => t.node);
+  const [start, end] =
+    sources[0]?.terminals.map((t) => t.node) ?? resistancePorts(net);
+  if (!start || !end)
+    return { steps: [] as Reduction[], resistance: null, complex: true };
   let edges: Edge[] = active
     .filter((c) => resistive.has(c.type))
     .map((c) => ({

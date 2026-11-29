@@ -1,5 +1,5 @@
 import type { Netlist, Warning } from "../types";
-import { supported } from "../solver/mna";
+import { supported, passiveNetwork } from "../solver/mna";
 import { traceIssues, type TraceIssue, type GhostPart } from "./trace-issues";
 
 export type CheckItem = {
@@ -15,7 +15,7 @@ export function precheck(net: Netlist, ghosts: GhostPart[] = []) {
       !c.disabled &&
       ["dc_source", "battery", "ac_source", "current_source"].includes(c.type),
   );
-  const closed = sources.filter((source) => {
+  function hasPath(source: Netlist["components"][number], closeKeys: boolean) {
     const [a, b] = source.terminals.map((t) => t.node);
     if (a === b) return true;
     const adj = new Map(net.nodes.map((n) => [n.id, new Set<string>()]));
@@ -24,7 +24,7 @@ export function precheck(net: Netlist, ghosts: GhostPart[] = []) {
         c.disabled ||
         !supported.has(c.type) ||
         c.id === source.id ||
-        (c.type === "switch" && !c.switch_closed)
+        (c.type === "switch" && !closeKeys && !c.switch_closed)
       )
         continue;
       const [x, y] = c.terminals.map((t) => t.node);
@@ -40,7 +40,15 @@ export function precheck(net: Netlist, ghosts: GhostPart[] = []) {
       queue.push(...(adj.get(p) || []));
     }
     return seen.has(b);
-  });
+  }
+  const closed = sources.filter((source) => hasPath(source, false));
+  const canRun =
+    closed.length > 0 ||
+    passiveNetwork(net) ||
+    (net.components.some(
+      (c) => c.type === "switch" && !c.switch_closed && !c.disabled,
+    ) &&
+      sources.some((source) => hasPath(source, true)));
   const missing = net.components.filter(
     (c) =>
       !c.disabled &&
@@ -74,7 +82,7 @@ export function precheck(net: Netlist, ghosts: GhostPart[] = []) {
       issue: loose[0],
       count: loose.length,
     });
-  if (!closed.length && sources.length && !loose.length)
+  if (!canRun && sources.length && !loose.length)
     items.push({
       id: "source",
       kind: "wire",
@@ -120,7 +128,8 @@ export function precheck(net: Netlist, ghosts: GhostPart[] = []) {
     parts: net.components.length,
     sources: sources.length,
     closed: closed.length > 0,
-    ready: closed.length > 0 && items.length === 0,
+    canRun,
+    ready: canRun && items.length === 0,
   };
 }
 export function draftWarnings(net: Netlist): Warning[] {
@@ -138,7 +147,7 @@ export function draftWarnings(net: Netlist): Warning[] {
   ]);
   const warnings = net.warnings.filter((w) => !stale.has(w.code));
   const check = precheck({ ...net, warnings });
-  if (!check.closed)
+  if (!check.canRun)
     warnings.push({
       code: "no_closed_loop",
       ref: null,

@@ -456,7 +456,7 @@ export class CanvasEditor {
         String(b.dataset.addType === this.selectedType),
       );
     this.renderer.issues = check.issues;
-    this.renderChecklist(check.items, check.closed);
+    this.renderChecklist(check.items, check.canRun);
     const chip = this.popover.element.querySelector<HTMLElement>(".status"),
       part = net.components.find((c) => c.id === this.popover.part);
     if (chip && part) {

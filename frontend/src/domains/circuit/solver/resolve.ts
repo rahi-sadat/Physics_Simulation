@@ -1,5 +1,5 @@
 import type { Netlist } from "../types";
-import { solve } from "./mna";
+import { solve, passiveNetwork, resistanceMeasurement } from "./mna";
 const priors: Record<string, number> = {
   resistor: 10,
   rheostat: 10,
@@ -86,7 +86,10 @@ export function resolveLocal(input: Netlist, keep = true): Netlist {
               : r.power;
         if (con.value >= 0) value = Math.abs(value);
       } else if (con.type === "equivalent_resistance")
-        value = out.equivalent_resistance || 0;
+        value =
+          (passiveNetwork(net)
+            ? resistanceMeasurement(net, true)?.resistance
+            : out.equivalent_resistance) || 0;
       else if (con.type === "ratio") {
         const [a, b] = con.target.split("/");
         value =

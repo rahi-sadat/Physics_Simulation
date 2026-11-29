@@ -1,6 +1,12 @@
 ﻿import type { Component, Netlist, Solution } from "./types";
 import { reduceResistance } from "./solver/explain";
-import { supported, voltageTypes } from "./solver/mna";
+import {
+  supported,
+  voltageTypes,
+  passiveNetwork,
+  resistancePorts,
+  resistanceMeasurement,
+} from "./solver/mna";
 import { t } from "../../shell/language";
 import { esc } from "../../shell/dom";
 import {
@@ -55,7 +61,50 @@ export function circuitWorked(
     ),
   ];
   const transient = options.mode === "transient";
-  if (transient)
+  const passive = passiveNetwork(net);
+  const measurement = passive ? resistanceMeasurement(net) : null;
+  if (passive) {
+    lines.shift();
+    const [a, b] = resistancePorts(net);
+    if (!measurement) {
+      lines.push(
+        line(
+          "math.equivalent",
+          esc(t(a && b ? "resistance.unresolved" : "resistance.select")),
+        ),
+      );
+      return { key: "math.circuit", note: "resistance.passive", lines };
+    }
+    if (reduction.complex) {
+      for (const c of active) {
+        if (c.value.number && c.value.status !== "assumed")
+          lines.push(
+            line(
+              "math.formula",
+              `G<sub>${esc(c.label || c.id)}</sub> = ${frac("1", q(c.value.number))} = ${r(1 / c.value.number, "S")}`,
+            ),
+          );
+      }
+      lines.push(
+        line(
+          "math.formula",
+          `V<sub>${nodeName(b)}</sub> = 0,　I<sub>${nodeName(a)}</sub> = 1 A`,
+        ),
+      );
+      measurement.nodes.forEach((n, i) => {
+        const terms = measurement.g[i].flatMap((g, j) =>
+          g ? [`${q(g)} V<sub>${nodeName(measurement.nodes[j])}</sub>`] : [],
+        );
+        lines.push(
+          line(
+            "math.formula",
+            `${terms.join(" + ")} = ${q(measurement.rhs[i])} A　⇒　V<sub>${nodeName(n)}</sub> = ${r(measurement.volts[i], "V")}`,
+          ),
+        );
+      });
+    }
+  }
+  if (transient && !passive)
     lines.push(
       line(
         "math.current",
@@ -69,6 +118,19 @@ export function circuitWorked(
         `R<sub>${step.components.map(esc).join(", ")}</sub> = ${step.type === "series" ? `${q(step.left)} + ${q(step.right)}` : frac(`${q(step.left)} × ${q(step.right)}`, `${q(step.left)} + ${q(step.right)}`)} = ${r(step.resistance, "Ω")}`,
       ),
     );
+  if (measurement) {
+    const [a, b] = resistancePorts(net);
+    const probe = reduction.complex
+      ? frac(r(measurement.resistance, "V"), "1 A") + " = "
+      : "";
+    lines.push(
+      line(
+        "math.equivalent",
+        `R<sub>${nodeName(a)}, ${nodeName(b)}</sub> = ${probe}${r(measurement.resistance, "Ω")}`,
+      ),
+    );
+    return { key: "math.circuit", note: "resistance.passive", lines };
+  }
   if (
     reduction.resistance !== null &&
     source.length === 1 &&

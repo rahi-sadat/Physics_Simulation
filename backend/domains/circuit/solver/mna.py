@@ -16,6 +16,72 @@ SUPPORTED = (
 )
 
 
+def passive_resistors(net):
+    parts = [c for c in net.components if not c.disabled]
+    return bool(parts) and all(c.type in RESISTIVE for c in parts)
+
+
+def resistance_ports(net):
+    degree = {}
+    for c in net.components:
+        if not c.disabled:
+            for terminal in c.terminals:
+                degree[terminal.node] = degree.get(terminal.node, 0) + 1
+    selected = net.meta.resistance_terminals
+    if selected:
+        return selected if len(set(selected)) == 2 and all(n in degree for n in selected) else None
+    labels = {n.label: n.id for n in net.nodes if n.id in degree}
+    if "A" in labels and "B" in labels:
+        return labels["A"], labels["B"]
+    if "P" in labels and "Q" in labels:
+        return labels["P"], labels["Q"]
+    ends = [n for n in degree if degree[n] == 1]
+    ports = list(degree) if len(degree) == 2 else ends
+    return ports if len(ports) == 2 else None
+
+
+def passive_resistance(net, allow_assumed=False):
+    ports = resistance_ports(net)
+    if not ports:
+        return None
+    start, end = ports
+    adj = {}
+    for c in net.components:
+        if c.disabled:
+            continue
+        a, b = (t.node for t in c.terminals)
+        adj.setdefault(a, []).append((b, c))
+        adj.setdefault(b, []).append((a, c))
+    reached = {start}
+    pending = [start]
+    while pending:
+        for neighbor, _ in adj[pending.pop()]:
+            if neighbor not in reached:
+                reached.add(neighbor)
+                pending.append(neighbor)
+    if end not in reached:
+        return None
+    indices = {n: i for i, n in enumerate(sorted(reached - {end}))}
+    g = np.zeros((len(indices), len(indices)))
+    for n, i in indices.items():
+        for other, c in adj[n]:
+            if other == n:
+                continue
+            if (
+                not c.value.number
+                or c.value.number <= 0
+                or (c.value.status == "assumed" and not allow_assumed)
+            ):
+                return None
+            conductance = 1 / c.value.number
+            g[i, i] += conductance
+            if other != end:
+                g[i, indices[other]] -= conductance
+    rhs = np.zeros(len(indices))
+    rhs[indices[start]] = 1
+    return float(np.linalg.solve(g, rhs)[indices[start]])
+
+
 def low_path(net, a, b, exclude=None):
     if a == b:
         return []
@@ -253,7 +319,7 @@ def solve(net, *, dt=None, state=None, repair=True):
         warn("kcl_residual")
     if power_error > 1e-9:
         warn("power_residual")
-    req = None
+    req = passive_resistance(net) if passive_resistors(net) else None
     if source and abs(readings[source.id]["current"]) > 1e-15:
         req = abs(readings[source.id]["v_drop"] / readings[source.id]["current"])
     return {

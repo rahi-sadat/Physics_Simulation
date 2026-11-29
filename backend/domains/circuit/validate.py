@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 from .netlist import Netlist
-from .solver.mna import VOLTAGE, solve
+from .solver.mna import VOLTAGE, solve, passive_resistors
 
 
 def fallback(width=800, height=500, path="", code="no_components"):
@@ -83,10 +83,11 @@ def validate(net):
                 closed.update(c.id for c in cs)
             else:
                 net.warn("source_open_loop", source.id)
-    if not closed:
+    passive = passive_resistors(net)
+    if not closed and not passive:
         net.warn("no_closed_loop")
     for c in net.components:
-        if c.id not in closed and not c.disabled:
+        if c.id not in closed and not c.disabled and not passive:
             net.warn("not_connected", c.id)
     degree = {n.id: 0 for n in net.nodes}
     for c in net.components:
@@ -97,7 +98,7 @@ def validate(net):
         if c.type in VOLTAGE and c.confidence < 0.95:
             net.warn("polarity_uncertain", c.id)
     for n, d in degree.items():
-        if d < 2:
+        if d < 2 and not passive:
             net.warn("no_closed_loop", n)
     point_degree = {p.id: 0 for p in net.wire_graph.points}
     terminals = {t.id for c in net.components for t in c.terminals}

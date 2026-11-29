@@ -29,6 +29,74 @@ export const supported = new Set([
   "current_source",
   "ground",
 ]);
+export function passiveNetwork(net: Netlist) {
+  const parts = net.components.filter((c) => !c.disabled);
+  return parts.length > 0 && parts.every((c) => resistive.has(c.type));
+}
+
+export function resistancePorts(net: Netlist): string[] {
+  const degree = new Map<string, number>();
+  for (const c of net.components.filter((c) => !c.disabled))
+    for (const t of c.terminals)
+      degree.set(t.node, (degree.get(t.node) ?? 0) + 1);
+  const pair = net.meta.resistance_terminals;
+  if (pair)
+    return pair[0] !== pair[1] && pair.every((n) => degree.has(n)) ? pair : [];
+  for (const names of [
+    ["A", "B"],
+    ["P", "Q"],
+  ]) {
+    const labeled = names.map(
+      (l) => net.nodes.find((n) => n.label === l && degree.has(n.id))?.id,
+    );
+    if (labeled.every((n): n is string => n !== undefined)) return labeled;
+  }
+  const ends = [...degree]
+    .filter(([, d]) => degree.size === 2 || d === 1)
+    .map(([n]) => n);
+  return ends.length === 2 ? ends : [];
+}
+
+export function resistanceMeasurement(net: Netlist, allowAssumed = false) {
+  const [a, b] = resistancePorts(net);
+  if (!a || !b) return null;
+  const edges = net.components.filter(
+    (c) => !c.disabled && c.terminals[0].node !== c.terminals[1].node,
+  );
+  const reachable = new Set([a]);
+  for (const n of reachable)
+    for (const c of edges) {
+      const [x, y] = c.terminals.map((t) => t.node);
+      if (x === n) reachable.add(y);
+      if (y === n) reachable.add(x);
+    }
+  if (!reachable.has(b)) return null;
+  const nodes = [...reachable].filter((n) => n !== b);
+  const g = nodes.map(() => nodes.map(() => 0));
+  for (const c of edges) {
+    const [x, y] = c.terminals.map((t) => t.node);
+    if (!reachable.has(x)) continue;
+    if (
+      !c.value.number ||
+      c.value.number <= 0 ||
+      (c.value.status === "assumed" && !allowAssumed)
+    )
+      return null;
+    const i = nodes.indexOf(x),
+      j = nodes.indexOf(y),
+      conductance = 1 / c.value.number;
+    if (i >= 0) g[i][i] += conductance;
+    if (j >= 0) g[j][j] += conductance;
+    if (i >= 0 && j >= 0) {
+      g[i][j] -= conductance;
+      g[j][i] -= conductance;
+    }
+  }
+  const rhs = nodes.map((n) => Number(n === a));
+  const volts = gaussian(g, rhs);
+  return { nodes, g, rhs, volts, resistance: volts[nodes.indexOf(a)] };
+}
+
 function gaussian(A: number[][], rhs: number[]): number[] {
   const a = A.map((r, i) => [...r, rhs[i]]),
     n = a.length;
@@ -311,7 +379,9 @@ export function solve(
     equivalent_resistance:
       source && Math.abs(readings[source.id].current) > 1e-15
         ? Math.abs(readings[source.id].v_drop / readings[source.id].current)
-        : null,
+        : passiveNetwork(net)
+          ? (resistanceMeasurement(net)?.resistance ?? null)
+          : null,
     short_circuit: {
       detected: !!(shorts.length || bypassed.length),
       sources: shorts,

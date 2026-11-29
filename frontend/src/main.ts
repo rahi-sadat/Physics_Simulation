@@ -13,6 +13,7 @@ import { componentIcon } from "./domains/circuit/ui/icons";
 import { TextInspector } from "./domains/circuit/ui/text-inspector";
 import { CanvasEditor } from "./domains/circuit/ui/canvas-editor";
 import { rebuildTopology } from "./domains/circuit/ui/topology";
+import { passiveNetwork } from "./domains/circuit/solver/mna";
 import { cloneForEdit } from "./domains/circuit/ui/edit-history";
 import { precheck, draftWarnings } from "./domains/circuit/ui/precheck";
 import {
@@ -104,6 +105,21 @@ function toast(message: string) {
 }
 
 function loadNet(next: Netlist, name: string) {
+  const previousTestSources = new Set(
+    next.warnings.filter((w) => w.code === "virtual_source").map((w) => w.ref),
+  );
+  if (previousTestSources.size) {
+    const observed = next.components.filter(
+      (c) => !(c.virtual && previousTestSources.has(c.id)),
+    );
+    if (passiveNetwork({ ...next, components: observed })) {
+      next = {
+        ...next,
+        components: observed,
+        warnings: next.warnings.filter((w) => !previousTestSources.has(w.ref)),
+      };
+    }
+  }
   textInspector?.reset();
   appState.editing = false;
   renderer.edit = false;
@@ -205,7 +221,7 @@ function runEdited() {
     rebuildTopology(appState.net);
     assertNetlist(appState.net);
     const checkResult = precheck(appState.net, renderer.ghosts);
-    if (!checkResult.closed) {
+    if (!checkResult.canRun) {
       toast(t("edit.run_failed"));
       return false;
     }
@@ -364,21 +380,31 @@ function parameterChange(id: string, value: number) {
 async function resolveConstraints() {
   if (appState.editing) return;
   appState.net = resolveLocal(appState.net);
-  refresh();
+  refresh(true);
 }
 
 $("controls").addEventListener("input", (e) => {
   const el = e.target as HTMLInputElement;
-  if (el.dataset.param) parameterChange(el.dataset.param, Number(el.value));
-});
-$("controls").addEventListener("change", (e) => {
-  const el = e.target as HTMLInputElement;
+  if (!Number.isFinite(el.valueAsNumber)) return;
+  if (el.dataset.param) parameterChange(el.dataset.param, el.valueAsNumber);
   if (el.dataset.internal)
     mutate((n) => {
       n.components.find(
         (c) => c.id === el.dataset.internal,
-      )!.internal_resistance = Math.max(0, Number(el.value));
+      )!.internal_resistance = Math.max(0, el.valueAsNumber);
+    }, true);
+});
+$("controls").addEventListener("change", (e) => {
+  const el = e.target as HTMLInputElement;
+  if (el.dataset.port !== undefined) {
+    const [a, b] = Array.from(
+      $("controls").querySelectorAll<HTMLSelectElement>("select[data-port]"),
+      (field) => field.value,
+    );
+    mutate((n) => {
+      n.meta.resistance_terminals = [a, b];
     });
+  }
   if (el.dataset.initial)
     mutate((n) => {
       const c = n.components.find((c) => c.id === el.dataset.initial)!;

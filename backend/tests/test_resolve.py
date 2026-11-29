@@ -75,9 +75,13 @@ def test_recompute_solved_on_user_change():
     assert out.components[2].value.number == pytest.approx(6)
 
 
-def test_virtual_source():
+def test_passive_resistance_without_a_drawn_source():
     n = load("single_resistor")
     n.components = n.components[1:]
     out = resolve(n)
-    assert out.components[-1].virtual
-    assert any(w.code == "virtual_source" for w in out.warnings)
+    from backend.domains.circuit.solver.mna import solve
+
+    assert [c.type for c in out.components] == ["resistor"]
+    solution = solve(out)
+    assert solution["equivalent_resistance"] == pytest.approx(out.components[0].value.number)
+    assert solution["components"][out.components[0].id]["current"] == 0

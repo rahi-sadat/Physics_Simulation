@@ -3,7 +3,32 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { solve, transient } from "../src/solver/mna";
 import type { Netlist } from "../src/types";
+import { circuitWorked } from "../src/domains/circuit/formulas";
 const dir = new URL("../../fixtures/", import.meta.url);
+test("passive resistance uses the selected ports and responds to edits without powering the drawing", () => {
+  const net: Netlist = JSON.parse(
+    readFileSync(new URL("single_resistor.json", dir), "utf8"),
+  ).netlist;
+  const r = net.components.find((c) => c.type === "resistor")!;
+  r.value.number = 12;
+  const second = structuredClone(r);
+  second.id = "R2";
+  second.value.number = 6;
+  net.components = [r, second];
+  let solution = solve(net);
+  assert.equal(solution.equivalent_resistance, 4);
+  assert.equal(solution.total_power_supplied, 0);
+  assert.equal(solution.components[r.id].current, 0);
+  const work = circuitWorked(net, solution);
+  assert.equal(work.note, "resistance.passive");
+  assert.ok(work.lines.some((row) => row.key === "math.parallel"));
+  assert.ok(work.lines.every((row) => row.key !== "math.current"));
+  r.value.number = 6;
+  solution = solve(net);
+  assert.equal(solution.equivalent_resistance, 3);
+  net.meta.resistance_terminals = [r.terminals[0].node, r.terminals[0].node];
+  assert.equal(solve(net).equivalent_resistance, null);
+});
 const close = (a: number, b: number) =>
   assert.ok(
     Math.abs(a - b) <= Math.max(1e-12, Math.abs(b) * 1e-6),

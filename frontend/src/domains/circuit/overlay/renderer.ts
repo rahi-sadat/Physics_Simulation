@@ -312,20 +312,26 @@ export class Renderer {
       const edits: string[] = [];
       if (
         (c.value.status === "user" ||
+          (this.labelMode !== "off" &&
+            ["given", "solved"].includes(c.value.status) &&
+            !["ammeter", "voltmeter", "galvanometer", "ground"].includes(
+              c.type,
+            )) ||
           (updatedInternal && compound !== undefined)) &&
         c.value.number !== null &&
-        ["ohm", "V"].includes(c.value.unit)
+        c.type !== "switch" &&
+        c.value.unit
       ) {
         const value = format(
           c.value.number,
-          c.value.unit === "ohm" ? "Ω" : "V",
+          c.value.unit === "ohm" ? "Ω" : c.value.unit,
         );
         const label = this.texts.find(
           (item) =>
             item.outcome === "assigned" &&
             item.assigned_to === c.id &&
             ["value", "combined"].includes(item.role ?? "") &&
-            item.parsed?.unit === c.value.unit,
+            (item.parsed?.unit === c.value.unit || item.parsed?.unit == null),
         );
         let text =
           label?.role === "combined" && label.parsed?.label

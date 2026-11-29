@@ -98,6 +98,7 @@ class Image(Model):
 
 
 class Meta(Model):
+    resistance_terminals: tuple[str, str] | None = None
     problem_text: str | None = None
     language: Literal["en", "bn"] = "en"
     degraded: bool = False
