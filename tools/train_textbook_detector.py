@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REVIEW = ROOT / "data/textbook-circuits"
 
 
-def prepare(archive_path, output, replay):
+def prepare(archive_path, output, replay, review_update=False):
     reviewed = json.loads((REVIEW / "reviewed.json").read_text())
     photos = json.loads((REVIEW / "photo-labels.json").read_text())
     for split in ("train", "val", "test"):
@@ -38,8 +38,18 @@ def prepare(archive_path, output, replay):
             shutil.copyfile(
                 REVIEW / "labels" / row["label"], output / "labels" / split / row["label"]
             )
+            if review_update and split == "train":
+                negatives = json.loads((REVIEW / "hard-negatives.json").read_text())
+                image = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+                for i, negative in enumerate(negatives):
+                    if negative["sha256"] != row["sha256"]:
+                        continue
+                    a, t, r, b = negative["bbox"]
+                    name = f"background_{row['sha256'][:12]}_{i}"
+                    cv2.imwrite(str(output / "images/train" / (name + ".png")), image[t:b, a:r])
+                    (output/"labels/train"/(name+".txt")).write_text("")
         seen = set()
-        for row in photos["records"]:
+        for row in ([] if review_update else photos["records"]):
             data = archive.read(row["file"])
             assert hashlib.sha256(data).hexdigest() == row["sha256"]
             if row["sha256"] in seen:
@@ -111,12 +121,17 @@ def main():
     parser.add_argument("--epochs", type=int, default=12)
     parser.add_argument("--batch", type=int, default=2)
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument(
+        "--review-update",
+        action="store_true",
+        help="Use reviewed diagram crops, verified hard negatives and historical replay. Omit related page photos.",
+    )
     args = parser.parse_args()
     os.environ.setdefault("YOLO_OFFLINE", "true")
     cv2.setNumThreads(1)
     data = args.output / "dataset"
     if not args.resume:
-        prepare(args.archive, data, args.replay)
+        prepare(args.archive, data, args.replay, args.review_update)
     import torch
     from ultralytics import YOLO
 

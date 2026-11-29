@@ -1,6 +1,6 @@
 detector:
   original: null
-  weights: models/circuit-cvat-2740033-20261124.pt
+  weights: models/circuit-textbook-hard-negatives.pt
   confidence: 0.25
   input_size: 960
   device: cpu

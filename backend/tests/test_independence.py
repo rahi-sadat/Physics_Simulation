@@ -177,9 +177,9 @@ def test_circuit_implementation_fixtures_and_original_tests_match_import():
     config = (ROOT / original["path"]).read_bytes()
     marker = b"\n# Mechanics M4: independent model; no runtime downloads.\n"
     prefix, separator, addition = config.partition(marker)
-    # The owner selected the six-class CVAT checkpoint at 960 px. Restore only
+    # The owner selected the seven-class textbook checkpoint at 960 px. Restore only
     # those two approved settings before checking every other imported byte.
-    selected = b"  weights: models/circuit-cvat-2740033-20261124.pt\n"
+    selected = b"  weights: models/circuit-textbook-hard-negatives.pt\n"
     assert prefix.count(selected) == 1 and prefix.count(b"  input_size: 960\n") == 1
     imported_prefix = prefix.replace(selected, b"  weights: models/v2_original.pt\n", 1)
     imported_prefix = imported_prefix.replace(b"  input_size: 960\n", b"  input_size: 640\n", 1)

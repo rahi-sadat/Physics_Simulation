@@ -1,0 +1,132 @@
+[
+  {
+    "sha256": "2b117c9c6e47c8ee5e8da28323427c1b90ced9dcc6b7f8b7033d3664fe3a425f",
+    "bbox": [
+      104,
+      19,
+      138,
+      48
+    ],
+    "mark": "current_arrow"
+  },
+  {
+    "sha256": "2cf1a77a219b80daccac0331ec645ac01b3c4f0ae2a2f767cdcbeeedecb45bd3",
+    "bbox": [
+      145,
+      74,
+      169,
+      99
+    ],
+    "mark": "node_label"
+  },
+  {
+    "sha256": "a9007f95ff1ed76f0eb92c9dea41f5d04dba8ec9ef1c407d23ac63166b193617",
+    "bbox": [
+      1,
+      129,
+      25,
+      154
+    ],
+    "mark": "current_arrow"
+  },
+  {
+    "sha256": "a9007f95ff1ed76f0eb92c9dea41f5d04dba8ec9ef1c407d23ac63166b193617",
+    "bbox": [
+      314,
+      94,
+      339,
+      120
+    ],
+    "mark": "node_label"
+  },
+  {
+    "sha256": "a9007f95ff1ed76f0eb92c9dea41f5d04dba8ec9ef1c407d23ac63166b193617",
+    "bbox": [
+      331,
+      128,
+      355,
+      149
+    ],
+    "mark": "current_arrow"
+  },
+  {
+    "sha256": "d5b61dd4830005038a021851bd433e296efddda03755bcec57e22016faf65d33",
+    "bbox": [
+      98,
+      110,
+      119,
+      131
+    ],
+    "mark": "fraction"
+  },
+  {
+    "sha256": "d5b61dd4830005038a021851bd433e296efddda03755bcec57e22016faf65d33",
+    "bbox": [
+      97,
+      45,
+      118,
+      66
+    ],
+    "mark": "fraction"
+  },
+  {
+    "sha256": "d5b61dd4830005038a021851bd433e296efddda03755bcec57e22016faf65d33",
+    "bbox": [
+      146,
+      6,
+      168,
+      30
+    ],
+    "mark": "node_label"
+  },
+  {
+    "sha256": "d5b61dd4830005038a021851bd433e296efddda03755bcec57e22016faf65d33",
+    "bbox": [
+      97,
+      46,
+      118,
+      67
+    ],
+    "mark": "fraction"
+  },
+  {
+    "sha256": "852c70816e49d61c52c961bffaec9b2af63ba0f6ebf9c68d40e55c4a63c2e936",
+    "bbox": [
+      79,
+      77,
+      109,
+      105
+    ],
+    "mark": "node_label"
+  },
+  {
+    "sha256": "852c70816e49d61c52c961bffaec9b2af63ba0f6ebf9c68d40e55c4a63c2e936",
+    "bbox": [
+      346,
+      0,
+      375,
+      26
+    ],
+    "mark": "caption"
+  },
+  {
+    "sha256": "4be5fbe81c2e1a6f87c18e3c63fee0eb303bb1a7620feb1c85940c331bbc07ab",
+    "bbox": [
+      346,
+      78,
+      367,
+      99
+    ],
+    "mark": "junction"
+  },
+  {
+    "sha256": "8a05a862a85cc777aa312bedd1fd54888780e27edbf12a9683e8f63cd56d3a3d",
+    "bbox": [
+      66,
+      118,
+      94,
+      147
+    ],
+    "mark": "node_label"
+  }
+]

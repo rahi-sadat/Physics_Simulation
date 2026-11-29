@@ -158,7 +158,8 @@ tools/            setup and dataset scripts
 
 | File                                      | Purpose                                                                         |
 | ----------------------------------------- | ------------------------------------------------------------------------------- |
-| `models/circuit-cvat-2740033-20261124.pt` | Active circuit detector: YOLO26n, six classes, 960 px                           |
+| `models/circuit-textbook-hard-negatives.pt`    | Active circuit detector: YOLO26n, seven classes including galvanometer, 960 px |
+| `models/circuit-cvat-2740033-20261124.pt` | Six-class CVAT circuit detector retained as the training baseline             |
 | `models/v2_original.pt`                   | Original four-class circuit detector, retained as the training baseline         |
 | `models/mechanics.pt`                     | Mechanics detector (21 classes, 960 px)                                         |
 | `models/optics.pt`                        | Optics detector (lenses, mirrors, prism, object and image arrows, light source) |

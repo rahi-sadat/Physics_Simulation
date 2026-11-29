@@ -1190,5 +1190,303 @@
       "background"
     ],
     "imgsz": 960
+  },
+  "hard_negative_candidate_textbook": {
+    "count": 4,
+    "classes": {
+      "resistor": {
+        "gold": 18,
+        "precision_conf025": 0.8947368421052632,
+        "recall_conf025": 0.9444444444444444,
+        "AP50": 0.9466446644664471,
+        "AP50_95": 0.7561331133113314
+      },
+      "voltage_source": {
+        "gold": 5,
+        "precision_conf025": 0.8333333333333334,
+        "recall_conf025": 1.0,
+        "AP50": 1.0,
+        "AP50_95": 0.9051980198019802
+      },
+      "capacitor": {
+        "gold": 0,
+        "precision_conf025": 0.0,
+        "recall_conf025": 0.0,
+        "AP50": null,
+        "AP50_95": null
+      },
+      "switch": {
+        "gold": 0,
+        "precision_conf025": 0.0,
+        "recall_conf025": 0.0,
+        "AP50": null,
+        "AP50_95": null
+      },
+      "ammeter": {
+        "gold": 2,
+        "precision_conf025": 1.0,
+        "recall_conf025": 0.5,
+        "AP50": 1.0,
+        "AP50_95": 0.9
+      },
+      "voltmeter": {
+        "gold": 0,
+        "precision_conf025": 0.0,
+        "recall_conf025": 0.0,
+        "AP50": null,
+        "AP50_95": null
+      },
+      "galvanometer": {
+        "gold": 1,
+        "precision_conf025": 0.0,
+        "recall_conf025": 0.0,
+        "AP50": 0.0,
+        "AP50_95": 0.0
+      }
+    },
+    "mAP50": 0.7366611661166118,
+    "mAP50_95": 0.6403327832783279,
+    "confusion_matrix_rows_gold_columns_predicted": [
+      [
+        17,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "class_order": [
+      "resistor",
+      "voltage_source",
+      "capacitor",
+      "switch",
+      "ammeter",
+      "voltmeter",
+      "galvanometer",
+      "background"
+    ],
+    "imgsz": 960
+  },
+  "hard_negative_candidate_historical": {
+    "count": 20,
+    "classes": {
+      "resistor": {
+        "gold": 94,
+        "precision_conf025": 0.8924731182795699,
+        "recall_conf025": 0.8829787234042553,
+        "AP50": 0.9394392524155144,
+        "AP50_95": 0.6061593063879485
+      },
+      "voltage_source": {
+        "gold": 28,
+        "precision_conf025": 0.8125,
+        "recall_conf025": 0.9285714285714286,
+        "AP50": 0.8995493976642246,
+        "AP50_95": 0.6299117961536463
+      },
+      "capacitor": {
+        "gold": 0,
+        "precision_conf025": 0.0,
+        "recall_conf025": 0.0,
+        "AP50": null,
+        "AP50_95": null
+      },
+      "switch": {
+        "gold": 4,
+        "precision_conf025": 1.0,
+        "recall_conf025": 0.75,
+        "AP50": 1.0,
+        "AP50_95": 0.3977997799779978
+      },
+      "ammeter": {
+        "gold": 1,
+        "precision_conf025": 1.0,
+        "recall_conf025": 1.0,
+        "AP50": 1.0,
+        "AP50_95": 0.8
+      },
+      "voltmeter": {
+        "gold": 1,
+        "precision_conf025": 0.0,
+        "recall_conf025": 0.0,
+        "AP50": 0.0,
+        "AP50_95": 0.0
+      },
+      "galvanometer": {
+        "gold": 0,
+        "precision_conf025": 0.0,
+        "recall_conf025": 0.0,
+        "AP50": null,
+        "AP50_95": null
+      }
+    },
+    "mAP50": 0.7677977300159478,
+    "mAP50_95": 0.48677417650391847,
+    "confusion_matrix_rows_gold_columns_predicted": [
+      [
+        83,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11
+      ],
+      [
+        0,
+        26,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        10,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "class_order": [
+      "resistor",
+      "voltage_source",
+      "capacitor",
+      "switch",
+      "ammeter",
+      "voltmeter",
+      "galvanometer",
+      "background"
+    ],
+    "imgsz": 960
   }
 }

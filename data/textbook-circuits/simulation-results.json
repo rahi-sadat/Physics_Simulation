@@ -212,7 +212,8 @@
         }
       ]
     },
-    "entry": "page upload, figure detection, automatic circuit analysis"
+    "figure_count": 1,
+    "matches_reviewed_counts": true
   },
   {
     "source": "circuit textbook diagram/Screenshot 2026-11-26 235139.png",
@@ -306,13 +307,15 @@
     ],
     "provenance": "extracted",
     "warnings": {
-      "off_axis_snap": 1,
-      "polarity_uncertain": 1,
       "dangling_wire": 8,
+      "value_not_found": 1,
       "assumed_value": 1,
-      "value_not_found": 1
+      "off_axis_snap": 1,
+      "polarity_uncertain": 1
     },
-    "toggled": {}
+    "toggled": {},
+    "figure_count": 1,
+    "matches_reviewed_counts": true
   },
   {
     "source": "circuit textbook diagram/Screenshot 2026-11-26 235836.png",
@@ -378,11 +381,13 @@
     ],
     "provenance": "extracted",
     "warnings": {
+      "dangling_wire": 5,
       "ambiguous_crossing": 1,
-      "polarity_uncertain": 1,
-      "dangling_wire": 13
+      "polarity_uncertain": 1
     },
-    "toggled": {}
+    "toggled": {},
+    "figure_count": 1,
+    "matches_reviewed_counts": true
   },
   {
     "source": "circuit textbook diagram/Screenshot 2026-11-27 000241.png",
@@ -476,11 +481,13 @@
     ],
     "provenance": "extracted",
     "warnings": {
+      "dangling_wire": 5,
       "inferred_junction": 2,
-      "polarity_uncertain": 3,
-      "dangling_wire": 5
+      "polarity_uncertain": 3
     },
-    "toggled": {}
+    "toggled": {},
+    "figure_count": 1,
+    "matches_reviewed_counts": true
   },
   {
     "source": "circuit textbook diagram/Screenshot 2026-11-27 012019.png",
@@ -504,7 +511,7 @@
       {
         "id": "R2",
         "type": "resistor",
-        "label": "R2",
+        "label": null,
         "value": 10.0,
         "value_status": "given",
         "internal_resistance": null,
@@ -582,7 +589,8 @@
       "polarity_uncertain": 1
     },
     "toggled": {},
-    "entry": "page upload, figure detection, automatic circuit analysis"
+    "figure_count": 1,
+    "matches_reviewed_counts": true
   },
   {
     "source": "circuit textbook diagram/Screenshot 2026-11-27 012413.png",
@@ -676,11 +684,14 @@
     ],
     "provenance": "extracted",
     "warnings": {
+      "dangling_wire": 6,
       "ambiguous_crossing": 1,
-      "polarity_uncertain": 1,
-      "dangling_wire": 6
+      "ocr_partial": 1,
+      "polarity_uncertain": 1
     },
-    "toggled": {}
+    "toggled": {},
+    "figure_count": 1,
+    "matches_reviewed_counts": true
   },
   {
     "source": "circuit textbook diagram/Screenshot 2026-11-27 012743.png",
@@ -788,8 +799,7 @@
     ],
     "provenance": "partial",
     "warnings": {
-      "dangling_wire": 19,
-      "time_budget": 1,
+      "dangling_wire": 13,
       "gap_bridged": 1,
       "image_edge_cut": 1,
       "not_connected": 1,
@@ -898,7 +908,8 @@
         }
       ]
     },
-    "entry": "page upload, figure detection, automatic circuit analysis"
+    "figure_count": 1,
+    "matches_reviewed_counts": true
   },
   {
     "source": "circuit textbook diagram/Screenshot 2026-11-27 012833.png",
@@ -964,12 +975,14 @@
     ],
     "provenance": "extracted",
     "warnings": {
+      "dangling_wire": 4,
+      "image_edge_cut": 1,
       "ocr_partial": 1,
-      "polarity_uncertain": 1,
-      "dangling_wire": 8,
-      "image_edge_cut": 1
+      "polarity_uncertain": 1
     },
-    "toggled": {}
+    "toggled": {},
+    "figure_count": 1,
+    "matches_reviewed_counts": true
   },
   {
     "source": "circuit textbook diagram/Screenshot 2026-11-27 013023.png",
@@ -986,7 +999,7 @@
         "closed": null,
         "nodes": [
           "n7",
-          "n16"
+          "n15"
         ],
         "current_A": 0.8331944675887355
       },
@@ -999,8 +1012,8 @@
         "internal_resistance": null,
         "closed": null,
         "nodes": [
-          "n16",
-          "n25"
+          "n15",
+          "n24"
         ],
         "current_A": 0.8331944675887355
       },
@@ -1028,7 +1041,7 @@
         "closed": null,
         "nodes": [
           "n7",
-          "n17"
+          "n16"
         ],
         "current_A": 0.8331944675887355
       },
@@ -1041,8 +1054,8 @@
         "internal_resistance": null,
         "closed": null,
         "nodes": [
-          "n17",
-          "n25"
+          "n16",
+          "n24"
         ],
         "current_A": 0.8331944675887357
       },
@@ -1055,8 +1068,8 @@
         "internal_resistance": null,
         "closed": true,
         "nodes": [
-          "n15",
-          "n25"
+          "n14",
+          "n24"
         ],
         "current_A": -1.666388935177471
       },
@@ -1070,15 +1083,13 @@
         "closed": null,
         "nodes": [
           "n5",
-          "n15"
+          "n14"
         ],
         "current_A": -1.66638893517747
       }
     ],
     "provenance": "extracted",
     "warnings": {
-      "dangling_wire": 1,
-      "ocr_partial": 1,
       "polarity_uncertain": 1
     },
     "toggled": {
@@ -1093,7 +1104,7 @@
           "closed": null,
           "nodes": [
             "n7",
-            "n16"
+            "n15"
           ],
           "current_A": 0.0
         },
@@ -1106,8 +1117,8 @@
           "internal_resistance": null,
           "closed": null,
           "nodes": [
-            "n16",
-            "n25"
+            "n15",
+            "n24"
           ],
           "current_A": 0.0
         },
@@ -1135,7 +1146,7 @@
           "closed": null,
           "nodes": [
             "n7",
-            "n17"
+            "n16"
           ],
           "current_A": 0.0
         },
@@ -1148,8 +1159,8 @@
           "internal_resistance": null,
           "closed": null,
           "nodes": [
-            "n17",
-            "n25"
+            "n16",
+            "n24"
           ],
           "current_A": 0.0
         },
@@ -1162,8 +1173,8 @@
           "internal_resistance": null,
           "closed": false,
           "nodes": [
-            "n15",
-            "n25"
+            "n14",
+            "n24"
           ],
           "current_A": 0.0
         },
@@ -1177,13 +1188,14 @@
           "closed": null,
           "nodes": [
             "n5",
-            "n15"
+            "n14"
           ],
           "current_A": 5.329070518200765e-15
         }
       ]
     },
-    "entry": "page upload, figure detection, automatic circuit analysis"
+    "figure_count": 1,
+    "matches_reviewed_counts": true
   },
   {
     "source": "circuit textbook diagram/Screenshot 2026-11-27 013307.png",
@@ -1199,8 +1211,8 @@
         "internal_resistance": null,
         "closed": null,
         "nodes": [
-          "n1",
-          "n4"
+          "n2",
+          "n7"
         ],
         "current_A": 0.09999666677774194
       },
@@ -1213,8 +1225,8 @@
         "internal_resistance": null,
         "closed": null,
         "nodes": [
-          "n1",
-          "n4"
+          "n2",
+          "n7"
         ],
         "current_A": 0.09999666677778997
       },
@@ -1227,8 +1239,8 @@
         "internal_resistance": null,
         "closed": null,
         "nodes": [
-          "n1",
-          "n4"
+          "n2",
+          "n7"
         ],
         "current_A": 0.09999666677778997
       },
@@ -1241,21 +1253,22 @@
         "internal_resistance": null,
         "closed": null,
         "nodes": [
-          "n1",
-          "n4"
+          "n2",
+          "n7"
         ],
         "current_A": -0.2999900003333224
       }
     ],
     "provenance": "extracted",
     "warnings": {
-      "gap_bridged": 1,
-      "polarity_uncertain": 3,
-      "dangling_wire": 10,
+      "dangling_wire": 6,
+      "value_not_found": 1,
       "assumed_value": 1,
-      "value_not_found": 1
+      "polarity_uncertain": 3
     },
-    "toggled": {}
+    "toggled": {},
+    "figure_count": 1,
+    "matches_reviewed_counts": true
   },
   {
     "source": "circuit textbook diagram/Screenshot 2026-11-27 013329.png",
@@ -1321,11 +1334,14 @@
     ],
     "provenance": "extracted",
     "warnings": {
+      "dangling_wire": 3,
       "gap_bridged": 1,
-      "polarity_uncertain": 1,
-      "dangling_wire": 3
+      "ocr_partial": 1,
+      "polarity_uncertain": 1
     },
-    "toggled": {}
+    "toggled": {},
+    "figure_count": 1,
+    "matches_reviewed_counts": true
   },
   {
     "source": "circuit textbook diagram/Screenshot 2026-11-27 013448.png",
@@ -1341,10 +1357,10 @@
         "internal_resistance": null,
         "closed": null,
         "nodes": [
-          "n5",
-          "n11"
+          "n11",
+          "n9"
         ],
-        "current_A": 0.4799999999999999
+        "current_A": 0.7200000000000002
       },
       {
         "id": "R2",
@@ -1355,10 +1371,10 @@
         "internal_resistance": null,
         "closed": null,
         "nodes": [
-          "n11",
-          "n9"
+          "n5",
+          "n11"
         ],
-        "current_A": 0.7200000000000002
+        "current_A": 0.4799999999999999
       },
       {
         "id": "R3",
@@ -1419,14 +1435,17 @@
     ],
     "provenance": "extracted",
     "warnings": {
-      "inferred_junction": 2,
-      "polarity_uncertain": 1,
       "dangling_wire": 5,
-      "assumed_value": 6,
       "value_not_found": 6,
-      "image_edge_cut": 1
+      "assumed_value": 6,
+      "image_edge_cut": 1,
+      "inferred_junction": 2,
+      "ocr_partial": 1,
+      "polarity_uncertain": 1
     },
-    "toggled": {}
+    "toggled": {},
+    "figure_count": 1,
+    "matches_reviewed_counts": true
   },
   {
     "source": "circuit textbook diagram/Screenshot 2026-11-27 013606.png",
@@ -1520,12 +1539,15 @@
     ],
     "provenance": "extracted",
     "warnings": {
-      "polarity_uncertain": 1,
-      "dangling_wire": 13,
+      "dangling_wire": 6,
+      "value_not_found": 6,
       "assumed_value": 6,
-      "value_not_found": 6
+      "ocr_partial": 1,
+      "polarity_uncertain": 1
     },
-    "toggled": {}
+    "toggled": {},
+    "figure_count": 1,
+    "matches_reviewed_counts": true
   },
   {
     "source": "circuit textbook diagram/Screenshot 2026-11-27 013734.png",
@@ -1633,13 +1655,16 @@
     ],
     "provenance": "extracted",
     "warnings": {
-      "ambiguous_crossing": 1,
-      "polarity_uncertain": 1,
       "dangling_wire": 4,
+      "value_not_found": 3,
+      "ambiguous_crossing": 1,
       "assumed_value": 3,
-      "value_not_found": 3
+      "ocr_partial": 1,
+      "polarity_uncertain": 1
     },
-    "toggled": {}
+    "toggled": {},
+    "figure_count": 1,
+    "matches_reviewed_counts": true
   },
   {
     "source": "circuit textbook diagram/Screenshot 2026-11-27 013928.png",
@@ -1649,30 +1674,30 @@
       {
         "id": "R1",
         "type": "resistor",
-        "label": "R2",
-        "value": 4.0,
-        "value_status": "given",
-        "internal_resistance": null,
-        "closed": null,
-        "nodes": [
-          "n25",
-          "n32"
-        ],
-        "current_A": 0.9999999999999998
-      },
-      {
-        "id": "R2",
-        "type": "resistor",
-        "label": "R1",
+        "label": null,
         "value": 2.0,
         "value_status": "given",
         "internal_resistance": null,
         "closed": null,
         "nodes": [
           "n2",
-          "n25"
+          "n29"
         ],
         "current_A": 1.0
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "label": null,
+        "value": 4.0,
+        "value_status": "given",
+        "internal_resistance": null,
+        "closed": null,
+        "nodes": [
+          "n29",
+          "n37"
+        ],
+        "current_A": 0.9999999999999998
       },
       {
         "id": "R3",
@@ -1683,8 +1708,8 @@
         "internal_resistance": null,
         "closed": null,
         "nodes": [
-          "n32",
-          "n29"
+          "n37",
+          "n33"
         ],
         "current_A": 3.0000000000000004
       },
@@ -1698,7 +1723,7 @@
         "closed": null,
         "nodes": [
           "n2",
-          "n32"
+          "n37"
         ],
         "current_A": 1.9999999999999996
       },
@@ -1712,19 +1737,23 @@
         "closed": null,
         "nodes": [
           "n2",
-          "n29"
+          "n33"
         ],
         "current_A": -2.999999999999999
       }
     ],
     "provenance": "extracted",
     "warnings": {
+      "dangling_wire": 3,
       "ambiguous_crossing": 1,
+      "handwritten": 1,
+      "ocr_partial": 1,
       "off_axis_snap": 1,
-      "polarity_uncertain": 1,
-      "dangling_wire": 3
+      "polarity_uncertain": 1
     },
-    "toggled": {}
+    "toggled": {},
+    "figure_count": 1,
+    "matches_reviewed_counts": true
   },
   {
     "source": "circuit textbook diagram/Screenshot 2026-11-27 014121.png",
@@ -1804,11 +1833,14 @@
     ],
     "provenance": "extracted",
     "warnings": {
-      "polarity_uncertain": 1,
       "dangling_wire": 1,
-      "low_quality_image": 1
+      "low_quality_image": 1,
+      "ocr_partial": 1,
+      "polarity_uncertain": 1
     },
-    "toggled": {}
+    "toggled": {},
+    "figure_count": 1,
+    "matches_reviewed_counts": true
   },
   {
     "source": "circuit textbook diagram/Screenshot 2026-11-27 014239.png",
@@ -1825,7 +1857,7 @@
         "closed": null,
         "nodes": [
           "n25",
-          "n15"
+          "n16"
         ],
         "current_A": 0.0340000000649983
       },
@@ -1838,7 +1870,7 @@
         "internal_resistance": null,
         "closed": null,
         "nodes": [
-          "n3",
+          "n4",
           "n25"
         ],
         "current_A": 0.0439999999566678
@@ -1867,7 +1899,7 @@
         "closed": null,
         "nodes": [
           "n26",
-          "n15"
+          "n16"
         ],
         "current_A": 0.339999999649983
       },
@@ -1880,7 +1912,7 @@
         "internal_resistance": null,
         "closed": null,
         "nodes": [
-          "n3",
+          "n4",
           "n26"
         ],
         "current_A": 0.3300000001750085
@@ -1894,23 +1926,25 @@
         "internal_resistance": null,
         "closed": null,
         "nodes": [
-          "n3",
-          "n15"
+          "n4",
+          "n16"
         ],
         "current_A": -0.3740000001316762
       }
     ],
     "provenance": "extracted",
     "warnings": {
-      "ocr_partial": 1,
-      "ambiguous_crossing": 1,
-      "gap_bridged": 1,
-      "polarity_uncertain": 1,
-      "dangling_wire": 21,
+      "dangling_wire": 9,
+      "value_not_found": 1,
+      "time_budget": 1,
       "assumed_value": 1,
-      "value_not_found": 1
+      "gap_bridged": 1,
+      "ocr_partial": 1,
+      "polarity_uncertain": 1
     },
-    "toggled": {}
+    "toggled": {},
+    "figure_count": 1,
+    "matches_reviewed_counts": true
   },
   {
     "source": "circuit textbook diagram/Screenshot 2026-11-27 014317 - Copy.png",
@@ -2018,11 +2052,13 @@
     ],
     "provenance": "extracted",
     "warnings": {
-      "dangling_wire": 13,
+      "dangling_wire": 9,
       "image_edge_cut": 1,
+      "ocr_partial": 1,
       "polarity_uncertain": 2
     },
     "toggled": {},
-    "entry": "page upload, figure detection, automatic circuit analysis"
+    "figure_count": 1,
+    "matches_reviewed_counts": true
   }
 ]

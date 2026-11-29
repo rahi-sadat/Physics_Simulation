@@ -1,5 +1,5 @@
 detector:
-  weights: models/circuit-cvat-2740033-20261124.pt
+  weights: models/circuit-textbook-hard-negatives.pt
   input_size: 960
 mechanics:
   weights: models/mechanics.pt

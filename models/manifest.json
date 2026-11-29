@@ -4,10 +4,26 @@
   "inference_threads": 2,
   "models": [
     {
+      "path": "models/circuit-textbook-hard-negatives.pt",
+      "bytes": 5454661,
+      "sha256": "645347bdb60d0d2a29b1c6504fc3c6923385e80255359c3517a7fc11210d6fa8",
+      "role": "Active circuit detector (YOLO26 nano, seven classes, 960 px inference)",
+      "source": "Fine-tuned from circuit-textbook-reviewed.pt with reviewed textbook background examples and historical replay. See data/textbook-circuits/README.md.",
+      "license": "Ultralytics AGPL-3.0 / applicable Enterprise terms"
+    },
+    {
+      "path": "models/circuit-textbook-reviewed.pt",
+      "bytes": 5454021,
+      "sha256": "a052a10dbbbb9663a19bb7a992aad04acbdcad3f9a719d75932797f49c98a49b",
+      "role": "Seven-class reviewed textbook baseline, retained for comparison",
+      "source": "Fine-tuned from circuit-cvat-2740033-20261124.pt; see data/textbook-circuits/README.md",
+      "license": "Ultralytics AGPL-3.0 / applicable Enterprise terms"
+    },
+    {
       "path": "models/circuit-cvat-2740033-20261124.pt",
       "bytes": 5526341,
       "sha256": "7f1b40e15fbb22c22b0fccaed174bc6820dde05f4ee872b3f0cacbb604aca1af",
-      "role": "Active circuit detector (YOLO26 nano, six classes, 960 px, CVAT task 2740033)",
+      "role": "Six-class circuit detector retained as the CVAT training baseline (YOLO26 nano, 960 px)",
       "source": "Fine-tuned from v2_original.pt; see circuit-cvat-2740033-20261124.MODEL_CARD.md",
       "license": "Ultralytics AGPL-3.0 / applicable Enterprise terms"
     },
