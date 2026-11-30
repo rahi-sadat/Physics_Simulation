@@ -9,10 +9,15 @@ class OpticsDomain:
 
     def analyze(self, image, options: dict, progress=None) -> dict:
         from .analysis import analyze
+        from ...core.config import load_config
 
         def report(stage, partial=None):
             if progress:
                 progress(stage)
 
-        result = analyze(image, report, bool(options.get("bengali", options.get("lang") == "bn")))
+        bengali = options.get("bengali")
+        if bengali is None:
+            enabled = load_config().get("ocr", {}).get("bangla", {}).get("enabled", False)
+            bengali = enabled and options.get("lang") == "bn"
+        result = analyze(image, report, bool(bengali))
         return {**result, "domain": self.name}

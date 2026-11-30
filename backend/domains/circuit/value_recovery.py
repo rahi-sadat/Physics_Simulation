@@ -142,6 +142,7 @@ def printed_word_windows(image, component, texts, missing=False):
                         min(H, t + bottom + 2),
                     )
                 )
+
     def distance_to_symbol(box):
         horizontal = abs((box[0] + box[2]) / 2 - mid)
         return horizontal + (max(y - box[3], box[1] - b, 0) if missing else 0)
@@ -232,6 +233,10 @@ def recover(image, components, texts, deadline, check=lambda: None, reader=None)
         engine = WorkerAdapter("rapidocr", load_config().get("ocr", {}))
 
         def line_reader(crop, until):
+            # Do not kill/reload a warmed worker by starting a native chunk with
+            # only a few milliseconds left in a focused retry's allowance.
+            if until - time.monotonic() < 0.2:
+                return []
             return engine.recognize_line(crop, Run(until, check, {}))
 
         def reader(crop, until):
@@ -264,16 +269,21 @@ def recover(image, components, texts, deadline, check=lambda: None, reader=None)
             missing = component.value.status != "given"
             windows = printed_word_windows(image, component, texts, missing=missing)
             if missing:
-                windows = side_label_windows(image,component) + windows
+                windows = side_label_windows(image, component) + windows
                 windows += diagonal_label_windows(component, image.shape)
             for box in windows:
                 if time.monotonic() >= deadline:
                     break
                 a, t, c, d = box
-                if c <= a or d <= t or any(
-                    old.get("assigned_to") not in (None, component.id)
-                    and old.get("role") == "value" and _overlap(box, old["bbox"]) > 0.55
-                    for old in texts
+                if (
+                    c <= a
+                    or d <= t
+                    or any(
+                        old.get("assigned_to") not in (None, component.id)
+                        and old.get("role") == "value"
+                        and _overlap(box, old["bbox"]) > 0.55
+                        for old in texts
+                    )
                 ):
                     continue
                 try:
@@ -318,7 +328,7 @@ def recover(image, components, texts, deadline, check=lambda: None, reader=None)
             continue
         check()
         remaining = deadline - time.monotonic()
-        if remaining <= 0.5:
+        if remaining <= (0.2 if line_reader is not None else 0.5):
             break
         if line_reader is not None:
             recovered_line = False
@@ -355,6 +365,9 @@ def recover(image, components, texts, deadline, check=lambda: None, reader=None)
                     break
             if recovered_line:
                 continue
+        remaining = deadline - time.monotonic()
+        if remaining <= 0.5:
+            break
         window = _window(component, image.shape)
         if window is None:
             continue

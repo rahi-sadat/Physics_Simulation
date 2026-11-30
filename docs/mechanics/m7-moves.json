@@ -94,7 +94,7 @@
       "from": "backend/pipeline/ocr_hybrid/router.py",
       "to": "backend/core/ocr_hybrid/router.py",
       "source_sha256": "7d8413d3301384ac83c2c33591cadf1b489d941b18e0df28fb3e8e52d5d73050",
-      "structure_sha256": "d046ad190f4a3dba38fa2000a416305c5973de83c91408343c0b477ed8aa4f46"
+      "structure_sha256": "0b0ee4e964674d2eca088ac8deb70a51b9eaf750ed25b4d7bc538ebdf796ec04"
     },
     {
       "from": "backend/pipeline/ocr_hybrid/symbols.py",
@@ -514,7 +514,7 @@
       "from": "backend/app/main.py",
       "to": "backend/app/main.py",
       "source_sha256": "8b4c3335a2b670343a1e97bd3f6f0df0696c180719c07db3df8ced2b2d9bc694",
-      "structure_sha256": "5e21f48019d1fde2a37a8904c10d88fbe6b6bdd33ea2218acb259abcd0e71501",
+      "structure_sha256": "4ceba7c849c66ed5e17699f4f149a3e492f24b37ad4505243c0db1c363926905",
       "resource_roots": {
         "Path(__file__).resolve().parents[2]": "."
       }
@@ -930,6 +930,20 @@
       "previous_structure_sha256": "18a0df72dbfd8c81367dd7c0c74e9f4f64f0de84b9fc10dd43f0e799848bc808",
       "structure_sha256": "a88620f53b59ed53a491f055b55e4970086849b6684ec75f8dec964f09310854",
       "reason": "Present live worked calculations with typeset fractions, substituted values, sign conventions and preserved component disclosures."
+    },
+    {
+      "date": "2026-11-30",
+      "path": "backend/core/ocr_hybrid/router.py",
+      "previous_structure_sha256": "d046ad190f4a3dba38fa2000a416305c5973de83c91408343c0b477ed8aa4f46",
+      "structure_sha256": "0b0ee4e964674d2eca088ac8deb70a51b9eaf750ed25b4d7bc538ebdf796ec04",
+      "reason": "User-requested RapidOCR-only default after the paired circuit OCR benchmark: omit disabled Bengali inference while preserving the strict fusion and association contract."
+    },
+    {
+      "date": "2026-11-30",
+      "path": "backend/app/main.py",
+      "previous_structure_sha256": "5e21f48019d1fde2a37a8904c10d88fbe6b6bdd33ea2218acb259abcd0e71501",
+      "structure_sha256": "4ceba7c849c66ed5e17699f4f149a3e492f24b37ad4505243c0db1c363926905",
+      "reason": "Report readiness against the configured OCR workers, so a deliberately disabled Bengali reader does not make a healthy RapidOCR-only service unavailable."
     }
   ]
 }

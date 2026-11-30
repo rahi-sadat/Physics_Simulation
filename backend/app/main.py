@@ -117,14 +117,16 @@ def domains():
 def health():
     readiness = dict(model_state)
     if readiness.get("ocr_backend") == "hybrid":
-        from ..core.ocr_hybrid.worker import worker_states
+        from ..core.ocr_hybrid.worker import selected_engine_names, worker_states
 
-        engines = worker_states()
+        expected = selected_engine_names(load_config().get("ocr", {}))
+        states = worker_states()
+        engines = {name: states.get(name, "unavailable") for name in expected}
         readiness["ocr_engines"] = engines
         if engines and readiness["ocr"] != "warming":
             readiness["ocr"] = (
                 "ready"
-                if len(engines) == 2 and all(s == "ready" for s in engines.values())
+                if all(s == "ready" for s in engines.values())
                 else "warming"
                 if "warming" in engines.values()
                 else "unavailable"

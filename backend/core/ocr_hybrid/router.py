@@ -105,13 +105,12 @@ def fuse(items):
 
 class MultiOCRRouter:
     def __init__(self, config=None, primary=None, bangla=None):
-        from .worker import WorkerAdapter
+        from .worker import WorkerAdapter, selected_engine_names
 
         config = config or {}
-        self.engines = [
-            primary or WorkerAdapter("rapidocr", config),
-            bangla or WorkerAdapter("easyocr-bn", config),
-        ]
+        self.engines = [primary or WorkerAdapter("rapidocr", config)]
+        if "easyocr-bn" in selected_engine_names(config):
+            self.engines.append(bangla or WorkerAdapter("easyocr-bn", config))
 
     def extract(self, image, *, components=None, diagnostics, deadline, check):
         items, available = [], 0

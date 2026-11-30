@@ -10,6 +10,7 @@ from pathlib import Path
 import math
 
 import cv2
+import numpy as np
 
 from ..config import resolve_path
 from ..inference import thread_count
@@ -115,9 +116,107 @@ class RapidOCRAdapter:
             for text, score in zip(output.txts or (), output.scores or ())
         ]
 
+    def warmup(self):
+        # RapidOCR loads its detector/classifier/recognizer lazily. Merely creating
+        # the engine leaves model loading on the first user's OCR request.
+        sample = np.full((96, 256, 3), 255, np.uint8)
+        cv2.putText(sample, "12 V", (20, 65), cv2.FONT_HERSHEY_SIMPLEX, 1.5, (0, 0, 0), 2)
+        self.get_engine()(sample, use_det=True, use_cls=True, use_rec=True)
+
+    def extract_batched(self, image, run, components=None):
+        """Keep native tiles and orientation evidence, batching short label crops."""
+        engine = self.get_engine()
+        result, regions, retries = [], 0, 0
+        batch_size = max(1, min(8, int(self.config.get("batch_size", 6))))
+        region_limit = self.config.get("max_regions", 64)
+        for tx, ty, right, bottom in windows(image, components):
+            if not run.available():
+                break
+            detection = engine(
+                image[ty:bottom, tx:right], use_det=True, use_cls=False, use_rec=False
+            )
+            if getattr(detection, "boxes", None) is None:
+                continue
+            pending = []
+            for polygon in detection.boxes:
+                if not run.available() or regions >= region_limit:
+                    break
+                regions += 1
+                native = to_native(polygon, right - tx, bottom - ty, offset=(tx, ty))
+                xs, ys = zip(*native)
+                x, y = max(0, math.floor(min(xs))), max(0, math.floor(min(ys)))
+                r = min(image.shape[1], math.ceil(max(xs)))
+                b = min(image.shape[0], math.ceil(max(ys)))
+                crop = image[y:b, x:r]
+                if crop.size:
+                    base = 90 if crop.shape[0] > crop.shape[1] * 1.35 else 0
+                    pending.append((crop, native, base))
+            for start in range(0, len(pending), batch_size):
+                if not run.available():
+                    break
+                chunk = pending[start : start + batch_size]
+                rotated, classified = engine.cls_and_rotate(
+                    [rotate(crop, base) for crop, _, base in chunk]
+                )
+                if not run.available():
+                    break
+                output = engine.recognize_txt(rotated)
+                classes = classified.cls_res or []
+                texts = output.txts if output.txts is not None else []
+                scores = output.scores if output.scores is not None else []
+                if not (len(classes) == len(texts) == len(scores) == len(chunk)):
+                    raise ValueError("Batched OCR lost alignment between crops and readings")
+                uncertain = []
+                for (crop, native, base), classification, text, score in zip(
+                    chunk, classes, texts, scores
+                ):
+                    label, confidence = classification
+                    angle = (base + (180 if "180" in label and confidence > 0.9 else 0)) % 360
+                    if str(text).strip():
+                        result.append(
+                            record(
+                                str(text),
+                                native,
+                                score,
+                                self.name,
+                                rotation=angle,
+                                orientation_method="explicit_crop_rotation",
+                                classifier_result=[[str(label), float(confidence)]],
+                            )
+                        )
+                    value = parse(str(text))
+                    if not value or (value["number"] is not None and not value["unit"]):
+                        uncertain.append((crop, native, angle, classification))
+                run.emit(result)
+                for crop, native, angle, (label, confidence) in uncertain:
+                    if not run.available() or retries >= self.config.get("max_retry_regions", 4):
+                        break
+                    retries += 1
+                    angle = (angle + 180) % 360
+                    output = engine(rotate(crop, angle), use_det=False, use_cls=False, use_rec=True)
+                    for text, score in zip(output.txts or (), output.scores or ()):
+                        if str(text).strip():
+                            result.append(
+                                record(
+                                    str(text),
+                                    native,
+                                    score,
+                                    self.name,
+                                    rotation=angle,
+                                    orientation_method="explicit_crop_rotation",
+                                    classifier_result=[[str(label), float(confidence)]],
+                                )
+                            )
+                    run.emit(result)
+            if regions >= region_limit:
+                break
+        return result
+
     def extract(self, image, run, components=None):
         if not run.available():
             return []
+        if self.config.get("mode") == "batched":
+            return self.extract_batched(image, run, components)
         engine = self.get_engine()
         result = []
         retries = 0

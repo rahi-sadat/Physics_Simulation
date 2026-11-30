@@ -9,8 +9,8 @@ detector:
   orientation_report: null
 images: data/raw/seen/images
 additional_images: data/raw/reference99/images
-ocr_languages: [en, bn]
-# Portable defaults match the working hybrid pipeline. Private/env overrides still win.
+ocr_languages: [en]
+# The shared worker pipeline uses RapidOCR only by default. Bangla is opt-in.
 ocr:
   backend: hybrid
   rapidocr:
@@ -18,16 +18,21 @@ ocr:
     recognizer: models/ocr/rapidocr/PP-OCRv6_rec_small.onnx
     classifier: models/ocr/rapidocr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
     rec_keys_path: null # optional local dictionary; CIRCUIT_RAPIDOCR_KEYS
+    mode: batched # native tiles; batch short labels without downsampling the figure
+    batch_size: 6
     max_regions: 64
     max_retry_regions: 4
   bangla:
+    enabled: false # avoids a second OCR pass and loading the Bengali model at startup
     model_directory: models/ocr/easyocr # local Bengali recognizer; no user-cache dependency
     tile_side: 640 # bounded native-resolution component-adjacent tiles
 inference:
   threads: 2 # match the verified CPU setup; CIRCUIT_THREADS overrides
 analysis:
   budget_seconds: 25
-  stage_seconds: {detect: 8, text: 16, wires: 8, recovery: 3}
+  stage_seconds: {detect: 8, text: 5, wires: 8, recovery: 3}
+  ocr_target_seconds: 2 # soft target: let a harder primary pass finish with its evidence
+  value_ocr_seconds: 0.5 # focused retries share the remaining OCR target
   hybrid_reserve_seconds: 10 # OCR must leave time for tracing and solving
   component_ocr_seconds: 1.5
 vlm:
@@ -47,7 +52,6 @@ mechanics:
   weights: models/mechanics.pt
   confidence: 0.25
   input_size: 960  # yolo26s-20261121 was trained at 960; thin lines (floor, axis) need it
-  # OCR deadline. The router splits it between English (RapidOCR) and Bangla readers;
-  # on a 4-core laptop CPU English alone needs 10-20 s on a 1500 px figure.
-  ocr_seconds: 40
+  # Printed mechanics already uses its page reader; fallback uses only RapidOCR.
+  ocr_seconds: 5
   device: cpu

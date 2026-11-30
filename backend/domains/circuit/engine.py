@@ -55,6 +55,8 @@ def analyze_image(
     )
     texts = []
     ocr_diagnostics = {}
+    ocr_started = time.monotonic()
+    configuration = {}
     try:
         from ...core.text import read_text
         from ...core.config import load_config
@@ -109,7 +111,21 @@ def analyze_image(
 
         # Its own short allowance: the page OCR may use its whole text stage, and a
         # value read here is worth more than one left to a prior. Wires keep a reserve.
-        values_deadline = min(budget.deadline("values", reserve=8), time.monotonic() + 6)
+        analysis_config = configuration.get("analysis", {})
+        values_deadline = min(
+            budget.deadline("values", reserve=8),
+            time.monotonic() + float(analysis_config.get("value_ocr_seconds", 6)),
+        )
+        if analysis_config.get("ocr_target_seconds") is not None:
+            # A slower primary pass can still leave one short crop retry for a
+            # visible value (for example a voltage merged with battery plates).
+            values_deadline = min(
+                values_deadline,
+                max(
+                    ocr_started + float(analysis_config["ocr_target_seconds"]),
+                    time.monotonic() + 0.35,
+                ),
+            )
         if time.monotonic() < values_deadline:
             report("text")
             if recover(
@@ -124,6 +140,8 @@ def analyze_image(
         pass
     except Exception as exc:  # The focused second read is optional evidence.
         log.warning("Value recovery skipped: %s", type(exc).__name__)
+    timings["text"] = time.perf_counter() - start - timings["detect"]
+    ocr_diagnostics["ocr_seconds"] = time.monotonic() - ocr_started
     warnings.extend(association)
     if not problem_text:
         # Keep actual OCR prose as evidence; never generate missing problem text.
@@ -265,8 +283,12 @@ def analyze_image(
             continue
         box = item["bbox"]
         xy = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
-        if any(c.type in {"ammeter", "voltmeter"} and c.bbox[0] <= xy[0] <= c.bbox[2]
-               and c.bbox[1] <= xy[1] <= c.bbox[3] for c in net.components):
+        if any(
+            c.type in {"ammeter", "voltmeter"}
+            and c.bbox[0] <= xy[0] <= c.bbox[2]
+            and c.bbox[1] <= xy[1] <= c.bbox[3]
+            for c in net.components
+        ):
             continue
         point = min(net.wire_graph.points, key=lambda p: math.dist(xy, p.xy))
         if math.dist(xy, point.xy) < min(image.shape[:2]) * 0.2:

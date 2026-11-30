@@ -28,7 +28,7 @@ def _worker_main(connection, engine_name, config):
 
         if engine_name == "rapidocr":
             engine = RapidOCRAdapter(config.get("rapidocr"))
-            engine.get_engine()
+            engine.warmup()
         else:
             directory = config.get("bangla", {}).get("model_directory")
             reader = local_reader(str(resolve_path(directory)) if directory else None)
@@ -232,8 +232,15 @@ def worker_for(name, config):
         return _registry[name][1]
 
 
+def selected_engine_names(config):
+    """Keep inference, startup, and health aligned with the configured readers."""
+    if config.get("bangla", {}).get("enabled", True):
+        return ("rapidocr", "easyocr-bn")
+    return ("rapidocr",)
+
+
 def warm_hybrid(config):
-    for name in ("rapidocr", "easyocr-bn"):
+    for name in selected_engine_names(config):
         worker_for(name, config).warmup()
 
 

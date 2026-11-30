@@ -13,7 +13,9 @@ from circuit_sim.backend.pipeline.ocr_hybrid import router, rapidocr_adapter, ba
 @pytest.fixture
 def hybrid_config(monkeypatch, tmp_path):
     shutil.copyfile(config.ROOT / "config.example.yaml", tmp_path / "config.example.yaml")
-    (tmp_path / "config.local.yaml").write_text("ocr:\n  backend: hybrid\n", encoding="utf-8")
+    (tmp_path / "config.local.yaml").write_text(
+        "ocr:\n  backend: hybrid\n  bangla:\n    enabled: true\n", encoding="utf-8"
+    )
     monkeypatch.setattr(config, "ROOT", tmp_path)
     monkeypatch.delenv("CIRCUIT_OCR_BACKEND", raising=False)
 

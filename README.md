@@ -25,8 +25,9 @@ anywhere.
 - **Open the focus canvas.** The focus icon gives the figure the whole screen.
 - **Send from a phone.** Press **Phone camera**, scan the QR code, take a photo of a
   diagram, and it opens on the computer.
-- **English and Bangla.** Printed and handwritten labels in both scripts are read, and
-  the workspaces switch language and digits.
+- **English figures; English and Bangla workspaces.** RapidOCR reads figure labels
+  and values. The workspaces switch language and digits; Bengali image recognition
+  is an optional reader.
 
 Values that cannot be read are never hidden: they are marked as assumed or inferred,
 with their confidence, so the student can confirm or correct them.
@@ -54,8 +55,10 @@ page or PDF ─▶ find figures ─▶ route to domain ─▶ detect parts ─�
    can switch it.
 3. **Detect parts.** YOLO detectors trained for each domain locate resistors, sources,
    lenses, mirrors, prisms, object and image arrows, blocks, pulleys, bobs and more.
-4. **Read labels.** RapidOCR (English and numbers) and a Bengali recognizer read every
-   printed or handwritten label, on a fixed time budget.
+4. **Read labels.** Cached RapidOCR models read English labels, numbers and units.
+   Native tiles preserve small print; label recognition is batched. Focused retries
+   share a two-second OCR target. Harder primary passes can finish within a separate
+   five-second limit, and unread values remain visible for correction.
 5. **Associate.** Each value is matched to the part it describes (R₁ = 10 Ω,
    f = 15 cm, θ = 15°), with explicit reasons for every rejected candidate.
 6. **Segment.** SAM 2.1 cuts out the parts a student can move (optics), so the
@@ -206,6 +209,13 @@ overrides (no credentials). Useful environment variables:
 | `SAM2_PYTHON`, `SAM2_ROOT`, `SAM2_CHECKPOINT` | Point to another SAM 2 environment |
 | `OPTICS_SAM=0`                                | Turn SAM 2 off                     |
 | `CIRCUIT_OCR_BACKEND`                         | `hybrid` (default) or `legacy` OCR |
+
+The `hybrid` worker pipeline uses only RapidOCR by default. It does not load or run
+EasyOCR unless `ocr.bangla.enabled` is explicitly set to `true` in configuration.
+`ocr.rapidocr.mode: batched` keeps native tile geometry and rotation evidence;
+`mode: tiled` restores individual label calls. The OCR target does not include
+component detection, wire tracing or simulation. Bengali interface translations
+work independently of the optional Bengali image reader.
 
 `.\.venv\Scripts\python.exe manage.py serve --port 8001` serves on another port.
 Use the project's `.venv` Python for every `manage.py` command: it runs its steps with
