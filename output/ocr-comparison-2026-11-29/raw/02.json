@@ -1,0 +1,4113 @@
+{
+  "case_id": "02",
+  "job_id": "cacb8aabef4d403ebdba2038e7fc319c",
+  "request_wall_seconds": 10.614730000001146,
+  "error": null,
+  "stage_timings": {
+    "queued": 0.0,
+    "received": 0.5470000000059372,
+    "preprocess": 0.031000000002677552,
+    "detect": 0.3129999999946449,
+    "text": 8.889999999999418,
+    "wires": 0.28100000000267755,
+    "validate": 0.01600000000325963,
+    "resolve": 0.0,
+    "solve": 0.0
+  },
+  "preprocessing": {
+    "matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "warnings": [
+      [
+        "low_quality_image",
+        null
+      ]
+    ],
+    "style": "printed",
+    "shape": [
+      129,
+      394,
+      3
+    ],
+    "region": [
+      0,
+      0,
+      394,
+      129
+    ],
+    "pixel_identical_to_live_source": true
+  },
+  "result": {
+    "netlist": {
+      "version": 1,
+      "image": {
+        "path": "data:image/png;base64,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",
+        "width": 394,
+        "height": 129
+      },
+      "components": [
+        {
+          "id": "R1",
+          "type": "resistor",
+          "label": "R4",
+          "bbox": [
+            253.9375457763672,
+            22.14700698852539,
+            283.60546875,
+            43.03941345214844
+          ],
+          "orientation_deg": 0.0,
+          "terminals": [
+            {
+              "id": "R1.a",
+              "xy": [
+                254.9375457763672,
+                30.593210220336914
+              ],
+              "node": "n10"
+            },
+            {
+              "id": "R1.b",
+              "xy": [
+                280.9375457763672,
+                30.593210220336914
+              ],
+              "node": "n14"
+            }
+          ],
+          "value": {
+            "number": 3.0,
+            "unit": "ohm",
+            "status": "given",
+            "source": "ocr",
+            "confidence": 0.85,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.8059086203575134,
+          "disabled": false
+        },
+        {
+          "id": "R2",
+          "type": "resistor",
+          "label": "R1",
+          "bbox": [
+            131.52882385253906,
+            22.335098266601562,
+            161.6860809326172,
+            41.886356353759766
+          ],
+          "orientation_deg": 0.0,
+          "terminals": [
+            {
+              "id": "R2.a",
+              "xy": [
+                132.52882385253906,
+                31.110727310180664
+              ],
+              "node": "n4"
+            },
+            {
+              "id": "R2.b",
+              "xy": [
+                158.52882385253906,
+                31.110727310180664
+              ],
+              "node": "n10"
+            }
+          ],
+          "value": {
+            "number": 4.0,
+            "unit": "ohm",
+            "status": "given",
+            "source": "ocr",
+            "confidence": 0.85,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.8872933387756348,
+          "disabled": false
+        },
+        {
+          "id": "R3",
+          "type": "resistor",
+          "label": "R3",
+          "bbox": [
+            301.1103515625,
+            59.73799133300781,
+            320.5874328613281,
+            87.84815216064453
+          ],
+          "orientation_deg": 90.0,
+          "terminals": [
+            {
+              "id": "R3.a",
+              "xy": [
+                309.84889221191406,
+                60.73799133300781
+              ],
+              "node": "n14"
+            },
+            {
+              "id": "R3.b",
+              "xy": [
+                309.84889221191406,
+                84.73799133300781
+              ],
+              "node": "n5"
+            }
+          ],
+          "value": {
+            "number": 9.0,
+            "unit": "ohm",
+            "status": "given",
+            "source": "ocr",
+            "confidence": 0.85,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.9072667360305786,
+          "disabled": false
+        },
+        {
+          "id": "R4",
+          "type": "resistor",
+          "label": "R2",
+          "bbox": [
+            99.32914733886719,
+            62.53266525268555,
+            117.15226745605469,
+            88.71841430664062
+          ],
+          "orientation_deg": 90.0,
+          "terminals": [
+            {
+              "id": "R4.a",
+              "xy": [
+                108.24070739746094,
+                63.53266525268555
+              ],
+              "node": "n4"
+            },
+            {
+              "id": "R4.b",
+              "xy": [
+                108.24070739746094,
+                82.53266525268555
+              ],
+              "node": "n5"
+            }
+          ],
+          "value": {
+            "number": 2.0,
+            "unit": "ohm",
+            "status": "given",
+            "source": "ocr",
+            "confidence": 0.85,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.9410369992256165,
+          "disabled": false
+        },
+        {
+          "id": "V1",
+          "type": "dc_source",
+          "label": null,
+          "bbox": [
+            195.92913818359375,
+            63.09737014770508,
+            220.77552795410156,
+            88.94100952148438
+          ],
+          "orientation_deg": 90.0,
+          "terminals": [
+            {
+              "id": "V1.a",
+              "xy": [
+                207.5,
+                63.0
+              ],
+              "node": "n10"
+            },
+            {
+              "id": "V1.b",
+              "xy": [
+                207.5,
+                89.0
+              ],
+              "node": "n5"
+            }
+          ],
+          "value": {
+            "number": 24.0,
+            "unit": "V",
+            "status": "given",
+            "source": "ocr",
+            "confidence": 0.85,
+            "unit_inferred": false
+          },
+          "polarity": {
+            "positive_terminal": "V1.a"
+          },
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.7271785140037537,
+          "disabled": false
+        }
+      ],
+      "nodes": [
+        {
+          "id": "n4",
+          "is_ground": false,
+          "label": null
+        },
+        {
+          "id": "n5",
+          "is_ground": false,
+          "label": null
+        },
+        {
+          "id": "n10",
+          "is_ground": false,
+          "label": null
+        },
+        {
+          "id": "n14",
+          "is_ground": false,
+          "label": null
+        }
+      ],
+      "wire_graph": {
+        "points": [
+          {
+            "id": "p1",
+            "xy": [
+              107.0,
+              62.0
+            ],
+            "kind": "bend",
+            "node": "n4"
+          },
+          {
+            "id": "p2",
+            "xy": [
+              132.0,
+              31.0
+            ],
+            "kind": "bend",
+            "node": "n4"
+          },
+          {
+            "id": "R2.a",
+            "xy": [
+              132.52882385253906,
+              31.110727310180664
+            ],
+            "kind": "terminal",
+            "node": "n4"
+          },
+          {
+            "id": "R4.a",
+            "xy": [
+              108.24070739746094,
+              63.53266525268555
+            ],
+            "kind": "terminal",
+            "node": "n4"
+          },
+          {
+            "id": "p5",
+            "xy": [
+              108.0,
+              87.0
+            ],
+            "kind": "bend",
+            "node": "n5"
+          },
+          {
+            "id": "p6",
+            "xy": [
+              113.0,
+              84.0
+            ],
+            "kind": "bend",
+            "node": "n5"
+          },
+          {
+            "id": "p7",
+            "xy": [
+              207.0,
+              90.0
+            ],
+            "kind": "bend",
+            "node": "n5"
+          },
+          {
+            "id": "p8",
+            "xy": [
+              207.0,
+              119.0
+            ],
+            "kind": "junction",
+            "node": "n5"
+          },
+          {
+            "id": "p9",
+            "xy": [
+              309.0,
+              87.0
+            ],
+            "kind": "bend",
+            "node": "n5"
+          },
+          {
+            "id": "R3.b",
+            "xy": [
+              309.84889221191406,
+              84.73799133300781
+            ],
+            "kind": "terminal",
+            "node": "n5"
+          },
+          {
+            "id": "R4.b",
+            "xy": [
+              108.24070739746094,
+              82.53266525268555
+            ],
+            "kind": "terminal",
+            "node": "n5"
+          },
+          {
+            "id": "V1.b",
+            "xy": [
+              207.5,
+              89.0
+            ],
+            "kind": "terminal",
+            "node": "n5"
+          },
+          {
+            "id": "p13",
+            "xy": [
+              160.0,
+              31.0
+            ],
+            "kind": "bend",
+            "node": "n10"
+          },
+          {
+            "id": "p14",
+            "xy": [
+              207.0,
+              31.0
+            ],
+            "kind": "junction",
+            "node": "n10"
+          },
+          {
+            "id": "p15",
+            "xy": [
+              207.0,
+              61.0
+            ],
+            "kind": "bend",
+            "node": "n10"
+          },
+          {
+            "id": "p16",
+            "xy": [
+              254.0,
+              31.0
+            ],
+            "kind": "bend",
+            "node": "n10"
+          },
+          {
+            "id": "R1.a",
+            "xy": [
+              254.9375457763672,
+              30.593210220336914
+            ],
+            "kind": "terminal",
+            "node": "n10"
+          },
+          {
+            "id": "R2.b",
+            "xy": [
+              158.52882385253906,
+              31.110727310180664
+            ],
+            "kind": "terminal",
+            "node": "n10"
+          },
+          {
+            "id": "V1.a",
+            "xy": [
+              207.5,
+              63.0
+            ],
+            "kind": "terminal",
+            "node": "n10"
+          },
+          {
+            "id": "p20",
+            "xy": [
+              282.0,
+              31.0
+            ],
+            "kind": "bend",
+            "node": "n14"
+          },
+          {
+            "id": "p21",
+            "xy": [
+              309.0,
+              59.0
+            ],
+            "kind": "bend",
+            "node": "n14"
+          },
+          {
+            "id": "R1.b",
+            "xy": [
+              280.9375457763672,
+              30.593210220336914
+            ],
+            "kind": "terminal",
+            "node": "n14"
+          },
+          {
+            "id": "R3.a",
+            "xy": [
+              309.84889221191406,
+              60.73799133300781
+            ],
+            "kind": "terminal",
+            "node": "n14"
+          }
+        ],
+        "segments": [
+          {
+            "id": "w1",
+            "from": "p1",
+            "to": "p2",
+            "polyline": [
+              [
+                107.0,
+                62.0
+              ],
+              [
+                107.0,
+                33.0
+              ],
+              [
+                109.0,
+                31.0
+              ],
+              [
+                132.0,
+                31.0
+              ]
+            ],
+            "node": "n4",
+            "confidence": 0.8
+          },
+          {
+            "id": "w2",
+            "from": "R2.a",
+            "to": "p2",
+            "polyline": [
+              [
+                132.52882385253906,
+                31.110727310180664
+              ],
+              [
+                132.0,
+                31.0
+              ]
+            ],
+            "node": "n4",
+            "confidence": 0.85
+          },
+          {
+            "id": "w3",
+            "from": "R4.a",
+            "to": "p1",
+            "polyline": [
+              [
+                108.24070739746094,
+                63.53266525268555
+              ],
+              [
+                107.0,
+                62.0
+              ]
+            ],
+            "node": "n4",
+            "confidence": 0.85
+          },
+          {
+            "id": "w4",
+            "from": "p5",
+            "to": "p8",
+            "polyline": [
+              [
+                108.0,
+                87.0
+              ],
+              [
+                108.0,
+                119.0
+              ],
+              [
+                207.0,
+                119.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.8
+          },
+          {
+            "id": "w5",
+            "from": "p5",
+            "to": "p6",
+            "polyline": [
+              [
+                108.0,
+                87.0
+              ],
+              [
+                113.0,
+                84.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.8
+          },
+          {
+            "id": "w6",
+            "from": "p7",
+            "to": "p8",
+            "polyline": [
+              [
+                207.0,
+                90.0
+              ],
+              [
+                207.0,
+                119.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.8
+          },
+          {
+            "id": "w7",
+            "from": "p8",
+            "to": "p9",
+            "polyline": [
+              [
+                207.0,
+                119.0
+              ],
+              [
+                308.0,
+                119.0
+              ],
+              [
+                309.0,
+                87.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.8
+          },
+          {
+            "id": "w8",
+            "from": "R3.b",
+            "to": "p9",
+            "polyline": [
+              [
+                309.84889221191406,
+                84.73799133300781
+              ],
+              [
+                309.0,
+                87.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.85
+          },
+          {
+            "id": "w9",
+            "from": "R4.b",
+            "to": "p5",
+            "polyline": [
+              [
+                108.24070739746094,
+                82.53266525268555
+              ],
+              [
+                108.0,
+                87.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.85
+          },
+          {
+            "id": "w10",
+            "from": "V1.b",
+            "to": "p7",
+            "polyline": [
+              [
+                207.5,
+                89.0
+              ],
+              [
+                207.0,
+                90.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.85
+          },
+          {
+            "id": "w11",
+            "from": "p13",
+            "to": "p14",
+            "polyline": [
+              [
+                160.0,
+                31.0
+              ],
+              [
+                207.0,
+                31.0
+              ]
+            ],
+            "node": "n10",
+            "confidence": 0.8
+          },
+          {
+            "id": "w12",
+            "from": "p14",
+            "to": "p15",
+            "polyline": [
+              [
+                207.0,
+                31.0
+              ],
+              [
+                207.0,
+                61.0
+              ]
+            ],
+            "node": "n10",
+            "confidence": 0.8
+          },
+          {
+            "id": "w13",
+            "from": "p14",
+            "to": "p16",
+            "polyline": [
+              [
+                207.0,
+                31.0
+              ],
+              [
+                254.0,
+                31.0
+              ]
+            ],
+            "node": "n10",
+            "confidence": 0.8
+          },
+          {
+            "id": "w14",
+            "from": "R1.a",
+            "to": "p16",
+            "polyline": [
+              [
+                254.9375457763672,
+                30.593210220336914
+              ],
+              [
+                254.0,
+                31.0
+              ]
+            ],
+            "node": "n10",
+            "confidence": 0.85
+          },
+          {
+            "id": "w15",
+            "from": "R2.b",
+            "to": "p13",
+            "polyline": [
+              [
+                158.52882385253906,
+                31.110727310180664
+              ],
+              [
+                160.0,
+                31.0
+              ]
+            ],
+            "node": "n10",
+            "confidence": 0.85
+          },
+          {
+            "id": "w16",
+            "from": "V1.a",
+            "to": "p15",
+            "polyline": [
+              [
+                207.5,
+                63.0
+              ],
+              [
+                207.0,
+                61.0
+              ]
+            ],
+            "node": "n10",
+            "confidence": 0.85
+          },
+          {
+            "id": "w17",
+            "from": "p20",
+            "to": "p21",
+            "polyline": [
+              [
+                282.0,
+                31.0
+              ],
+              [
+                309.0,
+                32.0
+              ],
+              [
+                309.0,
+                59.0
+              ]
+            ],
+            "node": "n14",
+            "confidence": 0.8
+          },
+          {
+            "id": "w18",
+            "from": "R1.b",
+            "to": "p20",
+            "polyline": [
+              [
+                280.9375457763672,
+                30.593210220336914
+              ],
+              [
+                282.0,
+                31.0
+              ]
+            ],
+            "node": "n14",
+            "confidence": 0.85
+          },
+          {
+            "id": "w19",
+            "from": "R3.a",
+            "to": "p21",
+            "polyline": [
+              [
+                309.84889221191406,
+                60.73799133300781
+              ],
+              [
+                309.0,
+                59.0
+              ]
+            ],
+            "node": "n14",
+            "confidence": 0.85
+          }
+        ]
+      },
+      "constraints": [],
+      "warnings": [
+        {
+          "code": "dangling_wire",
+          "ref": "p6",
+          "message_key": "warn.dangling_wire"
+        },
+        {
+          "code": "low_quality_image",
+          "ref": null,
+          "message_key": "warn.low_quality_image"
+        },
+        {
+          "code": "polarity_uncertain",
+          "ref": "V1",
+          "message_key": "warn.polarity_uncertain"
+        }
+      ],
+      "meta": {
+        "resistance_terminals": null,
+        "problem_text": "R; = 29ই   ^লুপ\" R2 = 2Ω T Bলুপ ] 三E=24V E =24V ভR; = 92 E=24V B可 R3 = 9Ω",
+        "language": "en",
+        "degraded": false,
+        "style": "printed",
+        "region": [
+          0,
+          0,
+          394,
+          129
+        ],
+        "provenance": "extracted"
+      }
+    },
+    "solution": {
+      "node_voltages": {
+        "n4": 8.0,
+        "n5": 0.0,
+        "n10": 24.0,
+        "n14": 18.0
+      },
+      "components": {
+        "R1": {
+          "v_drop": 6.0,
+          "current": 2.0,
+          "power": 12.0,
+          "internal_power": 0.0,
+          "internal_resistance": 0,
+          "deflection": 1
+        },
+        "R2": {
+          "v_drop": -16.0,
+          "current": -4.0,
+          "power": 64.0,
+          "internal_power": 0.0,
+          "internal_resistance": 0,
+          "deflection": -1
+        },
+        "R3": {
+          "v_drop": 18.0,
+          "current": 2.0,
+          "power": 36.0,
+          "internal_power": 0.0,
+          "internal_resistance": 0,
+          "deflection": 1
+        },
+        "R4": {
+          "v_drop": 8.0,
+          "current": 4.0,
+          "power": 32.0,
+          "internal_power": 0.0,
+          "internal_resistance": 0,
+          "deflection": 1
+        },
+        "V1": {
+          "v_drop": 24.0,
+          "current": -5.999999999999998,
+          "power": -143.99999999999994,
+          "internal_power": 0.0,
+          "internal_resistance": 0.0,
+          "deflection": -1
+        }
+      },
+      "segment_currents": {
+        "w1": -4.0,
+        "w2": 4.0,
+        "w3": -4.0,
+        "w4": 3.9999999999999982,
+        "w5": -0.0,
+        "w6": -5.999999999999998,
+        "w7": -2.0,
+        "w8": 2.0,
+        "w9": 4.0,
+        "w10": -5.999999999999998,
+        "w11": -3.9999999999999982,
+        "w12": -5.999999999999998,
+        "w13": 2.0,
+        "w14": -2.0,
+        "w15": -4.0,
+        "w16": 5.999999999999998,
+        "w17": 2.0,
+        "w18": 2.0,
+        "w19": -2.0
+      },
+      "total_power_supplied": 143.99999999999994,
+      "total_power_consumed": 144.0,
+      "internal_power": 0.0,
+      "equivalent_resistance": 4.000000000000001,
+      "short_circuit": {
+        "detected": false,
+        "sources": [],
+        "bypassed": [],
+        "short_paths": [],
+        "ideal_current_infinite": false
+      },
+      "state": {},
+      "warnings": [
+        {
+          "code": "dangling_wire",
+          "ref": "p6",
+          "message_key": "warn.dangling_wire"
+        },
+        {
+          "code": "assumed_ground",
+          "ref": "n5",
+          "message_key": "warn.assumed_ground"
+        },
+        {
+          "code": "low_quality_image",
+          "ref": null,
+          "message_key": "warn.low_quality_image"
+        },
+        {
+          "code": "polarity_uncertain",
+          "ref": "V1",
+          "message_key": "warn.polarity_uncertain"
+        }
+      ],
+      "invariants": {
+        "kcl": {
+          "n4": 0.0,
+          "n5": -1.7763568394002505e-15,
+          "n10": 1.7763568394002505e-15,
+          "n14": 0.0
+        },
+        "max_kcl_error": 1.7763568394002505e-15,
+        "relative_power_error": 3.9474596431116675e-16,
+        "regularization_power": 0.0
+      }
+    },
+    "warnings": [
+      {
+        "code": "dangling_wire",
+        "ref": "p6",
+        "message_key": "warn.dangling_wire"
+      },
+      {
+        "code": "assumed_ground",
+        "ref": "n5",
+        "message_key": "warn.assumed_ground"
+      },
+      {
+        "code": "low_quality_image",
+        "ref": null,
+        "message_key": "warn.low_quality_image"
+      },
+      {
+        "code": "polarity_uncertain",
+        "ref": "V1",
+        "message_key": "warn.polarity_uncertain"
+      }
+    ],
+    "timings": {
+      "preprocess": 0.031124499990255572,
+      "detect": 0.3196299000119325,
+      "text": 8.879895599995507,
+      "wires": 0.2773294999933569,
+      "validate": 0.022635000001173466,
+      "resolve": 0.0014884000120218843,
+      "solve": 0.0016468999965582043,
+      "total": 9.533760900012567
+    },
+    "observed_netlist": {
+      "version": 1,
+      "image": {
+        "path": "",
+        "width": 394,
+        "height": 129
+      },
+      "components": [
+        {
+          "id": "R1",
+          "type": "resistor",
+          "label": "R4",
+          "bbox": [
+            253.9375457763672,
+            22.14700698852539,
+            283.60546875,
+            43.03941345214844
+          ],
+          "orientation_deg": 0.0,
+          "terminals": [
+            {
+              "id": "R1.a",
+              "xy": [
+                254.9375457763672,
+                30.593210220336914
+              ],
+              "node": "n10"
+            },
+            {
+              "id": "R1.b",
+              "xy": [
+                280.9375457763672,
+                30.593210220336914
+              ],
+              "node": "n14"
+            }
+          ],
+          "value": {
+            "number": 3.0,
+            "unit": "ohm",
+            "status": "given",
+            "source": "ocr",
+            "confidence": 0.85,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.8059086203575134,
+          "disabled": false
+        },
+        {
+          "id": "R2",
+          "type": "resistor",
+          "label": "R1",
+          "bbox": [
+            131.52882385253906,
+            22.335098266601562,
+            161.6860809326172,
+            41.886356353759766
+          ],
+          "orientation_deg": 0.0,
+          "terminals": [
+            {
+              "id": "R2.a",
+              "xy": [
+                132.52882385253906,
+                31.110727310180664
+              ],
+              "node": "n4"
+            },
+            {
+              "id": "R2.b",
+              "xy": [
+                158.52882385253906,
+                31.110727310180664
+              ],
+              "node": "n10"
+            }
+          ],
+          "value": {
+            "number": 4.0,
+            "unit": "ohm",
+            "status": "given",
+            "source": "ocr",
+            "confidence": 0.85,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.8872933387756348,
+          "disabled": false
+        },
+        {
+          "id": "R3",
+          "type": "resistor",
+          "label": "R3",
+          "bbox": [
+            301.1103515625,
+            59.73799133300781,
+            320.5874328613281,
+            87.84815216064453
+          ],
+          "orientation_deg": 90.0,
+          "terminals": [
+            {
+              "id": "R3.a",
+              "xy": [
+                309.84889221191406,
+                60.73799133300781
+              ],
+              "node": "n14"
+            },
+            {
+              "id": "R3.b",
+              "xy": [
+                309.84889221191406,
+                84.73799133300781
+              ],
+              "node": "n5"
+            }
+          ],
+          "value": {
+            "number": 9.0,
+            "unit": "ohm",
+            "status": "given",
+            "source": "ocr",
+            "confidence": 0.85,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.9072667360305786,
+          "disabled": false
+        },
+        {
+          "id": "R4",
+          "type": "resistor",
+          "label": "R2",
+          "bbox": [
+            99.32914733886719,
+            62.53266525268555,
+            117.15226745605469,
+            88.71841430664062
+          ],
+          "orientation_deg": 90.0,
+          "terminals": [
+            {
+              "id": "R4.a",
+              "xy": [
+                108.24070739746094,
+                63.53266525268555
+              ],
+              "node": "n4"
+            },
+            {
+              "id": "R4.b",
+              "xy": [
+                108.24070739746094,
+                82.53266525268555
+              ],
+              "node": "n5"
+            }
+          ],
+          "value": {
+            "number": 2.0,
+            "unit": "ohm",
+            "status": "given",
+            "source": "ocr",
+            "confidence": 0.85,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.9410369992256165,
+          "disabled": false
+        },
+        {
+          "id": "V1",
+          "type": "dc_source",
+          "label": null,
+          "bbox": [
+            195.92913818359375,
+            63.09737014770508,
+            220.77552795410156,
+            88.94100952148438
+          ],
+          "orientation_deg": 90.0,
+          "terminals": [
+            {
+              "id": "V1.a",
+              "xy": [
+                207.5,
+                63.0
+              ],
+              "node": "n10"
+            },
+            {
+              "id": "V1.b",
+              "xy": [
+                207.5,
+                89.0
+              ],
+              "node": "n5"
+            }
+          ],
+          "value": {
+            "number": 24.0,
+            "unit": "V",
+            "status": "given",
+            "source": "ocr",
+            "confidence": 0.85,
+            "unit_inferred": false
+          },
+          "polarity": {
+            "positive_terminal": "V1.a"
+          },
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.7271785140037537,
+          "disabled": false
+        }
+      ],
+      "nodes": [
+        {
+          "id": "n4",
+          "is_ground": false,
+          "label": null
+        },
+        {
+          "id": "n5",
+          "is_ground": false,
+          "label": null
+        },
+        {
+          "id": "n10",
+          "is_ground": false,
+          "label": null
+        },
+        {
+          "id": "n14",
+          "is_ground": false,
+          "label": null
+        }
+      ],
+      "wire_graph": {
+        "points": [
+          {
+            "id": "p1",
+            "xy": [
+              107.0,
+              62.0
+            ],
+            "kind": "bend",
+            "node": "n4"
+          },
+          {
+            "id": "p2",
+            "xy": [
+              132.0,
+              31.0
+            ],
+            "kind": "bend",
+            "node": "n4"
+          },
+          {
+            "id": "R2.a",
+            "xy": [
+              132.52882385253906,
+              31.110727310180664
+            ],
+            "kind": "terminal",
+            "node": "n4"
+          },
+          {
+            "id": "R4.a",
+            "xy": [
+              108.24070739746094,
+              63.53266525268555
+            ],
+            "kind": "terminal",
+            "node": "n4"
+          },
+          {
+            "id": "p5",
+            "xy": [
+              108.0,
+              87.0
+            ],
+            "kind": "bend",
+            "node": "n5"
+          },
+          {
+            "id": "p6",
+            "xy": [
+              113.0,
+              84.0
+            ],
+            "kind": "bend",
+            "node": "n5"
+          },
+          {
+            "id": "p7",
+            "xy": [
+              207.0,
+              90.0
+            ],
+            "kind": "bend",
+            "node": "n5"
+          },
+          {
+            "id": "p8",
+            "xy": [
+              207.0,
+              119.0
+            ],
+            "kind": "junction",
+            "node": "n5"
+          },
+          {
+            "id": "p9",
+            "xy": [
+              309.0,
+              87.0
+            ],
+            "kind": "bend",
+            "node": "n5"
+          },
+          {
+            "id": "R3.b",
+            "xy": [
+              309.84889221191406,
+              84.73799133300781
+            ],
+            "kind": "terminal",
+            "node": "n5"
+          },
+          {
+            "id": "R4.b",
+            "xy": [
+              108.24070739746094,
+              82.53266525268555
+            ],
+            "kind": "terminal",
+            "node": "n5"
+          },
+          {
+            "id": "V1.b",
+            "xy": [
+              207.5,
+              89.0
+            ],
+            "kind": "terminal",
+            "node": "n5"
+          },
+          {
+            "id": "p13",
+            "xy": [
+              160.0,
+              31.0
+            ],
+            "kind": "bend",
+            "node": "n10"
+          },
+          {
+            "id": "p14",
+            "xy": [
+              207.0,
+              31.0
+            ],
+            "kind": "junction",
+            "node": "n10"
+          },
+          {
+            "id": "p15",
+            "xy": [
+              207.0,
+              61.0
+            ],
+            "kind": "bend",
+            "node": "n10"
+          },
+          {
+            "id": "p16",
+            "xy": [
+              254.0,
+              31.0
+            ],
+            "kind": "bend",
+            "node": "n10"
+          },
+          {
+            "id": "R1.a",
+            "xy": [
+              254.9375457763672,
+              30.593210220336914
+            ],
+            "kind": "terminal",
+            "node": "n10"
+          },
+          {
+            "id": "R2.b",
+            "xy": [
+              158.52882385253906,
+              31.110727310180664
+            ],
+            "kind": "terminal",
+            "node": "n10"
+          },
+          {
+            "id": "V1.a",
+            "xy": [
+              207.5,
+              63.0
+            ],
+            "kind": "terminal",
+            "node": "n10"
+          },
+          {
+            "id": "p20",
+            "xy": [
+              282.0,
+              31.0
+            ],
+            "kind": "bend",
+            "node": "n14"
+          },
+          {
+            "id": "p21",
+            "xy": [
+              309.0,
+              59.0
+            ],
+            "kind": "bend",
+            "node": "n14"
+          },
+          {
+            "id": "R1.b",
+            "xy": [
+              280.9375457763672,
+              30.593210220336914
+            ],
+            "kind": "terminal",
+            "node": "n14"
+          },
+          {
+            "id": "R3.a",
+            "xy": [
+              309.84889221191406,
+              60.73799133300781
+            ],
+            "kind": "terminal",
+            "node": "n14"
+          }
+        ],
+        "segments": [
+          {
+            "id": "w1",
+            "from": "p1",
+            "to": "p2",
+            "polyline": [
+              [
+                107.0,
+                62.0
+              ],
+              [
+                107.0,
+                33.0
+              ],
+              [
+                109.0,
+                31.0
+              ],
+              [
+                132.0,
+                31.0
+              ]
+            ],
+            "node": "n4",
+            "confidence": 0.8
+          },
+          {
+            "id": "w2",
+            "from": "R2.a",
+            "to": "p2",
+            "polyline": [
+              [
+                132.52882385253906,
+                31.110727310180664
+              ],
+              [
+                132.0,
+                31.0
+              ]
+            ],
+            "node": "n4",
+            "confidence": 0.85
+          },
+          {
+            "id": "w3",
+            "from": "R4.a",
+            "to": "p1",
+            "polyline": [
+              [
+                108.24070739746094,
+                63.53266525268555
+              ],
+              [
+                107.0,
+                62.0
+              ]
+            ],
+            "node": "n4",
+            "confidence": 0.85
+          },
+          {
+            "id": "w4",
+            "from": "p5",
+            "to": "p8",
+            "polyline": [
+              [
+                108.0,
+                87.0
+              ],
+              [
+                108.0,
+                119.0
+              ],
+              [
+                207.0,
+                119.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.8
+          },
+          {
+            "id": "w5",
+            "from": "p5",
+            "to": "p6",
+            "polyline": [
+              [
+                108.0,
+                87.0
+              ],
+              [
+                113.0,
+                84.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.8
+          },
+          {
+            "id": "w6",
+            "from": "p7",
+            "to": "p8",
+            "polyline": [
+              [
+                207.0,
+                90.0
+              ],
+              [
+                207.0,
+                119.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.8
+          },
+          {
+            "id": "w7",
+            "from": "p8",
+            "to": "p9",
+            "polyline": [
+              [
+                207.0,
+                119.0
+              ],
+              [
+                308.0,
+                119.0
+              ],
+              [
+                309.0,
+                87.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.8
+          },
+          {
+            "id": "w8",
+            "from": "R3.b",
+            "to": "p9",
+            "polyline": [
+              [
+                309.84889221191406,
+                84.73799133300781
+              ],
+              [
+                309.0,
+                87.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.85
+          },
+          {
+            "id": "w9",
+            "from": "R4.b",
+            "to": "p5",
+            "polyline": [
+              [
+                108.24070739746094,
+                82.53266525268555
+              ],
+              [
+                108.0,
+                87.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.85
+          },
+          {
+            "id": "w10",
+            "from": "V1.b",
+            "to": "p7",
+            "polyline": [
+              [
+                207.5,
+                89.0
+              ],
+              [
+                207.0,
+                90.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.85
+          },
+          {
+            "id": "w11",
+            "from": "p13",
+            "to": "p14",
+            "polyline": [
+              [
+                160.0,
+                31.0
+              ],
+              [
+                207.0,
+                31.0
+              ]
+            ],
+            "node": "n10",
+            "confidence": 0.8
+          },
+          {
+            "id": "w12",
+            "from": "p14",
+            "to": "p15",
+            "polyline": [
+              [
+                207.0,
+                31.0
+              ],
+              [
+                207.0,
+                61.0
+              ]
+            ],
+            "node": "n10",
+            "confidence": 0.8
+          },
+          {
+            "id": "w13",
+            "from": "p14",
+            "to": "p16",
+            "polyline": [
+              [
+                207.0,
+                31.0
+              ],
+              [
+                254.0,
+                31.0
+              ]
+            ],
+            "node": "n10",
+            "confidence": 0.8
+          },
+          {
+            "id": "w14",
+            "from": "R1.a",
+            "to": "p16",
+            "polyline": [
+              [
+                254.9375457763672,
+                30.593210220336914
+              ],
+              [
+                254.0,
+                31.0
+              ]
+            ],
+            "node": "n10",
+            "confidence": 0.85
+          },
+          {
+            "id": "w15",
+            "from": "R2.b",
+            "to": "p13",
+            "polyline": [
+              [
+                158.52882385253906,
+                31.110727310180664
+              ],
+              [
+                160.0,
+                31.0
+              ]
+            ],
+            "node": "n10",
+            "confidence": 0.85
+          },
+          {
+            "id": "w16",
+            "from": "V1.a",
+            "to": "p15",
+            "polyline": [
+              [
+                207.5,
+                63.0
+              ],
+              [
+                207.0,
+                61.0
+              ]
+            ],
+            "node": "n10",
+            "confidence": 0.85
+          },
+          {
+            "id": "w17",
+            "from": "p20",
+            "to": "p21",
+            "polyline": [
+              [
+                282.0,
+                31.0
+              ],
+              [
+                309.0,
+                32.0
+              ],
+              [
+                309.0,
+                59.0
+              ]
+            ],
+            "node": "n14",
+            "confidence": 0.8
+          },
+          {
+            "id": "w18",
+            "from": "R1.b",
+            "to": "p20",
+            "polyline": [
+              [
+                280.9375457763672,
+                30.593210220336914
+              ],
+              [
+                282.0,
+                31.0
+              ]
+            ],
+            "node": "n14",
+            "confidence": 0.85
+          },
+          {
+            "id": "w19",
+            "from": "R3.a",
+            "to": "p21",
+            "polyline": [
+              [
+                309.84889221191406,
+                60.73799133300781
+              ],
+              [
+                309.0,
+                59.0
+              ]
+            ],
+            "node": "n14",
+            "confidence": 0.85
+          }
+        ]
+      },
+      "constraints": [],
+      "warnings": [
+        {
+          "code": "polarity_uncertain",
+          "ref": "V1",
+          "message_key": "warn.polarity_uncertain"
+        },
+        {
+          "code": "dangling_wire",
+          "ref": "p6",
+          "message_key": "warn.dangling_wire"
+        }
+      ],
+      "meta": {
+        "resistance_terminals": null,
+        "problem_text": "R; = 29ই   ^লুপ\" R2 = 2Ω T Bলুপ ] 三E=24V E =24V ভR; = 92 E=24V B可 R3 = 9Ω",
+        "language": "en",
+        "degraded": false,
+        "style": "printed",
+        "region": null,
+        "provenance": "extracted"
+      }
+    },
+    "regions": [],
+    "provenance": "extracted",
+    "diagnostics": {
+      "texts": [
+        {
+          "text": "R1 = 4Ω",
+          "raw_text": "R1 = 4Ω",
+          "normalized_text": "R1 = 4Ω",
+          "bbox": [
+            134.0,
+            2.0,
+            208.0,
+            25.0
+          ],
+          "polygon": [
+            [
+              134.0,
+              2.0
+            ],
+            [
+              208.0,
+              2.0
+            ],
+            [
+              208.0,
+              25.0
+            ],
+            [
+              134.0,
+              25.0
+            ]
+          ],
+          "confidence": 0.95548,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.9999995231628418
+            ]
+          ],
+          "alternatives": [
+            {
+              "text": "Ri = 42",
+              "raw_text": "Ri = 42",
+              "normalized_text": "Ri = 42",
+              "bbox": [
+                130.0,
+                0.0,
+                213.0,
+                28.0
+              ],
+              "polygon": [
+                [
+                  130.0,
+                  0.0
+                ],
+                [
+                  213.0,
+                  0.0
+                ],
+                [
+                  213.0,
+                  28.0
+                ],
+                [
+                  130.0,
+                  28.0
+                ]
+              ],
+              "confidence": 0.4725781899791367,
+              "engine": "easyocr-bn",
+              "source": "ocr",
+              "rotation": 0,
+              "ocr_backend": "hybrid",
+              "parsed": null
+            }
+          ],
+          "provenance": [
+            "rapidocr",
+            "easyocr-bn"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": false,
+          "id": "t1",
+          "raw": "R1 = 4Ω",
+          "parsed": {
+            "label": "R1",
+            "number": 4.0,
+            "unit": "ohm",
+            "internal": false,
+            "unknown": false,
+            "has_prefix": false,
+            "unit_inferred": false,
+            "confidence": 0.85,
+            "emf_symbol": false,
+            "normalized": "R1 = 4Ω",
+            "normalizations": []
+          },
+          "assignments": [
+            {
+              "component_id": "R2",
+              "role": "combined",
+              "parsed": {
+                "label": "R1",
+                "number": 4.0,
+                "unit": "ohm",
+                "internal": false,
+                "unknown": false,
+                "has_prefix": false,
+                "unit_inferred": false,
+                "confidence": 0.85,
+                "emf_symbol": false,
+                "normalized": "R1 = 4Ω",
+                "normalizations": []
+              }
+            }
+          ],
+          "outcome": "assigned",
+          "reason": "assigned",
+          "candidates": [
+            {
+              "component_id": "R1",
+              "role": "value",
+              "distance": 83.39,
+              "reason": "identity_conflict"
+            },
+            {
+              "component_id": "R2",
+              "role": "value",
+              "distance": 12.84,
+              "reason": "eligible",
+              "score": 20.427
+            },
+            {
+              "component_id": "R3",
+              "role": "value",
+              "distance": 138.08,
+              "reason": "identity_conflict"
+            },
+            {
+              "component_id": "R4",
+              "role": "value",
+              "distance": 72.83,
+              "reason": "identity_conflict"
+            },
+            {
+              "component_id": "V1",
+              "role": "value",
+              "distance": 55.51,
+              "reason": "identity_conflict"
+            }
+          ],
+          "assigned_to": "R2",
+          "role": "combined",
+          "association": {
+            "component_id": "R2",
+            "role": "combined",
+            "parsed": {
+              "label": "R1",
+              "number": 4.0,
+              "unit": "ohm",
+              "internal": false,
+              "unknown": false,
+              "has_prefix": false,
+              "unit_inferred": false,
+              "confidence": 0.85,
+              "emf_symbol": false,
+              "normalized": "R1 = 4Ω",
+              "normalizations": []
+            },
+            "text": "R1 = 4Ω"
+          }
+        },
+        {
+          "text": "R4 = 3Ω",
+          "raw_text": "R4 = 3Ω",
+          "normalized_text": "R4 = 3Ω",
+          "bbox": [
+            247.0,
+            2.0,
+            321.0,
+            26.0
+          ],
+          "polygon": [
+            [
+              247.0,
+              3.0
+            ],
+            [
+              321.0,
+              2.0
+            ],
+            [
+              321.0,
+              25.0
+            ],
+            [
+              248.0,
+              26.0
+            ]
+          ],
+          "confidence": 0.92876,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.9995684027671814
+            ]
+          ],
+          "alternatives": [
+            {
+              "text": "R4 = 39",
+              "raw_text": "R4 = 39",
+              "normalized_text": "R4 = 39",
+              "bbox": [
+                243.0,
+                0.0,
+                326.0,
+                28.0
+              ],
+              "polygon": [
+                [
+                  243.0,
+                  0.0
+                ],
+                [
+                  326.0,
+                  0.0
+                ],
+                [
+                  326.0,
+                  28.0
+                ],
+                [
+                  243.0,
+                  28.0
+                ]
+              ],
+              "confidence": 0.5483189399365856,
+              "engine": "easyocr-bn",
+              "source": "ocr",
+              "rotation": 0,
+              "ocr_backend": "hybrid",
+              "parsed": {
+                "label": "R4",
+                "number": 39.0,
+                "unit": null,
+                "internal": false,
+                "unknown": false,
+                "has_prefix": false,
+                "unit_inferred": false,
+                "confidence": 0.6,
+                "emf_symbol": false,
+                "normalized": "R4 = 39",
+                "normalizations": []
+              }
+            }
+          ],
+          "provenance": [
+            "rapidocr",
+            "easyocr-bn"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": false,
+          "id": "t2",
+          "raw": "R4 = 3Ω",
+          "parsed": {
+            "label": "R4",
+            "number": 3.0,
+            "unit": "ohm",
+            "internal": false,
+            "unknown": false,
+            "has_prefix": false,
+            "unit_inferred": false,
+            "confidence": 0.85,
+            "emf_symbol": false,
+            "normalized": "R4 = 3Ω",
+            "normalizations": []
+          },
+          "assignments": [
+            {
+              "component_id": "R1",
+              "role": "combined",
+              "parsed": {
+                "label": "R4",
+                "number": 3.0,
+                "unit": "ohm",
+                "internal": false,
+                "unknown": false,
+                "has_prefix": false,
+                "unit_inferred": false,
+                "confidence": 0.85,
+                "emf_symbol": false,
+                "normalized": "R4 = 3Ω",
+                "normalizations": []
+              }
+            }
+          ],
+          "outcome": "assigned",
+          "reason": "assigned",
+          "candidates": [
+            {
+              "component_id": "R1",
+              "role": "value",
+              "distance": 8.16,
+              "reason": "eligible",
+              "score": 12.487
+            },
+            {
+              "component_id": "R2",
+              "role": "value",
+              "distance": 122.6,
+              "reason": "identity_conflict"
+            },
+            {
+              "component_id": "R3",
+              "role": "value",
+              "distance": 48.83,
+              "reason": "identity_conflict"
+            },
+            {
+              "component_id": "R4",
+              "role": "value",
+              "distance": 173.76,
+              "reason": "identity_conflict"
+            },
+            {
+              "component_id": "V1",
+              "role": "value",
+              "distance": 80.05,
+              "reason": "identity_conflict"
+            }
+          ],
+          "assigned_to": "R1",
+          "role": "combined",
+          "association": {
+            "component_id": "R1",
+            "role": "combined",
+            "parsed": {
+              "label": "R4",
+              "number": 3.0,
+              "unit": "ohm",
+              "internal": false,
+              "unknown": false,
+              "has_prefix": false,
+              "unit_inferred": false,
+              "confidence": 0.85,
+              "emf_symbol": false,
+              "normalized": "R4 = 3Ω",
+              "normalizations": []
+            },
+            "text": "R4 = 3Ω"
+          }
+        },
+        {
+          "text": "WM",
+          "raw_text": "WM",
+          "normalized_text": "WM",
+          "bbox": [
+            132.0,
+            21.0,
+            164.0,
+            43.0
+          ],
+          "polygon": [
+            [
+              132.0,
+              22.0
+            ],
+            [
+              163.0,
+              21.0
+            ],
+            [
+              164.0,
+              42.0
+            ],
+            [
+              132.0,
+              43.0
+            ]
+          ],
+          "confidence": 0.69016,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 180,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.7473606467247009
+            ]
+          ],
+          "alternatives": [
+            {
+              "text": "WWv",
+              "raw_text": "WWv",
+              "normalized_text": "WWv",
+              "bbox": [
+                132.0,
+                21.0,
+                164.0,
+                43.0
+              ],
+              "polygon": [
+                [
+                  132.0,
+                  22.0
+                ],
+                [
+                  163.0,
+                  21.0
+                ],
+                [
+                  164.0,
+                  42.0
+                ],
+                [
+                  132.0,
+                  43.0
+                ]
+              ],
+              "confidence": 0.34859,
+              "engine": "rapidocr",
+              "source": "ocr",
+              "rotation": 0,
+              "ocr_backend": "hybrid",
+              "orientation_method": "explicit_crop_rotation",
+              "classifier_result": [
+                [
+                  "0",
+                  0.7473606467247009
+                ]
+              ],
+              "parsed": null
+            }
+          ],
+          "provenance": [
+            "rapidocr"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": true,
+          "id": "t3",
+          "raw": "WM",
+          "parsed": null,
+          "assignments": [],
+          "outcome": "ignored",
+          "reason": "not_parseable",
+          "candidates": []
+        },
+        {
+          "text": "MW",
+          "raw_text": "MW",
+          "normalized_text": "MW",
+          "bbox": [
+            252.0,
+            21.0,
+            287.0,
+            45.0
+          ],
+          "polygon": [
+            [
+              252.0,
+              21.0
+            ],
+            [
+              287.0,
+              21.0
+            ],
+            [
+              287.0,
+              45.0
+            ],
+            [
+              252.0,
+              45.0
+            ]
+          ],
+          "confidence": 0.70769,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.7973909974098206
+            ]
+          ],
+          "alternatives": [
+            {
+              "text": "WW",
+              "raw_text": "WW",
+              "normalized_text": "WW",
+              "bbox": [
+                252.0,
+                21.0,
+                287.0,
+                45.0
+              ],
+              "polygon": [
+                [
+                  252.0,
+                  21.0
+                ],
+                [
+                  287.0,
+                  21.0
+                ],
+                [
+                  287.0,
+                  45.0
+                ],
+                [
+                  252.0,
+                  45.0
+                ]
+              ],
+              "confidence": 0.60258,
+              "engine": "rapidocr",
+              "source": "ocr",
+              "rotation": 180,
+              "ocr_backend": "hybrid",
+              "orientation_method": "explicit_crop_rotation",
+              "classifier_result": [
+                [
+                  "0",
+                  0.7973909974098206
+                ]
+              ],
+              "parsed": null
+            }
+          ],
+          "provenance": [
+            "rapidocr"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": true,
+          "id": "t4",
+          "raw": "MW",
+          "parsed": null,
+          "assignments": [],
+          "outcome": "ignored",
+          "reason": "not_parseable",
+          "candidates": []
+        },
+        {
+          "text": "[",
+          "raw_text": "[",
+          "normalized_text": "[",
+          "bbox": [
+            98.0,
+            25.0,
+            140.0,
+            68.0
+          ],
+          "polygon": [
+            [
+              98.0,
+              25.0
+            ],
+            [
+              140.0,
+              25.0
+            ],
+            [
+              140.0,
+              68.0
+            ],
+            [
+              98.0,
+              68.0
+            ]
+          ],
+          "confidence": 0.1580113980235751,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "alternatives": [],
+          "provenance": [
+            "easyocr-bn"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": true,
+          "id": "t5",
+          "raw": "[",
+          "parsed": null,
+          "assignments": [],
+          "outcome": "ignored",
+          "reason": "not_parseable",
+          "candidates": []
+        },
+        {
+          "text": "7",
+          "raw_text": "7",
+          "normalized_text": "7",
+          "bbox": [
+            274.0,
+            25.0,
+            320.0,
+            65.0
+          ],
+          "polygon": [
+            [
+              274.0,
+              25.0
+            ],
+            [
+              320.0,
+              25.0
+            ],
+            [
+              320.0,
+              65.0
+            ],
+            [
+              274.0,
+              65.0
+            ]
+          ],
+          "confidence": 0.12850584243119556,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "alternatives": [],
+          "provenance": [
+            "easyocr-bn"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": true,
+          "id": "t6",
+          "raw": "7",
+          "parsed": {
+            "label": null,
+            "number": 7.0,
+            "unit": null,
+            "internal": false,
+            "unknown": false,
+            "has_prefix": false,
+            "unit_inferred": false,
+            "confidence": 0.6,
+            "emf_symbol": false,
+            "normalized": "7",
+            "normalizations": []
+          },
+          "assignments": [],
+          "outcome": "unassigned",
+          "reason": "low_confidence",
+          "candidates": [
+            {
+              "component_id": "R1",
+              "role": "value",
+              "distance": 13.54,
+              "reason": "low_confidence"
+            },
+            {
+              "component_id": "R2",
+              "role": "value",
+              "distance": 135.35,
+              "reason": "low_confidence"
+            },
+            {
+              "component_id": "R3",
+              "role": "value",
+              "distance": 15.3,
+              "reason": "low_confidence"
+            },
+            {
+              "component_id": "R4",
+              "role": "value",
+              "distance": 180.7,
+              "reason": "low_confidence"
+            },
+            {
+              "component_id": "V1",
+              "role": "value",
+              "distance": 78.34,
+              "reason": "low_confidence"
+            }
+          ]
+        },
+        {
+          "text": "~",
+          "raw_text": "~",
+          "normalized_text": "~",
+          "bbox": [
+            198.0,
+            27.0,
+            218.0,
+            69.0
+          ],
+          "polygon": [
+            [
+              198.0,
+              27.0
+            ],
+            [
+              218.0,
+              27.0
+            ],
+            [
+              218.0,
+              69.0
+            ],
+            [
+              198.0,
+              69.0
+            ]
+          ],
+          "confidence": 0.005296499764153639,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "alternatives": [],
+          "provenance": [
+            "easyocr-bn"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": true,
+          "id": "t7",
+          "raw": "~",
+          "parsed": null,
+          "assignments": [],
+          "outcome": "ignored",
+          "reason": "not_parseable",
+          "candidates": []
+        },
+        {
+          "text": "R; = 29ই   ^লুপ\"",
+          "raw_text": "R; = 29ই   ^লুপ\"",
+          "normalized_text": "R; = 29ই ^লুপ\"",
+          "bbox": [
+            23.0,
+            49.0,
+            192.0,
+            104.0
+          ],
+          "polygon": [
+            [
+              23.0,
+              49.0
+            ],
+            [
+              192.0,
+              49.0
+            ],
+            [
+              192.0,
+              104.0
+            ],
+            [
+              23.0,
+              104.0
+            ]
+          ],
+          "confidence": 0.1290181383508473,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "alternatives": [],
+          "provenance": [
+            "easyocr-bn"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": true,
+          "id": "t8",
+          "raw": "R; = 29ই   ^লুপ\"",
+          "parsed": null,
+          "assignments": [],
+          "outcome": "ignored",
+          "reason": "not_parseable",
+          "candidates": []
+        },
+        {
+          "text": "R3 = 9Ω",
+          "raw_text": "R3 = 9Ω",
+          "normalized_text": "R3 = 9Ω",
+          "bbox": [
+            306.0,
+            59.0,
+            393.0,
+            90.0
+          ],
+          "polygon": [
+            [
+              307.0,
+              59.0
+            ],
+            [
+              393.0,
+              61.0
+            ],
+            [
+              393.0,
+              90.0
+            ],
+            [
+              306.0,
+              89.0
+            ]
+          ],
+          "confidence": 0.96727,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.9960904717445374
+            ]
+          ],
+          "alternatives": [],
+          "provenance": [
+            "rapidocr"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": false,
+          "id": "t9",
+          "raw": "R3 = 9Ω",
+          "parsed": {
+            "label": "R3",
+            "number": 9.0,
+            "unit": "ohm",
+            "internal": false,
+            "unknown": false,
+            "has_prefix": false,
+            "unit_inferred": false,
+            "confidence": 0.85,
+            "emf_symbol": false,
+            "normalized": "R3 = 9Ω",
+            "normalizations": []
+          },
+          "assignments": [
+            {
+              "component_id": "R3",
+              "role": "combined",
+              "parsed": {
+                "label": "R3",
+                "number": 9.0,
+                "unit": "ohm",
+                "internal": false,
+                "unknown": false,
+                "has_prefix": false,
+                "unit_inferred": false,
+                "confidence": 0.85,
+                "emf_symbol": false,
+                "normalized": "R3 = 9Ω",
+                "normalizations": []
+              }
+            }
+          ],
+          "outcome": "assigned",
+          "reason": "assigned",
+          "candidates": [
+            {
+              "component_id": "R1",
+              "role": "value",
+              "distance": 73.02,
+              "reason": "identity_conflict"
+            },
+            {
+              "component_id": "R2",
+              "role": "value",
+              "distance": 190.62,
+              "reason": "identity_conflict"
+            },
+            {
+              "component_id": "R3",
+              "role": "value",
+              "distance": 28.91,
+              "reason": "eligible",
+              "score": 29.61
+            },
+            {
+              "component_id": "R4",
+              "role": "value",
+              "distance": 232.35,
+              "reason": "identity_conflict"
+            },
+            {
+              "component_id": "V1",
+              "role": "value",
+              "distance": 128.72,
+              "reason": "identity_conflict"
+            }
+          ],
+          "assigned_to": "R3",
+          "role": "combined",
+          "association": {
+            "component_id": "R3",
+            "role": "combined",
+            "parsed": {
+              "label": "R3",
+              "number": 9.0,
+              "unit": "ohm",
+              "internal": false,
+              "unknown": false,
+              "has_prefix": false,
+              "unit_inferred": false,
+              "confidence": 0.85,
+              "emf_symbol": false,
+              "normalized": "R3 = 9Ω",
+              "normalizations": []
+            },
+            "text": "R3 = 9Ω"
+          }
+        },
+        {
+          "text": "三E=24V",
+          "raw_text": "三E=24V",
+          "normalized_text": "三E=24V",
+          "bbox": [
+            199.0,
+            60.0,
+            293.0,
+            86.0
+          ],
+          "polygon": [
+            [
+              199.0,
+              60.0
+            ],
+            [
+              293.0,
+              61.0
+            ],
+            [
+              293.0,
+              86.0
+            ],
+            [
+              199.0,
+              85.0
+            ]
+          ],
+          "confidence": 0.97263,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.9601793885231018
+            ]
+          ],
+          "alternatives": [
+            {
+              "text": "=24V",
+              "raw_text": "=24V",
+              "normalized_text": "=24V",
+              "bbox": [
+                199.0,
+                60.0,
+                293.0,
+                86.0
+              ],
+              "polygon": [
+                [
+                  199.0,
+                  60.0
+                ],
+                [
+                  293.0,
+                  61.0
+                ],
+                [
+                  293.0,
+                  86.0
+                ],
+                [
+                  199.0,
+                  85.0
+                ]
+              ],
+              "confidence": 0.81153,
+              "engine": "rapidocr",
+              "source": "ocr",
+              "rotation": 180,
+              "ocr_backend": "hybrid",
+              "orientation_method": "explicit_crop_rotation",
+              "classifier_result": [
+                [
+                  "0",
+                  0.9601793885231018
+                ]
+              ],
+              "parsed": null
+            }
+          ],
+          "provenance": [
+            "rapidocr"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": true,
+          "id": "t10",
+          "raw": "三E=24V",
+          "parsed": null,
+          "assignments": [],
+          "outcome": "ignored",
+          "reason": "not_parseable",
+          "candidates": []
+        },
+        {
+          "text": "E =24V ভR; = 92",
+          "raw_text": "E =24V ভR; = 92",
+          "normalized_text": "E =24V ভR; = 92",
+          "bbox": [
+            214.0,
+            60.0,
+            394.0,
+            91.0
+          ],
+          "polygon": [
+            [
+              214.0,
+              60.0
+            ],
+            [
+              394.0,
+              60.0
+            ],
+            [
+              394.0,
+              91.0
+            ],
+            [
+              214.0,
+              91.0
+            ]
+          ],
+          "confidence": 0.3436301388340174,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "alternatives": [],
+          "provenance": [
+            "easyocr-bn"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": true,
+          "id": "t11",
+          "raw": "E =24V ভR; = 92",
+          "parsed": null,
+          "assignments": [],
+          "outcome": "ignored",
+          "reason": "not_parseable",
+          "candidates": []
+        },
+        {
+          "text": "R2 = 2Ω",
+          "raw_text": "R2 = 2Ω",
+          "normalized_text": "R2 = 2Ω",
+          "bbox": [
+            27.0,
+            61.0,
+            116.0,
+            91.0
+          ],
+          "polygon": [
+            [
+              27.0,
+              62.0
+            ],
+            [
+              116.0,
+              61.0
+            ],
+            [
+              116.0,
+              90.0
+            ],
+            [
+              27.0,
+              91.0
+            ]
+          ],
+          "confidence": 0.98349,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.9938147068023682
+            ]
+          ],
+          "alternatives": [],
+          "provenance": [
+            "rapidocr"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": true,
+          "id": "t12",
+          "raw": "R2 = 2Ω",
+          "parsed": {
+            "label": "R2",
+            "number": 2.0,
+            "unit": "ohm",
+            "internal": false,
+            "unknown": false,
+            "has_prefix": false,
+            "unit_inferred": false,
+            "confidence": 0.85,
+            "emf_symbol": false,
+            "normalized": "R2 = 2Ω",
+            "normalizations": []
+          },
+          "assignments": [
+            {
+              "component_id": "R4",
+              "role": "combined",
+              "parsed": {
+                "label": "R2",
+                "number": 2.0,
+                "unit": "ohm",
+                "internal": false,
+                "unknown": false,
+                "has_prefix": false,
+                "unit_inferred": false,
+                "confidence": 0.85,
+                "emf_symbol": false,
+                "normalized": "R2 = 2Ω",
+                "normalizations": []
+              }
+            }
+          ],
+          "outcome": "assigned",
+          "reason": "assigned",
+          "candidates": [
+            {
+              "component_id": "R1",
+              "role": "value",
+              "distance": 185.39,
+              "reason": "identity_conflict"
+            },
+            {
+              "component_id": "R2",
+              "role": "value",
+              "distance": 69.04,
+              "reason": "identity_conflict"
+            },
+            {
+              "component_id": "R3",
+              "role": "value",
+              "distance": 229.61,
+              "reason": "identity_conflict"
+            },
+            {
+              "component_id": "R4",
+              "role": "value",
+              "distance": 27.83,
+              "reason": "eligible",
+              "score": 28.193
+            },
+            {
+              "component_id": "V1",
+              "role": "value",
+              "distance": 124.43,
+              "reason": "identity_conflict"
+            }
+          ],
+          "assigned_to": "R4",
+          "role": "combined",
+          "association": {
+            "component_id": "R4",
+            "role": "combined",
+            "parsed": {
+              "label": "R2",
+              "number": 2.0,
+              "unit": "ohm",
+              "internal": false,
+              "unknown": false,
+              "has_prefix": false,
+              "unit_inferred": false,
+              "confidence": 0.85,
+              "emf_symbol": false,
+              "normalized": "R2 = 2Ω",
+              "normalizations": []
+            },
+            "text": "R2 = 2Ω"
+          }
+        },
+        {
+          "text": "T Bলুপ ]",
+          "raw_text": "T Bলুপ ]",
+          "normalized_text": "T Bলুপ ]",
+          "bbox": [
+            198.0,
+            77.0,
+            320.0,
+            125.0
+          ],
+          "polygon": [
+            [
+              198.0,
+              77.0
+            ],
+            [
+              320.0,
+              77.0
+            ],
+            [
+              320.0,
+              125.0
+            ],
+            [
+              198.0,
+              125.0
+            ]
+          ],
+          "confidence": 0.2366265084419502,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "alternatives": [],
+          "provenance": [
+            "easyocr-bn"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": true,
+          "id": "t13",
+          "raw": "T Bলুপ ]",
+          "parsed": null,
+          "assignments": [],
+          "outcome": "ignored",
+          "reason": "not_parseable",
+          "candidates": []
+        },
+        {
+          "text": "B可",
+          "raw_text": "B可",
+          "normalized_text": "B可",
+          "bbox": [
+            235.0,
+            80.0,
+            285.0,
+            115.0
+          ],
+          "polygon": [
+            [
+              236.0,
+              80.0
+            ],
+            [
+              285.0,
+              82.0
+            ],
+            [
+              283.0,
+              115.0
+            ],
+            [
+              235.0,
+              113.0
+            ]
+          ],
+          "confidence": 0.95388,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.6638844013214111
+            ]
+          ],
+          "alternatives": [],
+          "provenance": [
+            "rapidocr"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": true,
+          "id": "t14",
+          "raw": "B可",
+          "parsed": null,
+          "assignments": [],
+          "outcome": "ignored",
+          "reason": "not_parseable",
+          "candidates": []
+        },
+        {
+          "text": "E=24V",
+          "raw_text": "E=24V",
+          "normalized_text": "E=24V",
+          "bbox": [
+            221,
+            58,
+            295,
+            88
+          ],
+          "polygon": [
+            [
+              221,
+              58
+            ],
+            [
+              295,
+              58
+            ],
+            [
+              295,
+              88
+            ],
+            [
+              221,
+              88
+            ]
+          ],
+          "confidence": 0.98438,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "recovered_for": "V1",
+          "provenance": [
+            "rapidocr-line"
+          ],
+          "id": "t15",
+          "raw": "E=24V",
+          "parsed": {
+            "label": "E",
+            "number": 24.0,
+            "unit": "V",
+            "internal": false,
+            "unknown": false,
+            "has_prefix": false,
+            "unit_inferred": false,
+            "confidence": 0.85,
+            "emf_symbol": true,
+            "normalized": "E = 24V",
+            "normalizations": []
+          },
+          "assignments": [
+            {
+              "component_id": "V1",
+              "role": "combined",
+              "parsed": {
+                "label": "E",
+                "number": 24.0,
+                "unit": "V",
+                "internal": false,
+                "unknown": false,
+                "has_prefix": false,
+                "unit_inferred": false,
+                "confidence": 0.85,
+                "emf_symbol": true,
+                "normalized": "E = 24V",
+                "normalizations": []
+              }
+            }
+          ],
+          "outcome": "assigned",
+          "reason": "assigned",
+          "candidates": [
+            {
+              "component_id": "R1",
+              "role": "value",
+              "distance": 29.96,
+              "reason": "identity_conflict"
+            },
+            {
+              "component_id": "R2",
+              "role": "value",
+              "distance": 101.21,
+              "reason": "identity_conflict"
+            },
+            {
+              "component_id": "R3",
+              "role": "value",
+              "distance": 43.11,
+              "reason": "identity_conflict"
+            },
+            {
+              "component_id": "R4",
+              "role": "value",
+              "distance": 140.85,
+              "reason": "identity_conflict"
+            },
+            {
+              "component_id": "V1",
+              "role": "value",
+              "distance": 37.22,
+              "reason": "eligible",
+              "score": 38.962
+            }
+          ],
+          "assigned_to": "V1",
+          "role": "combined",
+          "association": {
+            "component_id": "V1",
+            "role": "combined",
+            "parsed": {
+              "label": "E",
+              "number": 24.0,
+              "unit": "V",
+              "internal": false,
+              "unknown": false,
+              "has_prefix": false,
+              "unit_inferred": false,
+              "confidence": 0.85,
+              "emf_symbol": true,
+              "normalized": "E = 24V",
+              "normalizations": []
+            },
+            "text": "E=24V"
+          }
+        }
+      ],
+      "trace": {
+        "alternative_threshold": false,
+        "repair": false,
+        "terminals_snapped": 10,
+        "terminals_floating": 0,
+        "off_axis_snaps": 0,
+        "gaps_bridged": 0,
+        "stroke_width": 1.0,
+        "ghosts": [
+          {
+            "bbox": [
+              -4,
+              122,
+              22,
+              134
+            ],
+            "from": [
+              2,
+              128
+            ],
+            "to": [
+              16,
+              128
+            ],
+            "reason": "missing_part"
+          }
+        ]
+      },
+      "ocr_backend": "hybrid",
+      "stages": [
+        {
+          "stage": "rapidocr",
+          "status": "ready",
+          "readings": 11,
+          "seconds": 2.3439999999973224
+        },
+        {
+          "stage": "easyocr-bn",
+          "status": "ready",
+          "readings": 8,
+          "seconds": 6.4060000000026776
+        }
+      ],
+      "engine_readings": [
+        {
+          "text": "R1 = 4Ω",
+          "raw_text": "R1 = 4Ω",
+          "normalized_text": "R1 = 4Ω",
+          "bbox": [
+            134.0,
+            2.0,
+            208.0,
+            25.0
+          ],
+          "polygon": [
+            [
+              134.0,
+              2.0
+            ],
+            [
+              208.0,
+              2.0
+            ],
+            [
+              208.0,
+              25.0
+            ],
+            [
+              134.0,
+              25.0
+            ]
+          ],
+          "confidence": 0.95548,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.9999995231628418
+            ]
+          ]
+        },
+        {
+          "text": "R4 = 3Ω",
+          "raw_text": "R4 = 3Ω",
+          "normalized_text": "R4 = 3Ω",
+          "bbox": [
+            247.0,
+            2.0,
+            321.0,
+            26.0
+          ],
+          "polygon": [
+            [
+              247.0,
+              3.0
+            ],
+            [
+              321.0,
+              2.0
+            ],
+            [
+              321.0,
+              25.0
+            ],
+            [
+              248.0,
+              26.0
+            ]
+          ],
+          "confidence": 0.92876,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.9995684027671814
+            ]
+          ]
+        },
+        {
+          "text": "WWv",
+          "raw_text": "WWv",
+          "normalized_text": "WWv",
+          "bbox": [
+            132.0,
+            21.0,
+            164.0,
+            43.0
+          ],
+          "polygon": [
+            [
+              132.0,
+              22.0
+            ],
+            [
+              163.0,
+              21.0
+            ],
+            [
+              164.0,
+              42.0
+            ],
+            [
+              132.0,
+              43.0
+            ]
+          ],
+          "confidence": 0.34859,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.7473606467247009
+            ]
+          ]
+        },
+        {
+          "text": "WM",
+          "raw_text": "WM",
+          "normalized_text": "WM",
+          "bbox": [
+            132.0,
+            21.0,
+            164.0,
+            43.0
+          ],
+          "polygon": [
+            [
+              132.0,
+              22.0
+            ],
+            [
+              163.0,
+              21.0
+            ],
+            [
+              164.0,
+              42.0
+            ],
+            [
+              132.0,
+              43.0
+            ]
+          ],
+          "confidence": 0.69016,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 180,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.7473606467247009
+            ]
+          ]
+        },
+        {
+          "text": "MW",
+          "raw_text": "MW",
+          "normalized_text": "MW",
+          "bbox": [
+            252.0,
+            21.0,
+            287.0,
+            45.0
+          ],
+          "polygon": [
+            [
+              252.0,
+              21.0
+            ],
+            [
+              287.0,
+              21.0
+            ],
+            [
+              287.0,
+              45.0
+            ],
+            [
+              252.0,
+              45.0
+            ]
+          ],
+          "confidence": 0.70769,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.7973909974098206
+            ]
+          ]
+        },
+        {
+          "text": "WW",
+          "raw_text": "WW",
+          "normalized_text": "WW",
+          "bbox": [
+            252.0,
+            21.0,
+            287.0,
+            45.0
+          ],
+          "polygon": [
+            [
+              252.0,
+              21.0
+            ],
+            [
+              287.0,
+              21.0
+            ],
+            [
+              287.0,
+              45.0
+            ],
+            [
+              252.0,
+              45.0
+            ]
+          ],
+          "confidence": 0.60258,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 180,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.7973909974098206
+            ]
+          ]
+        },
+        {
+          "text": "R2 = 2Ω",
+          "raw_text": "R2 = 2Ω",
+          "normalized_text": "R2 = 2Ω",
+          "bbox": [
+            27.0,
+            61.0,
+            116.0,
+            91.0
+          ],
+          "polygon": [
+            [
+              27.0,
+              62.0
+            ],
+            [
+              116.0,
+              61.0
+            ],
+            [
+              116.0,
+              90.0
+            ],
+            [
+              27.0,
+              91.0
+            ]
+          ],
+          "confidence": 0.98349,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.9938147068023682
+            ]
+          ]
+        },
+        {
+          "text": "三E=24V",
+          "raw_text": "三E=24V",
+          "normalized_text": "三E=24V",
+          "bbox": [
+            199.0,
+            60.0,
+            293.0,
+            86.0
+          ],
+          "polygon": [
+            [
+              199.0,
+              60.0
+            ],
+            [
+              293.0,
+              61.0
+            ],
+            [
+              293.0,
+              86.0
+            ],
+            [
+              199.0,
+              85.0
+            ]
+          ],
+          "confidence": 0.97263,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.9601793885231018
+            ]
+          ]
+        },
+        {
+          "text": "=24V",
+          "raw_text": "=24V",
+          "normalized_text": "=24V",
+          "bbox": [
+            199.0,
+            60.0,
+            293.0,
+            86.0
+          ],
+          "polygon": [
+            [
+              199.0,
+              60.0
+            ],
+            [
+              293.0,
+              61.0
+            ],
+            [
+              293.0,
+              86.0
+            ],
+            [
+              199.0,
+              85.0
+            ]
+          ],
+          "confidence": 0.81153,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 180,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.9601793885231018
+            ]
+          ]
+        },
+        {
+          "text": "R3 = 9Ω",
+          "raw_text": "R3 = 9Ω",
+          "normalized_text": "R3 = 9Ω",
+          "bbox": [
+            306.0,
+            59.0,
+            393.0,
+            90.0
+          ],
+          "polygon": [
+            [
+              307.0,
+              59.0
+            ],
+            [
+              393.0,
+              61.0
+            ],
+            [
+              393.0,
+              90.0
+            ],
+            [
+              306.0,
+              89.0
+            ]
+          ],
+          "confidence": 0.96727,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.9960904717445374
+            ]
+          ]
+        },
+        {
+          "text": "B可",
+          "raw_text": "B可",
+          "normalized_text": "B可",
+          "bbox": [
+            235.0,
+            80.0,
+            285.0,
+            115.0
+          ],
+          "polygon": [
+            [
+              236.0,
+              80.0
+            ],
+            [
+              285.0,
+              82.0
+            ],
+            [
+              283.0,
+              115.0
+            ],
+            [
+              235.0,
+              113.0
+            ]
+          ],
+          "confidence": 0.95388,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.6638844013214111
+            ]
+          ]
+        },
+        {
+          "text": "Ri = 42",
+          "raw_text": "Ri = 42",
+          "normalized_text": "Ri = 42",
+          "bbox": [
+            130.0,
+            0.0,
+            213.0,
+            28.0
+          ],
+          "polygon": [
+            [
+              130.0,
+              0.0
+            ],
+            [
+              213.0,
+              0.0
+            ],
+            [
+              213.0,
+              28.0
+            ],
+            [
+              130.0,
+              28.0
+            ]
+          ],
+          "confidence": 0.4725781899791367,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "R4 = 39",
+          "raw_text": "R4 = 39",
+          "normalized_text": "R4 = 39",
+          "bbox": [
+            243.0,
+            0.0,
+            326.0,
+            28.0
+          ],
+          "polygon": [
+            [
+              243.0,
+              0.0
+            ],
+            [
+              326.0,
+              0.0
+            ],
+            [
+              326.0,
+              28.0
+            ],
+            [
+              243.0,
+              28.0
+            ]
+          ],
+          "confidence": 0.5483189399365856,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "[",
+          "raw_text": "[",
+          "normalized_text": "[",
+          "bbox": [
+            98.0,
+            25.0,
+            140.0,
+            68.0
+          ],
+          "polygon": [
+            [
+              98.0,
+              25.0
+            ],
+            [
+              140.0,
+              25.0
+            ],
+            [
+              140.0,
+              68.0
+            ],
+            [
+              98.0,
+              68.0
+            ]
+          ],
+          "confidence": 0.1580113980235751,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "7",
+          "raw_text": "7",
+          "normalized_text": "7",
+          "bbox": [
+            274.0,
+            25.0,
+            320.0,
+            65.0
+          ],
+          "polygon": [
+            [
+              274.0,
+              25.0
+            ],
+            [
+              320.0,
+              25.0
+            ],
+            [
+              320.0,
+              65.0
+            ],
+            [
+              274.0,
+              65.0
+            ]
+          ],
+          "confidence": 0.12850584243119556,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "~",
+          "raw_text": "~",
+          "normalized_text": "~",
+          "bbox": [
+            198.0,
+            27.0,
+            218.0,
+            69.0
+          ],
+          "polygon": [
+            [
+              198.0,
+              27.0
+            ],
+            [
+              218.0,
+              27.0
+            ],
+            [
+              218.0,
+              69.0
+            ],
+            [
+              198.0,
+              69.0
+            ]
+          ],
+          "confidence": 0.005296499764153639,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "R; = 29ই   ^লুপ\"",
+          "raw_text": "R; = 29ই   ^লুপ\"",
+          "normalized_text": "R; = 29ই ^লুপ\"",
+          "bbox": [
+            23.0,
+            49.0,
+            192.0,
+            104.0
+          ],
+          "polygon": [
+            [
+              23.0,
+              49.0
+            ],
+            [
+              192.0,
+              49.0
+            ],
+            [
+              192.0,
+              104.0
+            ],
+            [
+              23.0,
+              104.0
+            ]
+          ],
+          "confidence": 0.1290181383508473,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "E =24V ভR; = 92",
+          "raw_text": "E =24V ভR; = 92",
+          "normalized_text": "E =24V ভR; = 92",
+          "bbox": [
+            214.0,
+            60.0,
+            394.0,
+            91.0
+          ],
+          "polygon": [
+            [
+              214.0,
+              60.0
+            ],
+            [
+              394.0,
+              60.0
+            ],
+            [
+              394.0,
+              91.0
+            ],
+            [
+              214.0,
+              91.0
+            ]
+          ],
+          "confidence": 0.3436301388340174,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "T Bলুপ ]",
+          "raw_text": "T Bলুপ ]",
+          "normalized_text": "T Bলুপ ]",
+          "bbox": [
+            198.0,
+            77.0,
+            320.0,
+            125.0
+          ],
+          "polygon": [
+            [
+              198.0,
+              77.0
+            ],
+            [
+              320.0,
+              77.0
+            ],
+            [
+              320.0,
+              125.0
+            ],
+            [
+              198.0,
+              125.0
+            ]
+          ],
+          "confidence": 0.2366265084419502,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        }
+      ]
+    },
+    "style_estimate": {
+      "style": "printed",
+      "confidence": 0.55,
+      "method": "untrained_image_statistics",
+      "features": {
+        "stroke_width_cv": 0.18950077891349792,
+        "line_straightness": 0.32072829131652664,
+        "background_texture": 11.857710261575338
+      },
+      "effective_style": "printed",
+      "override": true
+    },
+    "domain": "circuit"
+  }
+}

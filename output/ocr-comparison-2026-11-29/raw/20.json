@@ -1,0 +1,5647 @@
+{
+  "case_id": "20",
+  "job_id": "1973a3ba038e4b0fac8578ce67d3c1c2",
+  "request_wall_seconds": 27.548377700004494,
+  "error": null,
+  "stage_timings": {
+    "queued": 0.0,
+    "received": 0.8130000000091968,
+    "preprocess": 0.06199999999080319,
+    "detect": 0.3600000000005821,
+    "text": 25.609000000011292,
+    "wires": 0.23399999999674037,
+    "validate": 0.0,
+    "resolve": 0.01600000000325963,
+    "solve": 0.0
+  },
+  "preprocessing": {
+    "matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "warnings": [],
+    "style": "printed",
+    "shape": [
+      229,
+      358,
+      3
+    ],
+    "region": [
+      0,
+      0,
+      358,
+      229
+    ],
+    "pixel_identical_to_live_source": true
+  },
+  "result": {
+    "netlist": {
+      "version": 1,
+      "image": {
+        "path": "data:image/png;base64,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iJQSwsBCRHAR51wIoZSilEKVEgqFevfu3bNnz8GDB9u2XVJScuzYsYKCgt27d6elpW3ZsiUxMfGFF16IjY2FC+Tk5Dz66KO//PLLK6+80qVLFyhjxIgRGRkZM2bMGDNmDJTPuXPnIiIioIzdu3c/+OCDbdq0WbVqFVQGRPR6vQDgOI5t21AxX3755b333hsREVGrVq24Utdee22rVq1uv/32Fi1apKWlrVu3Ljc3F8rt8OHDPp+vbt26q1evBuM8rTVjjBAipYQwsBARXMQ5F0IopSilUHWcPXv2lVde2bRpU3p6emxsLFwsNzeXMbZ379633nrrzjvvhAtorbt167Z9+/alS5f26tULLoaI/fv3f/PNN1966aXu3btDxaxdu5YxNmnSpOHDh0NlQESv1wsAjuPYtg0Vk5OTc9999yUlJbVo0WLTpk2bN2/etWvXmfMA4OzZs7m5uU2aNIHyOXXq1MiRI9euXbt//37LssAopbVmjBFCpJQQBhYigos450IIpRSlFKqOb775ZtWqVYMGDbrhhhvgt7z//vuDBg1KT0/v3r07XODcuXNLly59/vnnExMTJ0yYEBMTAxcIhUIdO3asXbv2qlWrmjZtChWzcOHCpKSkzz777M4774TKgIherxcAHMexbRsqJi8vr1evXvXr11+9ejWUys/P37VrV3Z29q5du3788Uet9ZIlS66//nq4ACJu27Zt586dN954Y6NGja699tro6GgohYgzZ87knO/Zs8fj8YBRSmvNGCOESCkhDCxEBBdxzoUQSilKKVQRP/3005w5c5566qm//e1vERER8FsOHTrUpUuXyZMnP/roo3CxwsLC8ePHb9iwITMz8+6774bzjh8/PmHCBCnl3Llzn3jiicjISKiAM2fOJCcnZ2Zm5uXlRUdHQxmIaFkWXA5E9Hq9AOA4jm3bUDHFxcVJSUlr1qwJhUIRERFwsROlGjRoABcrLi4eM2ZMZmbmNddcExcXV6dOnVtuueX2UrfeeqtSatCgQcuWLXvyySfhvzp58uSuXbtOnz4N5zVs2PC6664rKir6/vvvS0pKAMC27WbNmtWpUweqMq01Y4wQIqWEMLAQEVzEORdCKKUopXDFQ8SDBw9Onjx5+PDht912GwCUlJQcOXKkTp06UVFRiGhZFpTavXv3s88+u3Tp0htuuAEucODAAVJq2bJlL7744siRI/v162fb9uHDh5OSkvbt2zdt2rR77rln+/btlFKogPz8/GeeeUZrvWHDhpKSkjOl8vLyvvjii02bNq1fvz43N/fXX3+tUaMGlBsier1eAHAcx7ZtqBit9dChQ6WUu3btat68OZTbrFmzxo0bN2rUqOzs7K+++qqwsPBMqcjIyGbNmu3du7d///5LliyB/+rkyZMff/zxzJkzt27dalnWkCFDxo4d27hx4zNnznzyyScjR448fvw457x79+716tWDqkxrzRgjhEgpIQwsRAQXcc6FEEopSilc8Xbv3h0IBOLi4lq1agUA586dy83NjY6OHj58uOM42dnZ7du3b9q06S+//LJkyZJmzZr16dPHtm24wNtvv71+/frbb7/dtu2ffvrp22+/ffHFF6tVq+Y4zowZMx544IHY2Ni8vLysrKzVq1dDBRw4cKBz587XXXddly5ddpXKzs7+9ddf69at27Bhw59//vnEiRO5ubk1atSAckNEr9cLAI7j2LYNFXDo0KGxY8d++OGHTz/99PTp0+FyvPXWW88888yCBQsYY2fOnNmzZ092qR9//PHgwYM7d+5s3779smXLoBzy8vISExPffffd1NTUpKQky7IAYPfu3TNnzkxISKCUQtWntWaMEUKklBAGFiKCizjnQgilFKUUrmyhUIgxtnnzZkSEUohICMnIyOjdu3dmZmZycnKzZs1atmxZt27dTp06tW3bNjo6Gi722muvJSQknDp1yrIsALjrrrveeeedOnXqbN68uXv37vn5+QBw9uzZVq1affXVV1ABP/zwwx133IGl4uPjby91yy23NGjQABFHjRpVo0aNd999Fy4HInq9XgBwHMe2bfi9Dhw4MGTIkE2bNk2ePHnw4MExMTFwOXbs2PHII488/vjjGRkZcIGzZ8/m5+cfOnSoXr16DRs2hPLJzs7u16/fkSNH3n777dtuu+3UqVOTJk1q06bNI488Yts2VH1aa8YYIURKCWFgISK4iHMuhFBKUUqhKispKXEcJycnp3nz5i1btoyKioI/VEFBwcqVK1u0aNGmTZtq1arBBfbu3duuXbukpKSRI0fC5UBEr9cLAI7j2LYNv8vhw4eHDh367rvvTp06NSkpCS7f8ePH77rrrurVq3/xxRcRERFQMWfPnl2xYkVSUlLbtm2XLVu2fPnyoqKicePGRUVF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",
+        "width": 358,
+        "height": 229
+      },
+      "components": [
+        {
+          "id": "R1",
+          "type": "resistor",
+          "label": null,
+          "bbox": [
+            205.22142857142853,
+            30.0,
+            243.0,
+            67.7785714285714
+          ],
+          "orientation_deg": 45.0,
+          "terminals": [
+            {
+              "id": "R1.a",
+              "xy": [
+                206.22142857142853,
+                31.221428571428575
+              ],
+              "node": "n2"
+            },
+            {
+              "id": "R1.b",
+              "xy": [
+                241.77857142857135,
+                66.7785714285714
+              ],
+              "node": "n5"
+            }
+          ],
+          "value": {
+            "number": 20.0,
+            "unit": "ohm",
+            "status": "given",
+            "source": "ocr",
+            "confidence": 0.85,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.78,
+          "disabled": false
+        },
+        {
+          "id": "R2",
+          "type": "resistor",
+          "label": null,
+          "bbox": [
+            119.0,
+            33.0,
+            157.49183518888114,
+            70.70432010003125
+          ],
+          "orientation_deg": 135.52563460645763,
+          "terminals": [
+            {
+              "id": "R2.a",
+              "xy": [
+                120.14374804626445,
+                69.70432010003125
+              ],
+              "node": "n1"
+            },
+            {
+              "id": "R2.b",
+              "xy": [
+                156.49183518888114,
+                34.01710726909851
+              ],
+              "node": "n2"
+            }
+          ],
+          "value": {
+            "number": 10.0,
+            "unit": "ohm",
+            "status": "given",
+            "source": "ocr",
+            "confidence": 0.85,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.78,
+          "disabled": false
+        },
+        {
+          "id": "G1",
+          "type": "galvanometer",
+          "label": null,
+          "bbox": [
+            168.0,
+            71.0,
+            197.0,
+            100.0
+          ],
+          "orientation_deg": 90.0,
+          "terminals": [
+            {
+              "id": "G1.a",
+              "xy": [
+                182.5,
+                71.0
+              ],
+              "node": "n2"
+            },
+            {
+              "id": "G1.b",
+              "xy": [
+                182.5,
+                100.0
+              ],
+              "node": "n3"
+            }
+          ],
+          "value": {
+            "number": 1e-06,
+            "unit": "ohm",
+            "status": "assumed",
+            "source": "prior",
+            "confidence": 0.0,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.75,
+          "disabled": false
+        },
+        {
+          "id": "R3",
+          "type": "resistor",
+          "label": null,
+          "bbox": [
+            122.0,
+            106.40847785402372,
+            159.37565814098565,
+            143.0168496568933
+          ],
+          "orientation_deg": 44.46454101443544,
+          "terminals": [
+            {
+              "id": "R3.a",
+              "xy": [
+                123.11429819089207,
+                107.40847785402372
+              ],
+              "node": "n1"
+            },
+            {
+              "id": "R3.b",
+              "xy": [
+                158.37565814098565,
+                142.0168496568933
+              ],
+              "node": "n3"
+            }
+          ],
+          "value": {
+            "number": 25.0,
+            "unit": "ohm",
+            "status": "given",
+            "source": "ocr",
+            "confidence": 0.85,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.78,
+          "disabled": false
+        },
+        {
+          "id": "R4",
+          "type": "resistor",
+          "label": null,
+          "bbox": [
+            208.0,
+            110.44568400770714,
+            242.0,
+            143.65211946050098
+          ],
+          "orientation_deg": 135.61605990839922,
+          "terminals": [
+            {
+              "id": "R4.a",
+              "xy": [
+                209.10544315992297,
+                142.65211946050098
+              ],
+              "node": "n3"
+            },
+            {
+              "id": "R4.b",
+              "xy": [
+                240.9902793834297,
+                111.44568400770714
+              ],
+              "node": "n5"
+            }
+          ],
+          "value": {
+            "number": 100.0,
+            "unit": "ohm",
+            "status": "given",
+            "source": "ocr",
+            "confidence": 0.85,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.78,
+          "disabled": false
+        },
+        {
+          "id": "R5",
+          "type": "resistor",
+          "label": null,
+          "bbox": [
+            217.0,
+            119.22833333333328,
+            252.0,
+            153.77166666666662
+          ],
+          "orientation_deg": 135.0,
+          "terminals": [
+            {
+              "id": "R5.a",
+              "xy": [
+                218.22833333333327,
+                152.77166666666662
+              ],
+              "node": "n3"
+            },
+            {
+              "id": "R5.b",
+              "xy": [
+                250.7716666666666,
+                120.22833333333328
+              ],
+              "node": "n5"
+            }
+          ],
+          "value": {
+            "number": 22.0,
+            "unit": "ohm",
+            "status": "assumed",
+            "source": "prior",
+            "confidence": 0.0,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.78,
+          "disabled": false
+        },
+        {
+          "id": "V1",
+          "type": "dc_source",
+          "label": null,
+          "bbox": [
+            161.99505615234375,
+            200.6966552734375,
+            176.445068359375,
+            229.0
+          ],
+          "orientation_deg": 0.0,
+          "terminals": [
+            {
+              "id": "V1.a",
+              "xy": [
+                162.0,
+                215.5
+              ],
+              "node": "n1"
+            },
+            {
+              "id": "V1.b",
+              "xy": [
+                176.0,
+                215.5
+              ],
+              "node": "n5"
+            }
+          ],
+          "value": {
+            "number": 12.0,
+            "unit": "V",
+            "status": "assumed",
+            "source": "prior",
+            "confidence": 0.0,
+            "unit_inferred": false
+          },
+          "polarity": {
+            "positive_terminal": "V1.a"
+          },
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.5270310044288635,
+          "disabled": false
+        }
+      ],
+      "nodes": [
+        {
+          "id": "n1",
+          "is_ground": false,
+          "label": null
+        },
+        {
+          "id": "n2",
+          "is_ground": false,
+          "label": null
+        },
+        {
+          "id": "n3",
+          "is_ground": false,
+          "label": null
+        },
+        {
+          "id": "n5",
+          "is_ground": false,
+          "label": null
+        }
+      ],
+      "wire_graph": {
+        "points": [
+          {
+            "id": "p1",
+            "xy": [
+              101.0,
+              86.0
+            ],
+            "kind": "junction",
+            "node": "n1"
+          },
+          {
+            "id": "p2",
+            "xy": [
+              118.0,
+              70.0
+            ],
+            "kind": "bend",
+            "node": "n1"
+          },
+          {
+            "id": "p3",
+            "xy": [
+              119.0,
+              106.0
+            ],
+            "kind": "bend",
+            "node": "n1"
+          },
+          {
+            "id": "p4",
+            "xy": [
+              160.0,
+              215.0
+            ],
+            "kind": "bend",
+            "node": "n1"
+          },
+          {
+            "id": "R2.a",
+            "xy": [
+              120.14374804626445,
+              69.70432010003125
+            ],
+            "kind": "terminal",
+            "node": "n1"
+          },
+          {
+            "id": "R3.a",
+            "xy": [
+              123.11429819089207,
+              107.40847785402372
+            ],
+            "kind": "terminal",
+            "node": "n1"
+          },
+          {
+            "id": "V1.a",
+            "xy": [
+              162.0,
+              215.5
+            ],
+            "kind": "terminal",
+            "node": "n1"
+          },
+          {
+            "id": "p8",
+            "xy": [
+              159.0,
+              32.0
+            ],
+            "kind": "bend",
+            "node": "n2"
+          },
+          {
+            "id": "p9",
+            "xy": [
+              159.0,
+              34.0
+            ],
+            "kind": "bend",
+            "node": "n2"
+          },
+          {
+            "id": "p10",
+            "xy": [
+              181.0,
+              9.0
+            ],
+            "kind": "junction",
+            "node": "n2"
+          },
+          {
+            "id": "p11",
+            "xy": [
+              182.0,
+              70.0
+            ],
+            "kind": "bend",
+            "node": "n2"
+          },
+          {
+            "id": "p12",
+            "xy": [
+              184.0,
+              70.0
+            ],
+            "kind": "bend",
+            "node": "n2"
+          },
+          {
+            "id": "p13",
+            "xy": [
+              205.0,
+              31.0
+            ],
+            "kind": "bend",
+            "node": "n2"
+          },
+          {
+            "id": "R1.a",
+            "xy": [
+              206.22142857142853,
+              31.221428571428575
+            ],
+            "kind": "terminal",
+            "node": "n2"
+          },
+          {
+            "id": "R2.b",
+            "xy": [
+              156.49183518888114,
+              34.01710726909851
+            ],
+            "kind": "terminal",
+            "node": "n2"
+          },
+          {
+            "id": "G1.a",
+            "xy": [
+              182.5,
+              71.0
+            ],
+            "kind": "terminal",
+            "node": "n2"
+          },
+          {
+            "id": "p17",
+            "xy": [
+              158.0,
+              143.0
+            ],
+            "kind": "bend",
+            "node": "n3"
+          },
+          {
+            "id": "p18",
+            "xy": [
+              159.0,
+              143.0
+            ],
+            "kind": "bend",
+            "node": "n3"
+          },
+          {
+            "id": "p19",
+            "xy": [
+              181.0,
+              102.0
+            ],
+            "kind": "bend",
+            "node": "n3"
+          },
+          {
+            "id": "p20",
+            "xy": [
+              181.0,
+              165.0
+            ],
+            "kind": "junction",
+            "node": "n3"
+          },
+          {
+            "id": "p21",
+            "xy": [
+              194.0,
+              157.0
+            ],
+            "kind": "junction",
+            "node": "n3"
+          },
+          {
+            "id": "p22",
+            "xy": [
+              207.0,
+              141.0
+            ],
+            "kind": "bend",
+            "node": "n3"
+          },
+          {
+            "id": "p23",
+            "xy": [
+              207.0,
+              143.0
+            ],
+            "kind": "bend",
+            "node": "n3"
+          },
+          {
+            "id": "p24",
+            "xy": [
+              218.0,
+              153.0
+            ],
+            "kind": "bend",
+            "node": "n3"
+          },
+          {
+            "id": "G1.b",
+            "xy": [
+              182.5,
+              100.0
+            ],
+            "kind": "terminal",
+            "node": "n3"
+          },
+          {
+            "id": "R3.b",
+            "xy": [
+              158.37565814098565,
+              142.0168496568933
+            ],
+            "kind": "terminal",
+            "node": "n3"
+          },
+          {
+            "id": "R4.a",
+            "xy": [
+              209.10544315992297,
+              142.65211946050098
+            ],
+            "kind": "terminal",
+            "node": "n3"
+          },
+          {
+            "id": "R5.a",
+            "xy": [
+              218.22833333333327,
+              152.77166666666662
+            ],
+            "kind": "terminal",
+            "node": "n3"
+          },
+          {
+            "id": "p29",
+            "xy": [
+              177.0,
+              215.0
+            ],
+            "kind": "bend",
+            "node": "n5"
+          },
+          {
+            "id": "p30",
+            "xy": [
+              241.0,
+              109.0
+            ],
+            "kind": "bend",
+            "node": "n5"
+          },
+          {
+            "id": "p31",
+            "xy": [
+              243.0,
+              67.0
+            ],
+            "kind": "bend",
+            "node": "n5"
+          },
+          {
+            "id": "p32",
+            "xy": [
+              252.0,
+              119.0
+            ],
+            "kind": "bend",
+            "node": "n5"
+          },
+          {
+            "id": "p33",
+            "xy": [
+              255.0,
+              96.0
+            ],
+            "kind": "junction",
+            "node": "n5"
+          },
+          {
+            "id": "p34",
+            "xy": [
+              262.0,
+              86.0
+            ],
+            "kind": "junction",
+            "node": "n5"
+          },
+          {
+            "id": "R1.b",
+            "xy": [
+              241.77857142857135,
+              66.7785714285714
+            ],
+            "kind": "terminal",
+            "node": "n5"
+          },
+          {
+            "id": "R4.b",
+            "xy": [
+              240.9902793834297,
+              111.44568400770714
+            ],
+            "kind": "terminal",
+            "node": "n5"
+          },
+          {
+            "id": "R5.b",
+            "xy": [
+              250.7716666666666,
+              120.22833333333328
+            ],
+            "kind": "terminal",
+            "node": "n5"
+          },
+          {
+            "id": "V1.b",
+            "xy": [
+              176.0,
+              215.5
+            ],
+            "kind": "terminal",
+            "node": "n5"
+          }
+        ],
+        "segments": [
+          {
+            "id": "w1",
+            "from": "p1",
+            "to": "p4",
+            "polyline": [
+              [
+                101.0,
+                86.0
+              ],
+              [
+                37.0,
+                87.0
+              ],
+              [
+                37.0,
+                214.0
+              ],
+              [
+                160.0,
+                215.0
+              ]
+            ],
+            "node": "n1",
+            "confidence": 0.8
+          },
+          {
+            "id": "w2",
+            "from": "p1",
+            "to": "p3",
+            "polyline": [
+              [
+                101.0,
+                86.0
+              ],
+              [
+                101.0,
+                88.0
+              ],
+              [
+                119.0,
+                106.0
+              ]
+            ],
+            "node": "n1",
+            "confidence": 0.8
+          },
+          {
+            "id": "w3",
+            "from": "p1",
+            "to": "p2",
+            "polyline": [
+              [
+                101.0,
+                86.0
+              ],
+              [
+                118.0,
+                70.0
+              ]
+            ],
+            "node": "n1",
+            "confidence": 0.8
+          },
+          {
+            "id": "w4",
+            "from": "R2.a",
+            "to": "p2",
+            "polyline": [
+              [
+                120.14374804626445,
+                69.70432010003125
+              ],
+              [
+                118.0,
+                70.0
+              ]
+            ],
+            "node": "n1",
+            "confidence": 0.85
+          },
+          {
+            "id": "w5",
+            "from": "R3.a",
+            "to": "p3",
+            "polyline": [
+              [
+                123.11429819089207,
+                107.40847785402372
+              ],
+              [
+                119.0,
+                106.0
+              ]
+            ],
+            "node": "n1",
+            "confidence": 0.85
+          },
+          {
+            "id": "w6",
+            "from": "V1.a",
+            "to": "p4",
+            "polyline": [
+              [
+                162.0,
+                215.5
+              ],
+              [
+                160.0,
+                215.0
+              ]
+            ],
+            "node": "n1",
+            "confidence": 0.85
+          },
+          {
+            "id": "w7",
+            "from": "p8",
+            "to": "p10",
+            "polyline": [
+              [
+                159.0,
+                32.0
+              ],
+              [
+                158.0,
+                30.0
+              ],
+              [
+                179.0,
+                9.0
+              ],
+              [
+                181.0,
+                9.0
+              ]
+            ],
+            "node": "n2",
+            "confidence": 0.8
+          },
+          {
+            "id": "w8",
+            "from": "p8",
+            "to": "p9",
+            "polyline": [
+              [
+                159.0,
+                32.0
+              ],
+              [
+                159.0,
+                34.0
+              ]
+            ],
+            "node": "n2",
+            "confidence": 0.8
+          },
+          {
+            "id": "w9",
+            "from": "p10",
+            "to": "p13",
+            "polyline": [
+              [
+                181.0,
+                9.0
+              ],
+              [
+                183.0,
+                8.0
+              ],
+              [
+                203.0,
+                27.0
+              ],
+              [
+                203.0,
+                30.0
+              ],
+              [
+                205.0,
+                31.0
+              ]
+            ],
+            "node": "n2",
+            "confidence": 0.8
+          },
+          {
+            "id": "w10",
+            "from": "p10",
+            "to": "p11",
+            "polyline": [
+              [
+                181.0,
+                9.0
+              ],
+              [
+                182.0,
+                70.0
+              ]
+            ],
+            "node": "n2",
+            "confidence": 0.8
+          },
+          {
+            "id": "w11",
+            "from": "p11",
+            "to": "p12",
+            "polyline": [
+              [
+                182.0,
+                70.0
+              ],
+              [
+                184.0,
+                70.0
+              ]
+            ],
+            "node": "n2",
+            "confidence": 0.8
+          },
+          {
+            "id": "w12",
+            "from": "R1.a",
+            "to": "p13",
+            "polyline": [
+              [
+                206.22142857142853,
+                31.221428571428575
+              ],
+              [
+                205.0,
+                31.0
+              ]
+            ],
+            "node": "n2",
+            "confidence": 0.85
+          },
+          {
+            "id": "w13",
+            "from": "R2.b",
+            "to": "p8",
+            "polyline": [
+              [
+                156.49183518888114,
+                34.01710726909851
+              ],
+              [
+                159.0,
+                32.0
+              ]
+            ],
+            "node": "n2",
+            "confidence": 0.85
+          },
+          {
+            "id": "w14",
+            "from": "G1.a",
+            "to": "p11",
+            "polyline": [
+              [
+                182.5,
+                71.0
+              ],
+              [
+                182.0,
+                70.0
+              ]
+            ],
+            "node": "n2",
+            "confidence": 0.85
+          },
+          {
+            "id": "w15",
+            "from": "p17",
+            "to": "p18",
+            "polyline": [
+              [
+                158.0,
+                143.0
+              ],
+              [
+                159.0,
+                143.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.8
+          },
+          {
+            "id": "w16",
+            "from": "p18",
+            "to": "p20",
+            "polyline": [
+              [
+                159.0,
+                143.0
+              ],
+              [
+                161.0,
+                142.0
+              ],
+              [
+                162.0,
+                148.0
+              ],
+              [
+                179.0,
+                165.0
+              ],
+              [
+                181.0,
+                165.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.8
+          },
+          {
+            "id": "w17",
+            "from": "p19",
+            "to": "p20",
+            "polyline": [
+              [
+                181.0,
+                102.0
+              ],
+              [
+                181.0,
+                165.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.8
+          },
+          {
+            "id": "w18",
+            "from": "p20",
+            "to": "p21",
+            "polyline": [
+              [
+                181.0,
+                165.0
+              ],
+              [
+                183.0,
+                166.0
+              ],
+              [
+                194.0,
+                157.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.8
+          },
+          {
+            "id": "w19",
+            "from": "p21",
+            "to": "p23",
+            "polyline": [
+              [
+                194.0,
+                157.0
+              ],
+              [
+                207.0,
+                143.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.8
+          },
+          {
+            "id": "w20",
+            "from": "p21",
+            "to": "p24",
+            "polyline": [
+              [
+                194.0,
+                157.0
+              ],
+              [
+                202.0,
+                166.0
+              ],
+              [
+                205.0,
+                166.0
+              ],
+              [
+                218.0,
+                153.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.8
+          },
+          {
+            "id": "w21",
+            "from": "p22",
+            "to": "p23",
+            "polyline": [
+              [
+                207.0,
+                141.0
+              ],
+              [
+                207.0,
+                143.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.8
+          },
+          {
+            "id": "w22",
+            "from": "G1.b",
+            "to": "p19",
+            "polyline": [
+              [
+                182.5,
+                100.0
+              ],
+              [
+                181.0,
+                102.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.85
+          },
+          {
+            "id": "w23",
+            "from": "R3.b",
+            "to": "p18",
+            "polyline": [
+              [
+                158.37565814098565,
+                142.0168496568933
+              ],
+              [
+                159.0,
+                143.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.85
+          },
+          {
+            "id": "w24",
+            "from": "R4.a",
+            "to": "p23",
+            "polyline": [
+              [
+                209.10544315992297,
+                142.65211946050098
+              ],
+              [
+                207.0,
+                143.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.85
+          },
+          {
+            "id": "w25",
+            "from": "R5.a",
+            "to": "p24",
+            "polyline": [
+              [
+                218.22833333333327,
+                152.77166666666662
+              ],
+              [
+                218.0,
+                153.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.85
+          },
+          {
+            "id": "w26",
+            "from": "p29",
+            "to": "p34",
+            "polyline": [
+              [
+                177.0,
+                215.0
+              ],
+              [
+                327.0,
+                214.0
+              ],
+              [
+                327.0,
+                87.0
+              ],
+              [
+                262.0,
+                86.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.8
+          },
+          {
+            "id": "w27",
+            "from": "p30",
+            "to": "p33",
+            "polyline": [
+              [
+                241.0,
+                109.0
+              ],
+              [
+                255.0,
+                96.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.8
+          },
+          {
+            "id": "w28",
+            "from": "p31",
+            "to": "p34",
+            "polyline": [
+              [
+                243.0,
+                67.0
+              ],
+              [
+                262.0,
+                86.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.8
+          },
+          {
+            "id": "w29",
+            "from": "p32",
+            "to": "p33",
+            "polyline": [
+              [
+                252.0,
+                119.0
+              ],
+              [
+                264.0,
+                108.0
+              ],
+              [
+                264.0,
+                105.0
+              ],
+              [
+                255.0,
+                96.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.8
+          },
+          {
+            "id": "w30",
+            "from": "p33",
+            "to": "p34",
+            "polyline": [
+              [
+                255.0,
+                96.0
+              ],
+              [
+                262.0,
+                86.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.8
+          },
+          {
+            "id": "w31",
+            "from": "R1.b",
+            "to": "p31",
+            "polyline": [
+              [
+                241.77857142857135,
+                66.7785714285714
+              ],
+              [
+                243.0,
+                67.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.85
+          },
+          {
+            "id": "w32",
+            "from": "R4.b",
+            "to": "p30",
+            "polyline": [
+              [
+                240.9902793834297,
+                111.44568400770714
+              ],
+              [
+                241.0,
+                109.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.85
+          },
+          {
+            "id": "w33",
+            "from": "R5.b",
+            "to": "p32",
+            "polyline": [
+              [
+                250.7716666666666,
+                120.22833333333328
+              ],
+              [
+                252.0,
+                119.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.85
+          },
+          {
+            "id": "w34",
+            "from": "V1.b",
+            "to": "p29",
+            "polyline": [
+              [
+                176.0,
+                215.5
+              ],
+              [
+                177.0,
+                215.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.85
+          }
+        ]
+      },
+      "constraints": [],
+      "warnings": [
+        {
+          "code": "dangling_wire",
+          "ref": "p12",
+          "message_key": "warn.dangling_wire"
+        },
+        {
+          "code": "dangling_wire",
+          "ref": "p17",
+          "message_key": "warn.dangling_wire"
+        },
+        {
+          "code": "dangling_wire",
+          "ref": "p22",
+          "message_key": "warn.dangling_wire"
+        },
+        {
+          "code": "dangling_wire",
+          "ref": "p9",
+          "message_key": "warn.dangling_wire"
+        },
+        {
+          "code": "value_not_found",
+          "ref": "G1",
+          "message_key": "warn.value_not_found"
+        },
+        {
+          "code": "value_not_found",
+          "ref": "R5",
+          "message_key": "warn.value_not_found"
+        },
+        {
+          "code": "value_not_found",
+          "ref": "V1",
+          "message_key": "warn.value_not_found"
+        },
+        {
+          "code": "ambiguous_crossing",
+          "ref": "xy:255,147",
+          "message_key": "warn.ambiguous_crossing"
+        },
+        {
+          "code": "assumed_value",
+          "ref": "G1",
+          "message_key": "warn.assumed_value"
+        },
+        {
+          "code": "assumed_value",
+          "ref": "R5",
+          "message_key": "warn.assumed_value"
+        },
+        {
+          "code": "assumed_value",
+          "ref": "V1",
+          "message_key": "warn.assumed_value"
+        },
+        {
+          "code": "polarity_uncertain",
+          "ref": "V1",
+          "message_key": "warn.polarity_uncertain"
+        }
+      ],
+      "meta": {
+        "resistance_terminals": null,
+        "problem_text": "108_~ ^ দূ2\"8 10Ω _^7 20 9 20Ω",
+        "language": "en",
+        "degraded": false,
+        "style": "printed",
+        "region": [
+          0,
+          0,
+          358,
+          229
+        ],
+        "provenance": "extracted"
+      }
+    },
+    "solution": {
+      "node_voltages": {
+        "n1": 12.0,
+        "n2": 6.844444510196723,
+        "n3": 6.8444443368634,
+        "n5": 0.0
+      },
+      "components": {
+        "R1": {
+          "v_drop": 6.844444510196723,
+          "current": 0.34222222550983616,
+          "power": 2.342321032658103,
+          "internal_power": 0.0,
+          "internal_resistance": 0,
+          "deflection": 1
+        },
+        "R2": {
+          "v_drop": 5.155555489803277,
+          "current": 0.5155555489803277,
+          "power": 2.657975240844071,
+          "internal_power": 0.0,
+          "internal_resistance": 0,
+          "deflection": 1
+        },
+        "G1": {
+          "v_drop": 1.733333236941803e-07,
+          "current": 0.1733333236941803,
+          "power": 3.004444110287149e-08,
+          "internal_power": 0.0,
+          "internal_resistance": 0,
+          "deflection": 1
+        },
+        "R3": {
+          "v_drop": 5.1555556631366,
+          "current": 0.20622222652546401,
+          "power": 1.063190167827995,
+          "internal_power": 0.0,
+          "internal_resistance": 0,
+          "deflection": 1
+        },
+        "R4": {
+          "v_drop": 6.8444443368634,
+          "current": 0.06844444336863399,
+          "power": 0.4684641828042146,
+          "internal_power": 0.0,
+          "internal_resistance": 0,
+          "deflection": 1
+        },
+        "R5": {
+          "v_drop": 6.8444443368634,
+          "current": 0.31111110622106364,
+          "power": 2.1293826491100667,
+          "internal_power": 0.0,
+          "internal_resistance": 0,
+          "deflection": 1
+        },
+        "V1": {
+          "v_drop": 12.0,
+          "current": -0.7217777755057917,
+          "power": -8.661333306069501,
+          "internal_power": 0.0,
+          "internal_resistance": 0.0,
+          "deflection": -1
+        }
+      },
+      "segment_currents": {
+        "w1": -0.7217777755057917,
+        "w2": 0.20622222652546401,
+        "w3": 0.5155555489803277,
+        "w4": -0.5155555489803277,
+        "w5": -0.20622222652546401,
+        "w6": 0.7217777755057917,
+        "w7": 0.5155555492040165,
+        "w8": -0.0,
+        "w9": 0.34222222550983616,
+        "w10": 0.1733333236941803,
+        "w11": -0.0,
+        "w12": -0.34222222550983616,
+        "w13": 0.5155555489803277,
+        "w14": -0.1733333236941803,
+        "w15": -6.299467059101005e-10,
+        "w16": 0.2062222258955173,
+        "w17": 0.1733333236941803,
+        "w18": 0.3795555495896976,
+        "w19": 0.06844444336863399,
+        "w20": 0.31111110622106364,
+        "w21": 0.0,
+        "w22": 0.1733333236941803,
+        "w23": 0.20622222652546401,
+        "w24": -0.06844444336863399,
+        "w25": -0.31111110622106364,
+        "w26": -0.7217777750995338,
+        "w27": 0.06844444336863399,
+        "w28": 0.34222222550983616,
+        "w29": 0.31111110622106364,
+        "w30": 0.3795555495896976,
+        "w31": 0.34222222550983616,
+        "w32": 0.06844444336863399,
+        "w33": 0.31111110622106364,
+        "w34": -0.7217777755057917
+      },
+      "total_power_supplied": 8.661333306069501,
+      "total_power_consumed": 8.661333303288892,
+      "internal_power": 0.0,
+      "equivalent_resistance": 16.625615815880312,
+      "short_circuit": {
+        "detected": false,
+        "sources": [],
+        "bypassed": [],
+        "short_paths": [],
+        "ideal_current_infinite": false
+      },
+      "state": {},
+      "warnings": [
+        {
+          "code": "dangling_wire",
+          "ref": "p12",
+          "message_key": "warn.dangling_wire"
+        },
+        {
+          "code": "dangling_wire",
+          "ref": "p17",
+          "message_key": "warn.dangling_wire"
+        },
+        {
+          "code": "dangling_wire",
+          "ref": "p22",
+          "message_key": "warn.dangling_wire"
+        },
+        {
+          "code": "dangling_wire",
+          "ref": "p9",
+          "message_key": "warn.dangling_wire"
+        },
+        {
+          "code": "value_not_found",
+          "ref": "G1",
+          "message_key": "warn.value_not_found"
+        },
+        {
+          "code": "value_not_found",
+          "ref": "R5",
+          "message_key": "warn.value_not_found"
+        },
+        {
+          "code": "value_not_found",
+          "ref": "V1",
+          "message_key": "warn.value_not_found"
+        },
+        {
+          "code": "ambiguous_crossing",
+          "ref": "xy:255,147",
+          "message_key": "warn.ambiguous_crossing"
+        },
+        {
+          "code": "assumed_ground",
+          "ref": "n5",
+          "message_key": "warn.assumed_ground"
+        },
+        {
+          "code": "assumed_value",
+          "ref": "G1",
+          "message_key": "warn.assumed_value"
+        },
+        {
+          "code": "assumed_value",
+          "ref": "R5",
+          "message_key": "warn.assumed_value"
+        },
+        {
+          "code": "assumed_value",
+          "ref": "V1",
+          "message_key": "warn.assumed_value"
+        },
+        {
+          "code": "polarity_uncertain",
+          "ref": "V1",
+          "message_key": "warn.polarity_uncertain"
+        }
+      ],
+      "invariants": {
+        "kcl": {
+          "n1": 0.0,
+          "n2": 2.236887342021987e-10,
+          "n3": -6.299467059101005e-10,
+          "n5": 4.0625791619675056e-10
+        },
+        "max_kcl_error": 6.299467059101005e-10,
+        "relative_power_error": 3.210371223637832e-10,
+        "regularization_power": 0.0
+      }
+    },
+    "warnings": [
+      {
+        "code": "dangling_wire",
+        "ref": "p12",
+        "message_key": "warn.dangling_wire"
+      },
+      {
+        "code": "dangling_wire",
+        "ref": "p17",
+        "message_key": "warn.dangling_wire"
+      },
+      {
+        "code": "dangling_wire",
+        "ref": "p22",
+        "message_key": "warn.dangling_wire"
+      },
+      {
+        "code": "dangling_wire",
+        "ref": "p9",
+        "message_key": "warn.dangling_wire"
+      },
+      {
+        "code": "value_not_found",
+        "ref": "G1",
+        "message_key": "warn.value_not_found"
+      },
+      {
+        "code": "value_not_found",
+        "ref": "R5",
+        "message_key": "warn.value_not_found"
+      },
+      {
+        "code": "value_not_found",
+        "ref": "V1",
+        "message_key": "warn.value_not_found"
+      },
+      {
+        "code": "ambiguous_crossing",
+        "ref": "xy:255,147",
+        "message_key": "warn.ambiguous_crossing"
+      },
+      {
+        "code": "assumed_ground",
+        "ref": "n5",
+        "message_key": "warn.assumed_ground"
+      },
+      {
+        "code": "assumed_value",
+        "ref": "G1",
+        "message_key": "warn.assumed_value"
+      },
+      {
+        "code": "assumed_value",
+        "ref": "R5",
+        "message_key": "warn.assumed_value"
+      },
+      {
+        "code": "assumed_value",
+        "ref": "V1",
+        "message_key": "warn.assumed_value"
+      },
+      {
+        "code": "polarity_uncertain",
+        "ref": "V1",
+        "message_key": "warn.polarity_uncertain"
+      }
+    ],
+    "timings": {
+      "preprocess": 0.05332999999518506,
+      "detect": 0.36206689999380615,
+      "text": 25.597934600009467,
+      "wires": 0.22606739999901038,
+      "validate": 0.021176399997784756,
+      "resolve": 0.0035946999996667728,
+      "solve": 0.0032049000001279637,
+      "total": 26.26738689999911
+    },
+    "observed_netlist": {
+      "version": 1,
+      "image": {
+        "path": "",
+        "width": 358,
+        "height": 229
+      },
+      "components": [
+        {
+          "id": "R1",
+          "type": "resistor",
+          "label": null,
+          "bbox": [
+            205.22142857142853,
+            30.0,
+            243.0,
+            67.7785714285714
+          ],
+          "orientation_deg": 45.0,
+          "terminals": [
+            {
+              "id": "R1.a",
+              "xy": [
+                206.22142857142853,
+                31.221428571428575
+              ],
+              "node": "n2"
+            },
+            {
+              "id": "R1.b",
+              "xy": [
+                241.77857142857135,
+                66.7785714285714
+              ],
+              "node": "n5"
+            }
+          ],
+          "value": {
+            "number": 20.0,
+            "unit": "ohm",
+            "status": "given",
+            "source": "ocr",
+            "confidence": 0.85,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.78,
+          "disabled": false
+        },
+        {
+          "id": "R2",
+          "type": "resistor",
+          "label": null,
+          "bbox": [
+            119.0,
+            33.0,
+            157.49183518888114,
+            70.70432010003125
+          ],
+          "orientation_deg": 135.52563460645763,
+          "terminals": [
+            {
+              "id": "R2.a",
+              "xy": [
+                120.14374804626445,
+                69.70432010003125
+              ],
+              "node": "n1"
+            },
+            {
+              "id": "R2.b",
+              "xy": [
+                156.49183518888114,
+                34.01710726909851
+              ],
+              "node": "n2"
+            }
+          ],
+          "value": {
+            "number": 10.0,
+            "unit": "ohm",
+            "status": "given",
+            "source": "ocr",
+            "confidence": 0.85,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.78,
+          "disabled": false
+        },
+        {
+          "id": "G1",
+          "type": "galvanometer",
+          "label": null,
+          "bbox": [
+            168.0,
+            71.0,
+            197.0,
+            100.0
+          ],
+          "orientation_deg": 90.0,
+          "terminals": [
+            {
+              "id": "G1.a",
+              "xy": [
+                182.5,
+                71.0
+              ],
+              "node": "n2"
+            },
+            {
+              "id": "G1.b",
+              "xy": [
+                182.5,
+                100.0
+              ],
+              "node": "n3"
+            }
+          ],
+          "value": {
+            "number": 1e-06,
+            "unit": "ohm",
+            "status": "assumed",
+            "source": "prior",
+            "confidence": 0.0,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.75,
+          "disabled": false
+        },
+        {
+          "id": "R3",
+          "type": "resistor",
+          "label": null,
+          "bbox": [
+            122.0,
+            106.40847785402372,
+            159.37565814098565,
+            143.0168496568933
+          ],
+          "orientation_deg": 44.46454101443544,
+          "terminals": [
+            {
+              "id": "R3.a",
+              "xy": [
+                123.11429819089207,
+                107.40847785402372
+              ],
+              "node": "n1"
+            },
+            {
+              "id": "R3.b",
+              "xy": [
+                158.37565814098565,
+                142.0168496568933
+              ],
+              "node": "n3"
+            }
+          ],
+          "value": {
+            "number": 25.0,
+            "unit": "ohm",
+            "status": "given",
+            "source": "ocr",
+            "confidence": 0.85,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.78,
+          "disabled": false
+        },
+        {
+          "id": "R4",
+          "type": "resistor",
+          "label": null,
+          "bbox": [
+            208.0,
+            110.44568400770714,
+            242.0,
+            143.65211946050098
+          ],
+          "orientation_deg": 135.61605990839922,
+          "terminals": [
+            {
+              "id": "R4.a",
+              "xy": [
+                209.10544315992297,
+                142.65211946050098
+              ],
+              "node": "n3"
+            },
+            {
+              "id": "R4.b",
+              "xy": [
+                240.9902793834297,
+                111.44568400770714
+              ],
+              "node": "n5"
+            }
+          ],
+          "value": {
+            "number": 100.0,
+            "unit": "ohm",
+            "status": "given",
+            "source": "ocr",
+            "confidence": 0.85,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.78,
+          "disabled": false
+        },
+        {
+          "id": "R5",
+          "type": "resistor",
+          "label": null,
+          "bbox": [
+            217.0,
+            119.22833333333328,
+            252.0,
+            153.77166666666662
+          ],
+          "orientation_deg": 135.0,
+          "terminals": [
+            {
+              "id": "R5.a",
+              "xy": [
+                218.22833333333327,
+                152.77166666666662
+              ],
+              "node": "n3"
+            },
+            {
+              "id": "R5.b",
+              "xy": [
+                250.7716666666666,
+                120.22833333333328
+              ],
+              "node": "n5"
+            }
+          ],
+          "value": {
+            "number": 22.0,
+            "unit": "ohm",
+            "status": "assumed",
+            "source": "prior",
+            "confidence": 0.0,
+            "unit_inferred": false
+          },
+          "polarity": null,
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.78,
+          "disabled": false
+        },
+        {
+          "id": "V1",
+          "type": "dc_source",
+          "label": null,
+          "bbox": [
+            161.99505615234375,
+            200.6966552734375,
+            176.445068359375,
+            229.0
+          ],
+          "orientation_deg": 0.0,
+          "terminals": [
+            {
+              "id": "V1.a",
+              "xy": [
+                162.0,
+                215.5
+              ],
+              "node": "n1"
+            },
+            {
+              "id": "V1.b",
+              "xy": [
+                176.0,
+                215.5
+              ],
+              "node": "n5"
+            }
+          ],
+          "value": {
+            "number": 12.0,
+            "unit": "V",
+            "status": "assumed",
+            "source": "prior",
+            "confidence": 0.0,
+            "unit_inferred": false
+          },
+          "polarity": {
+            "positive_terminal": "V1.a"
+          },
+          "switch_closed": true,
+          "internal_resistance": null,
+          "initial_voltage": 0.0,
+          "initial_current": 0.0,
+          "virtual": false,
+          "confidence": 0.5270310044288635,
+          "disabled": false
+        }
+      ],
+      "nodes": [
+        {
+          "id": "n1",
+          "is_ground": false,
+          "label": null
+        },
+        {
+          "id": "n2",
+          "is_ground": false,
+          "label": null
+        },
+        {
+          "id": "n3",
+          "is_ground": false,
+          "label": null
+        },
+        {
+          "id": "n5",
+          "is_ground": false,
+          "label": null
+        }
+      ],
+      "wire_graph": {
+        "points": [
+          {
+            "id": "p1",
+            "xy": [
+              101.0,
+              86.0
+            ],
+            "kind": "junction",
+            "node": "n1"
+          },
+          {
+            "id": "p2",
+            "xy": [
+              118.0,
+              70.0
+            ],
+            "kind": "bend",
+            "node": "n1"
+          },
+          {
+            "id": "p3",
+            "xy": [
+              119.0,
+              106.0
+            ],
+            "kind": "bend",
+            "node": "n1"
+          },
+          {
+            "id": "p4",
+            "xy": [
+              160.0,
+              215.0
+            ],
+            "kind": "bend",
+            "node": "n1"
+          },
+          {
+            "id": "R2.a",
+            "xy": [
+              120.14374804626445,
+              69.70432010003125
+            ],
+            "kind": "terminal",
+            "node": "n1"
+          },
+          {
+            "id": "R3.a",
+            "xy": [
+              123.11429819089207,
+              107.40847785402372
+            ],
+            "kind": "terminal",
+            "node": "n1"
+          },
+          {
+            "id": "V1.a",
+            "xy": [
+              162.0,
+              215.5
+            ],
+            "kind": "terminal",
+            "node": "n1"
+          },
+          {
+            "id": "p8",
+            "xy": [
+              159.0,
+              32.0
+            ],
+            "kind": "bend",
+            "node": "n2"
+          },
+          {
+            "id": "p9",
+            "xy": [
+              159.0,
+              34.0
+            ],
+            "kind": "bend",
+            "node": "n2"
+          },
+          {
+            "id": "p10",
+            "xy": [
+              181.0,
+              9.0
+            ],
+            "kind": "junction",
+            "node": "n2"
+          },
+          {
+            "id": "p11",
+            "xy": [
+              182.0,
+              70.0
+            ],
+            "kind": "bend",
+            "node": "n2"
+          },
+          {
+            "id": "p12",
+            "xy": [
+              184.0,
+              70.0
+            ],
+            "kind": "bend",
+            "node": "n2"
+          },
+          {
+            "id": "p13",
+            "xy": [
+              205.0,
+              31.0
+            ],
+            "kind": "bend",
+            "node": "n2"
+          },
+          {
+            "id": "R1.a",
+            "xy": [
+              206.22142857142853,
+              31.221428571428575
+            ],
+            "kind": "terminal",
+            "node": "n2"
+          },
+          {
+            "id": "R2.b",
+            "xy": [
+              156.49183518888114,
+              34.01710726909851
+            ],
+            "kind": "terminal",
+            "node": "n2"
+          },
+          {
+            "id": "G1.a",
+            "xy": [
+              182.5,
+              71.0
+            ],
+            "kind": "terminal",
+            "node": "n2"
+          },
+          {
+            "id": "p17",
+            "xy": [
+              158.0,
+              143.0
+            ],
+            "kind": "bend",
+            "node": "n3"
+          },
+          {
+            "id": "p18",
+            "xy": [
+              159.0,
+              143.0
+            ],
+            "kind": "bend",
+            "node": "n3"
+          },
+          {
+            "id": "p19",
+            "xy": [
+              181.0,
+              102.0
+            ],
+            "kind": "bend",
+            "node": "n3"
+          },
+          {
+            "id": "p20",
+            "xy": [
+              181.0,
+              165.0
+            ],
+            "kind": "junction",
+            "node": "n3"
+          },
+          {
+            "id": "p21",
+            "xy": [
+              194.0,
+              157.0
+            ],
+            "kind": "junction",
+            "node": "n3"
+          },
+          {
+            "id": "p22",
+            "xy": [
+              207.0,
+              141.0
+            ],
+            "kind": "bend",
+            "node": "n3"
+          },
+          {
+            "id": "p23",
+            "xy": [
+              207.0,
+              143.0
+            ],
+            "kind": "bend",
+            "node": "n3"
+          },
+          {
+            "id": "p24",
+            "xy": [
+              218.0,
+              153.0
+            ],
+            "kind": "bend",
+            "node": "n3"
+          },
+          {
+            "id": "G1.b",
+            "xy": [
+              182.5,
+              100.0
+            ],
+            "kind": "terminal",
+            "node": "n3"
+          },
+          {
+            "id": "R3.b",
+            "xy": [
+              158.37565814098565,
+              142.0168496568933
+            ],
+            "kind": "terminal",
+            "node": "n3"
+          },
+          {
+            "id": "R4.a",
+            "xy": [
+              209.10544315992297,
+              142.65211946050098
+            ],
+            "kind": "terminal",
+            "node": "n3"
+          },
+          {
+            "id": "R5.a",
+            "xy": [
+              218.22833333333327,
+              152.77166666666662
+            ],
+            "kind": "terminal",
+            "node": "n3"
+          },
+          {
+            "id": "p29",
+            "xy": [
+              177.0,
+              215.0
+            ],
+            "kind": "bend",
+            "node": "n5"
+          },
+          {
+            "id": "p30",
+            "xy": [
+              241.0,
+              109.0
+            ],
+            "kind": "bend",
+            "node": "n5"
+          },
+          {
+            "id": "p31",
+            "xy": [
+              243.0,
+              67.0
+            ],
+            "kind": "bend",
+            "node": "n5"
+          },
+          {
+            "id": "p32",
+            "xy": [
+              252.0,
+              119.0
+            ],
+            "kind": "bend",
+            "node": "n5"
+          },
+          {
+            "id": "p33",
+            "xy": [
+              255.0,
+              96.0
+            ],
+            "kind": "junction",
+            "node": "n5"
+          },
+          {
+            "id": "p34",
+            "xy": [
+              262.0,
+              86.0
+            ],
+            "kind": "junction",
+            "node": "n5"
+          },
+          {
+            "id": "R1.b",
+            "xy": [
+              241.77857142857135,
+              66.7785714285714
+            ],
+            "kind": "terminal",
+            "node": "n5"
+          },
+          {
+            "id": "R4.b",
+            "xy": [
+              240.9902793834297,
+              111.44568400770714
+            ],
+            "kind": "terminal",
+            "node": "n5"
+          },
+          {
+            "id": "R5.b",
+            "xy": [
+              250.7716666666666,
+              120.22833333333328
+            ],
+            "kind": "terminal",
+            "node": "n5"
+          },
+          {
+            "id": "V1.b",
+            "xy": [
+              176.0,
+              215.5
+            ],
+            "kind": "terminal",
+            "node": "n5"
+          }
+        ],
+        "segments": [
+          {
+            "id": "w1",
+            "from": "p1",
+            "to": "p4",
+            "polyline": [
+              [
+                101.0,
+                86.0
+              ],
+              [
+                37.0,
+                87.0
+              ],
+              [
+                37.0,
+                214.0
+              ],
+              [
+                160.0,
+                215.0
+              ]
+            ],
+            "node": "n1",
+            "confidence": 0.8
+          },
+          {
+            "id": "w2",
+            "from": "p1",
+            "to": "p3",
+            "polyline": [
+              [
+                101.0,
+                86.0
+              ],
+              [
+                101.0,
+                88.0
+              ],
+              [
+                119.0,
+                106.0
+              ]
+            ],
+            "node": "n1",
+            "confidence": 0.8
+          },
+          {
+            "id": "w3",
+            "from": "p1",
+            "to": "p2",
+            "polyline": [
+              [
+                101.0,
+                86.0
+              ],
+              [
+                118.0,
+                70.0
+              ]
+            ],
+            "node": "n1",
+            "confidence": 0.8
+          },
+          {
+            "id": "w4",
+            "from": "R2.a",
+            "to": "p2",
+            "polyline": [
+              [
+                120.14374804626445,
+                69.70432010003125
+              ],
+              [
+                118.0,
+                70.0
+              ]
+            ],
+            "node": "n1",
+            "confidence": 0.85
+          },
+          {
+            "id": "w5",
+            "from": "R3.a",
+            "to": "p3",
+            "polyline": [
+              [
+                123.11429819089207,
+                107.40847785402372
+              ],
+              [
+                119.0,
+                106.0
+              ]
+            ],
+            "node": "n1",
+            "confidence": 0.85
+          },
+          {
+            "id": "w6",
+            "from": "V1.a",
+            "to": "p4",
+            "polyline": [
+              [
+                162.0,
+                215.5
+              ],
+              [
+                160.0,
+                215.0
+              ]
+            ],
+            "node": "n1",
+            "confidence": 0.85
+          },
+          {
+            "id": "w7",
+            "from": "p8",
+            "to": "p10",
+            "polyline": [
+              [
+                159.0,
+                32.0
+              ],
+              [
+                158.0,
+                30.0
+              ],
+              [
+                179.0,
+                9.0
+              ],
+              [
+                181.0,
+                9.0
+              ]
+            ],
+            "node": "n2",
+            "confidence": 0.8
+          },
+          {
+            "id": "w8",
+            "from": "p8",
+            "to": "p9",
+            "polyline": [
+              [
+                159.0,
+                32.0
+              ],
+              [
+                159.0,
+                34.0
+              ]
+            ],
+            "node": "n2",
+            "confidence": 0.8
+          },
+          {
+            "id": "w9",
+            "from": "p10",
+            "to": "p13",
+            "polyline": [
+              [
+                181.0,
+                9.0
+              ],
+              [
+                183.0,
+                8.0
+              ],
+              [
+                203.0,
+                27.0
+              ],
+              [
+                203.0,
+                30.0
+              ],
+              [
+                205.0,
+                31.0
+              ]
+            ],
+            "node": "n2",
+            "confidence": 0.8
+          },
+          {
+            "id": "w10",
+            "from": "p10",
+            "to": "p11",
+            "polyline": [
+              [
+                181.0,
+                9.0
+              ],
+              [
+                182.0,
+                70.0
+              ]
+            ],
+            "node": "n2",
+            "confidence": 0.8
+          },
+          {
+            "id": "w11",
+            "from": "p11",
+            "to": "p12",
+            "polyline": [
+              [
+                182.0,
+                70.0
+              ],
+              [
+                184.0,
+                70.0
+              ]
+            ],
+            "node": "n2",
+            "confidence": 0.8
+          },
+          {
+            "id": "w12",
+            "from": "R1.a",
+            "to": "p13",
+            "polyline": [
+              [
+                206.22142857142853,
+                31.221428571428575
+              ],
+              [
+                205.0,
+                31.0
+              ]
+            ],
+            "node": "n2",
+            "confidence": 0.85
+          },
+          {
+            "id": "w13",
+            "from": "R2.b",
+            "to": "p8",
+            "polyline": [
+              [
+                156.49183518888114,
+                34.01710726909851
+              ],
+              [
+                159.0,
+                32.0
+              ]
+            ],
+            "node": "n2",
+            "confidence": 0.85
+          },
+          {
+            "id": "w14",
+            "from": "G1.a",
+            "to": "p11",
+            "polyline": [
+              [
+                182.5,
+                71.0
+              ],
+              [
+                182.0,
+                70.0
+              ]
+            ],
+            "node": "n2",
+            "confidence": 0.85
+          },
+          {
+            "id": "w15",
+            "from": "p17",
+            "to": "p18",
+            "polyline": [
+              [
+                158.0,
+                143.0
+              ],
+              [
+                159.0,
+                143.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.8
+          },
+          {
+            "id": "w16",
+            "from": "p18",
+            "to": "p20",
+            "polyline": [
+              [
+                159.0,
+                143.0
+              ],
+              [
+                161.0,
+                142.0
+              ],
+              [
+                162.0,
+                148.0
+              ],
+              [
+                179.0,
+                165.0
+              ],
+              [
+                181.0,
+                165.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.8
+          },
+          {
+            "id": "w17",
+            "from": "p19",
+            "to": "p20",
+            "polyline": [
+              [
+                181.0,
+                102.0
+              ],
+              [
+                181.0,
+                165.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.8
+          },
+          {
+            "id": "w18",
+            "from": "p20",
+            "to": "p21",
+            "polyline": [
+              [
+                181.0,
+                165.0
+              ],
+              [
+                183.0,
+                166.0
+              ],
+              [
+                194.0,
+                157.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.8
+          },
+          {
+            "id": "w19",
+            "from": "p21",
+            "to": "p23",
+            "polyline": [
+              [
+                194.0,
+                157.0
+              ],
+              [
+                207.0,
+                143.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.8
+          },
+          {
+            "id": "w20",
+            "from": "p21",
+            "to": "p24",
+            "polyline": [
+              [
+                194.0,
+                157.0
+              ],
+              [
+                202.0,
+                166.0
+              ],
+              [
+                205.0,
+                166.0
+              ],
+              [
+                218.0,
+                153.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.8
+          },
+          {
+            "id": "w21",
+            "from": "p22",
+            "to": "p23",
+            "polyline": [
+              [
+                207.0,
+                141.0
+              ],
+              [
+                207.0,
+                143.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.8
+          },
+          {
+            "id": "w22",
+            "from": "G1.b",
+            "to": "p19",
+            "polyline": [
+              [
+                182.5,
+                100.0
+              ],
+              [
+                181.0,
+                102.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.85
+          },
+          {
+            "id": "w23",
+            "from": "R3.b",
+            "to": "p18",
+            "polyline": [
+              [
+                158.37565814098565,
+                142.0168496568933
+              ],
+              [
+                159.0,
+                143.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.85
+          },
+          {
+            "id": "w24",
+            "from": "R4.a",
+            "to": "p23",
+            "polyline": [
+              [
+                209.10544315992297,
+                142.65211946050098
+              ],
+              [
+                207.0,
+                143.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.85
+          },
+          {
+            "id": "w25",
+            "from": "R5.a",
+            "to": "p24",
+            "polyline": [
+              [
+                218.22833333333327,
+                152.77166666666662
+              ],
+              [
+                218.0,
+                153.0
+              ]
+            ],
+            "node": "n3",
+            "confidence": 0.85
+          },
+          {
+            "id": "w26",
+            "from": "p29",
+            "to": "p34",
+            "polyline": [
+              [
+                177.0,
+                215.0
+              ],
+              [
+                327.0,
+                214.0
+              ],
+              [
+                327.0,
+                87.0
+              ],
+              [
+                262.0,
+                86.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.8
+          },
+          {
+            "id": "w27",
+            "from": "p30",
+            "to": "p33",
+            "polyline": [
+              [
+                241.0,
+                109.0
+              ],
+              [
+                255.0,
+                96.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.8
+          },
+          {
+            "id": "w28",
+            "from": "p31",
+            "to": "p34",
+            "polyline": [
+              [
+                243.0,
+                67.0
+              ],
+              [
+                262.0,
+                86.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.8
+          },
+          {
+            "id": "w29",
+            "from": "p32",
+            "to": "p33",
+            "polyline": [
+              [
+                252.0,
+                119.0
+              ],
+              [
+                264.0,
+                108.0
+              ],
+              [
+                264.0,
+                105.0
+              ],
+              [
+                255.0,
+                96.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.8
+          },
+          {
+            "id": "w30",
+            "from": "p33",
+            "to": "p34",
+            "polyline": [
+              [
+                255.0,
+                96.0
+              ],
+              [
+                262.0,
+                86.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.8
+          },
+          {
+            "id": "w31",
+            "from": "R1.b",
+            "to": "p31",
+            "polyline": [
+              [
+                241.77857142857135,
+                66.7785714285714
+              ],
+              [
+                243.0,
+                67.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.85
+          },
+          {
+            "id": "w32",
+            "from": "R4.b",
+            "to": "p30",
+            "polyline": [
+              [
+                240.9902793834297,
+                111.44568400770714
+              ],
+              [
+                241.0,
+                109.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.85
+          },
+          {
+            "id": "w33",
+            "from": "R5.b",
+            "to": "p32",
+            "polyline": [
+              [
+                250.7716666666666,
+                120.22833333333328
+              ],
+              [
+                252.0,
+                119.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.85
+          },
+          {
+            "id": "w34",
+            "from": "V1.b",
+            "to": "p29",
+            "polyline": [
+              [
+                176.0,
+                215.5
+              ],
+              [
+                177.0,
+                215.0
+              ]
+            ],
+            "node": "n5",
+            "confidence": 0.85
+          }
+        ]
+      },
+      "constraints": [],
+      "warnings": [
+        {
+          "code": "ambiguous_crossing",
+          "ref": "xy:255,147",
+          "message_key": "warn.ambiguous_crossing"
+        },
+        {
+          "code": "polarity_uncertain",
+          "ref": "V1",
+          "message_key": "warn.polarity_uncertain"
+        },
+        {
+          "code": "dangling_wire",
+          "ref": "p9",
+          "message_key": "warn.dangling_wire"
+        },
+        {
+          "code": "dangling_wire",
+          "ref": "p12",
+          "message_key": "warn.dangling_wire"
+        },
+        {
+          "code": "dangling_wire",
+          "ref": "p17",
+          "message_key": "warn.dangling_wire"
+        },
+        {
+          "code": "dangling_wire",
+          "ref": "p22",
+          "message_key": "warn.dangling_wire"
+        },
+        {
+          "code": "assumed_value",
+          "ref": "G1",
+          "message_key": "warn.assumed_value"
+        },
+        {
+          "code": "assumed_value",
+          "ref": "R5",
+          "message_key": "warn.assumed_value"
+        },
+        {
+          "code": "assumed_value",
+          "ref": "V1",
+          "message_key": "warn.assumed_value"
+        },
+        {
+          "code": "value_not_found",
+          "ref": "G1",
+          "message_key": "warn.value_not_found"
+        },
+        {
+          "code": "value_not_found",
+          "ref": "R5",
+          "message_key": "warn.value_not_found"
+        },
+        {
+          "code": "value_not_found",
+          "ref": "V1",
+          "message_key": "warn.value_not_found"
+        }
+      ],
+      "meta": {
+        "resistance_terminals": null,
+        "problem_text": "108_~ ^ দূ2\"8 10Ω _^7 20 9 20Ω",
+        "language": "en",
+        "degraded": false,
+        "style": "printed",
+        "region": null,
+        "provenance": "extracted"
+      }
+    },
+    "regions": [],
+    "provenance": "extracted",
+    "diagnostics": {
+      "texts": [
+        {
+          "text": "108_~ ^ দূ2\"8",
+          "raw_text": "108_~ ^ দূ2\"8",
+          "normalized_text": "108~ ^ দূ2\"8",
+          "bbox": [
+            82.0,
+            0.0,
+            282.0,
+            77.0
+          ],
+          "polygon": [
+            [
+              82.0,
+              0.0
+            ],
+            [
+              282.0,
+              0.0
+            ],
+            [
+              282.0,
+              77.0
+            ],
+            [
+              82.0,
+              77.0
+            ]
+          ],
+          "confidence": 0.06386056322928434,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "alternatives": [
+            {
+              "text": "108_~ ^ দূ2\"8",
+              "raw_text": "108_~ ^ দূ2\"8",
+              "normalized_text": "108~ ^ দূ2\"8",
+              "bbox": [
+                82.0,
+                0.0,
+                282.0,
+                77.0
+              ],
+              "polygon": [
+                [
+                  82.0,
+                  0.0
+                ],
+                [
+                  282.0,
+                  0.0
+                ],
+                [
+                  282.0,
+                  77.0
+                ],
+                [
+                  82.0,
+                  77.0
+                ]
+              ],
+              "confidence": 0.06386056322928434,
+              "engine": "easyocr-bn",
+              "source": "ocr",
+              "rotation": 0,
+              "ocr_backend": "hybrid",
+              "parsed": null
+            },
+            {
+              "text": "108_~ ^ দূ2\"8",
+              "raw_text": "108_~ ^ দূ2\"8",
+              "normalized_text": "108~ ^ দূ2\"8",
+              "bbox": [
+                82.0,
+                0.0,
+                282.0,
+                77.0
+              ],
+              "polygon": [
+                [
+                  82.0,
+                  0.0
+                ],
+                [
+                  282.0,
+                  0.0
+                ],
+                [
+                  282.0,
+                  77.0
+                ],
+                [
+                  82.0,
+                  77.0
+                ]
+              ],
+              "confidence": 0.06386056322928434,
+              "engine": "easyocr-bn",
+              "source": "ocr",
+              "rotation": 0,
+              "ocr_backend": "hybrid",
+              "parsed": null
+            },
+            {
+              "text": "108_~ ^ দূ2\"8",
+              "raw_text": "108_~ ^ দূ2\"8",
+              "normalized_text": "108~ ^ দূ2\"8",
+              "bbox": [
+                82.0,
+                0.0,
+                282.0,
+                77.0
+              ],
+              "polygon": [
+                [
+                  82.0,
+                  0.0
+                ],
+                [
+                  282.0,
+                  0.0
+                ],
+                [
+                  282.0,
+                  77.0
+                ],
+                [
+                  82.0,
+                  77.0
+                ]
+              ],
+              "confidence": 0.06386056322928434,
+              "engine": "easyocr-bn",
+              "source": "ocr",
+              "rotation": 0,
+              "ocr_backend": "hybrid",
+              "parsed": null
+            }
+          ],
+          "provenance": [
+            "easyocr-bn"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": true,
+          "id": "t1",
+          "raw": "108_~ ^ দূ2\"8",
+          "parsed": null,
+          "assignments": [],
+          "outcome": "ignored",
+          "reason": "not_parseable",
+          "candidates": []
+        },
+        {
+          "text": "_^7 20 9",
+          "raw_text": "_^7 20 9",
+          "normalized_text": "^7 20 9",
+          "bbox": [
+            141.0,
+            8.0,
+            282.0,
+            51.0
+          ],
+          "polygon": [
+            [
+              141.0,
+              8.0
+            ],
+            [
+              282.0,
+              8.0
+            ],
+            [
+              282.0,
+              51.0
+            ],
+            [
+              141.0,
+              51.0
+            ]
+          ],
+          "confidence": 0.10740020021123066,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "alternatives": [],
+          "provenance": [
+            "easyocr-bn"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": true,
+          "id": "t2",
+          "raw": "_^7 20 9",
+          "parsed": null,
+          "assignments": [],
+          "outcome": "ignored",
+          "reason": "not_parseable",
+          "candidates": []
+        },
+        {
+          "text": "20Ω",
+          "raw_text": "20Ω",
+          "normalized_text": "20Ω",
+          "bbox": [
+            232.0,
+            28.0,
+            276.0,
+            49.0
+          ],
+          "polygon": [
+            [
+              232.0,
+              28.0
+            ],
+            [
+              276.0,
+              28.0
+            ],
+            [
+              276.0,
+              49.0
+            ],
+            [
+              232.0,
+              49.0
+            ]
+          ],
+          "confidence": 0.99995,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.9746939539909363
+            ]
+          ],
+          "alternatives": [],
+          "provenance": [
+            "rapidocr"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": false,
+          "id": "t3",
+          "raw": "20Ω",
+          "parsed": {
+            "label": null,
+            "number": 20.0,
+            "unit": "ohm",
+            "internal": false,
+            "unknown": false,
+            "has_prefix": false,
+            "unit_inferred": false,
+            "confidence": 0.85,
+            "emf_symbol": false,
+            "normalized": "20Ω",
+            "normalizations": []
+          },
+          "assignments": [
+            {
+              "component_id": "R1",
+              "role": "value",
+              "parsed": {
+                "label": null,
+                "number": 20.0,
+                "unit": "ohm",
+                "internal": false,
+                "unknown": false,
+                "has_prefix": false,
+                "unit_inferred": false,
+                "confidence": 0.85,
+                "emf_symbol": false,
+                "normalized": "20Ω",
+                "normalizations": []
+              }
+            }
+          ],
+          "outcome": "assigned",
+          "reason": "assigned",
+          "candidates": [
+            {
+              "component_id": "R1",
+              "role": "value",
+              "distance": 11.0,
+              "reason": "eligible",
+              "score": 14.356
+            },
+            {
+              "component_id": "R2",
+              "role": "value",
+              "distance": 96.51,
+              "reason": "closer_to_other_component"
+            },
+            {
+              "component_id": "G1",
+              "role": "value",
+              "distance": 65.61,
+              "reason": "closer_to_other_component"
+            },
+            {
+              "component_id": "R3",
+              "role": "value",
+              "distance": 116.47,
+              "reason": "too_far"
+            },
+            {
+              "component_id": "R4",
+              "role": "value",
+              "distance": 72.94,
+              "reason": "closer_to_other_component"
+            },
+            {
+              "component_id": "R5",
+              "role": "value",
+              "distance": 80.75,
+              "reason": "closer_to_other_component"
+            },
+            {
+              "component_id": "V1",
+              "role": "value",
+              "distance": 179.78,
+              "reason": "too_far"
+            }
+          ],
+          "assigned_to": "R1",
+          "role": "value",
+          "association": {
+            "component_id": "R1",
+            "role": "value",
+            "parsed": {
+              "label": null,
+              "number": 20.0,
+              "unit": "ohm",
+              "internal": false,
+              "unknown": false,
+              "has_prefix": false,
+              "unit_inferred": false,
+              "confidence": 0.85,
+              "emf_symbol": false,
+              "normalized": "20Ω",
+              "normalizations": []
+            },
+            "text": "20Ω"
+          }
+        },
+        {
+          "text": "10Ω",
+          "raw_text": "10Ω",
+          "normalized_text": "10Ω",
+          "bbox": [
+            87.0,
+            30.0,
+            129.0,
+            52.0
+          ],
+          "polygon": [
+            [
+              87.0,
+              30.0
+            ],
+            [
+              129.0,
+              32.0
+            ],
+            [
+              129.0,
+              52.0
+            ],
+            [
+              87.0,
+              51.0
+            ]
+          ],
+          "confidence": 0.99992,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.9709234833717346
+            ]
+          ],
+          "alternatives": [
+            {
+              "text": "10 9",
+              "raw_text": "10 9",
+              "normalized_text": "10 9",
+              "bbox": [
+                82.0,
+                29.0,
+                128.0,
+                54.0
+              ],
+              "polygon": [
+                [
+                  82.0,
+                  29.0
+                ],
+                [
+                  128.0,
+                  29.0
+                ],
+                [
+                  128.0,
+                  54.0
+                ],
+                [
+                  82.0,
+                  54.0
+                ]
+              ],
+              "confidence": 0.6481099154937873,
+              "engine": "easyocr-bn",
+              "source": "ocr",
+              "rotation": 0,
+              "ocr_backend": "hybrid",
+              "parsed": null
+            }
+          ],
+          "provenance": [
+            "rapidocr",
+            "easyocr-bn"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": false,
+          "id": "t4",
+          "raw": "10Ω",
+          "parsed": {
+            "label": null,
+            "number": 10.0,
+            "unit": "ohm",
+            "internal": false,
+            "unknown": false,
+            "has_prefix": false,
+            "unit_inferred": false,
+            "confidence": 0.85,
+            "emf_symbol": false,
+            "normalized": "10Ω",
+            "normalizations": []
+          },
+          "assignments": [
+            {
+              "component_id": "R2",
+              "role": "value",
+              "parsed": {
+                "label": null,
+                "number": 10.0,
+                "unit": "ohm",
+                "internal": false,
+                "unknown": false,
+                "has_prefix": false,
+                "unit_inferred": false,
+                "confidence": 0.85,
+                "emf_symbol": false,
+                "normalized": "10Ω",
+                "normalizations": []
+              }
+            }
+          ],
+          "outcome": "assigned",
+          "reason": "assigned",
+          "candidates": [
+            {
+              "component_id": "R1",
+              "role": "value",
+              "distance": 97.22,
+              "reason": "closer_to_other_component"
+            },
+            {
+              "component_id": "R2",
+              "role": "value",
+              "distance": 11.0,
+              "reason": "eligible",
+              "score": 14.351
+            },
+            {
+              "component_id": "G1",
+              "role": "value",
+              "distance": 67.08,
+              "reason": "closer_to_other_component"
+            },
+            {
+              "component_id": "R3",
+              "role": "value",
+              "distance": 66.89,
+              "reason": "closer_to_other_component"
+            },
+            {
+              "component_id": "R4",
+              "role": "value",
+              "distance": 121.75,
+              "reason": "too_far"
+            },
+            {
+              "component_id": "R5",
+              "role": "value",
+              "distance": 134.17,
+              "reason": "too_far"
+            },
+            {
+              "component_id": "V1",
+              "role": "value",
+              "distance": 168.58,
+              "reason": "too_far"
+            }
+          ],
+          "assigned_to": "R2",
+          "role": "value",
+          "association": {
+            "component_id": "R2",
+            "role": "value",
+            "parsed": {
+              "label": null,
+              "number": 10.0,
+              "unit": "ohm",
+              "internal": false,
+              "unknown": false,
+              "has_prefix": false,
+              "unit_inferred": false,
+              "confidence": 0.85,
+              "emf_symbol": false,
+              "normalized": "10Ω",
+              "normalizations": []
+            },
+            "text": "10Ω"
+          }
+        },
+        {
+          "text": "Jlooo -",
+          "raw_text": "Jlooo -",
+          "normalized_text": "Jlooo -",
+          "bbox": [
+            158.0,
+            55.0,
+            338.0,
+            127.0
+          ],
+          "polygon": [
+            [
+              158.0,
+              55.0
+            ],
+            [
+              338.0,
+              55.0
+            ],
+            [
+              338.0,
+              127.0
+            ],
+            [
+              158.0,
+              127.0
+            ]
+          ],
+          "confidence": 0.13467716922857406,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "alternatives": [
+            {
+              "text": "Jlooo -",
+              "raw_text": "Jlooo -",
+              "normalized_text": "Jlooo -",
+              "bbox": [
+                158.0,
+                55.0,
+                338.0,
+                127.0
+              ],
+              "polygon": [
+                [
+                  158.0,
+                  55.0
+                ],
+                [
+                  338.0,
+                  55.0
+                ],
+                [
+                  338.0,
+                  127.0
+                ],
+                [
+                  158.0,
+                  127.0
+                ]
+              ],
+              "confidence": 0.13467716922857406,
+              "engine": "easyocr-bn",
+              "source": "ocr",
+              "rotation": 0,
+              "ocr_backend": "hybrid",
+              "parsed": null
+            },
+            {
+              "text": "Jlooo -",
+              "raw_text": "Jlooo -",
+              "normalized_text": "Jlooo -",
+              "bbox": [
+                158.0,
+                55.0,
+                338.0,
+                127.0
+              ],
+              "polygon": [
+                [
+                  158.0,
+                  55.0
+                ],
+                [
+                  338.0,
+                  55.0
+                ],
+                [
+                  338.0,
+                  127.0
+                ],
+                [
+                  158.0,
+                  127.0
+                ]
+              ],
+              "confidence": 0.13467716922857406,
+              "engine": "easyocr-bn",
+              "source": "ocr",
+              "rotation": 0,
+              "ocr_backend": "hybrid",
+              "parsed": null
+            },
+            {
+              "text": "Jlooo -",
+              "raw_text": "Jlooo -",
+              "normalized_text": "Jlooo -",
+              "bbox": [
+                158.0,
+                55.0,
+                338.0,
+                127.0
+              ],
+              "polygon": [
+                [
+                  158.0,
+                  55.0
+                ],
+                [
+                  338.0,
+                  55.0
+                ],
+                [
+                  338.0,
+                  127.0
+                ],
+                [
+                  158.0,
+                  127.0
+                ]
+              ],
+              "confidence": 0.13467716922857406,
+              "engine": "easyocr-bn",
+              "source": "ocr",
+              "rotation": 0,
+              "ocr_backend": "hybrid",
+              "parsed": null
+            },
+            {
+              "text": "Jlooo -",
+              "raw_text": "Jlooo -",
+              "normalized_text": "Jlooo -",
+              "bbox": [
+                158.0,
+                55.0,
+                338.0,
+                127.0
+              ],
+              "polygon": [
+                [
+                  158.0,
+                  55.0
+                ],
+                [
+                  338.0,
+                  55.0
+                ],
+                [
+                  338.0,
+                  127.0
+                ],
+                [
+                  158.0,
+                  127.0
+                ]
+              ],
+              "confidence": 0.13467716922857406,
+              "engine": "easyocr-bn",
+              "source": "ocr",
+              "rotation": 0,
+              "ocr_backend": "hybrid",
+              "parsed": null
+            }
+          ],
+          "provenance": [
+            "easyocr-bn"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": true,
+          "id": "t5",
+          "raw": "Jlooo -",
+          "parsed": null,
+          "assignments": [],
+          "outcome": "ignored",
+          "reason": "not_parseable",
+          "candidates": []
+        },
+        {
+          "text": "G",
+          "raw_text": "G",
+          "normalized_text": "G",
+          "bbox": [
+            199.0,
+            76.0,
+            216.0,
+            94.0
+          ],
+          "polygon": [
+            [
+              199.0,
+              76.0
+            ],
+            [
+              216.0,
+              76.0
+            ],
+            [
+              216.0,
+              94.0
+            ],
+            [
+              199.0,
+              94.0
+            ]
+          ],
+          "confidence": 0.99985,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "180",
+              0.9510995745658875
+            ]
+          ],
+          "alternatives": [
+            {
+              "text": "D",
+              "raw_text": "D",
+              "normalized_text": "D",
+              "bbox": [
+                199.0,
+                76.0,
+                216.0,
+                94.0
+              ],
+              "polygon": [
+                [
+                  199.0,
+                  76.0
+                ],
+                [
+                  216.0,
+                  76.0
+                ],
+                [
+                  216.0,
+                  94.0
+                ],
+                [
+                  199.0,
+                  94.0
+                ]
+              ],
+              "confidence": 0.42499,
+              "engine": "rapidocr",
+              "source": "ocr",
+              "rotation": 180,
+              "ocr_backend": "hybrid",
+              "orientation_method": "explicit_crop_rotation",
+              "classifier_result": [
+                [
+                  "180",
+                  0.9510995745658875
+                ]
+              ],
+              "parsed": null
+            }
+          ],
+          "provenance": [
+            "rapidocr"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": true,
+          "id": "t6",
+          "raw": "G",
+          "parsed": null,
+          "assignments": [],
+          "outcome": "ignored",
+          "reason": "not_parseable",
+          "candidates": []
+        },
+        {
+          "text": " 250'1_  'uungy",
+          "raw_text": " 250'1_  'uungy",
+          "normalized_text": "250'1 'uungy",
+          "bbox": [
+            30.0,
+            86.0,
+            336.0,
+            175.0
+          ],
+          "polygon": [
+            [
+              30.0,
+              86.0
+            ],
+            [
+              336.0,
+              86.0
+            ],
+            [
+              336.0,
+              175.0
+            ],
+            [
+              30.0,
+              175.0
+            ]
+          ],
+          "confidence": 0.029253866352697996,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "alternatives": [],
+          "provenance": [
+            "easyocr-bn"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": true,
+          "id": "t7",
+          "raw": " 250'1_  'uungy",
+          "parsed": null,
+          "assignments": [],
+          "outcome": "ignored",
+          "reason": "not_parseable",
+          "candidates": []
+        },
+        {
+          "text": "2590দ_  'ugg?",
+          "raw_text": "2590দ_  'ugg?",
+          "normalized_text": "2590দ 'ugg?",
+          "bbox": [
+            86.0,
+            94.0,
+            270.0,
+            175.0
+          ],
+          "polygon": [
+            [
+              86.0,
+              94.0
+            ],
+            [
+              270.0,
+              94.0
+            ],
+            [
+              270.0,
+              175.0
+            ],
+            [
+              86.0,
+              175.0
+            ]
+          ],
+          "confidence": 0.07720232334604935,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "alternatives": [
+            {
+              "text": "2590দ_  'ugg?",
+              "raw_text": "2590দ_  'ugg?",
+              "normalized_text": "2590দ 'ugg?",
+              "bbox": [
+                86.0,
+                94.0,
+                270.0,
+                175.0
+              ],
+              "polygon": [
+                [
+                  86.0,
+                  94.0
+                ],
+                [
+                  270.0,
+                  94.0
+                ],
+                [
+                  270.0,
+                  175.0
+                ],
+                [
+                  86.0,
+                  175.0
+                ]
+              ],
+              "confidence": 0.07720232334604935,
+              "engine": "easyocr-bn",
+              "source": "ocr",
+              "rotation": 0,
+              "ocr_backend": "hybrid",
+              "parsed": null
+            },
+            {
+              "text": "2590দ_  'ugg?",
+              "raw_text": "2590দ_  'ugg?",
+              "normalized_text": "2590দ 'ugg?",
+              "bbox": [
+                86.0,
+                94.0,
+                270.0,
+                175.0
+              ],
+              "polygon": [
+                [
+                  86.0,
+                  94.0
+                ],
+                [
+                  270.0,
+                  94.0
+                ],
+                [
+                  270.0,
+                  175.0
+                ],
+                [
+                  86.0,
+                  175.0
+                ]
+              ],
+              "confidence": 0.07720232334604935,
+              "engine": "easyocr-bn",
+              "source": "ocr",
+              "rotation": 0,
+              "ocr_backend": "hybrid",
+              "parsed": null
+            },
+            {
+              "text": "2590দ_  'ugg?",
+              "raw_text": "2590দ_  'ugg?",
+              "normalized_text": "2590দ 'ugg?",
+              "bbox": [
+                86.0,
+                94.0,
+                270.0,
+                175.0
+              ],
+              "polygon": [
+                [
+                  86.0,
+                  94.0
+                ],
+                [
+                  270.0,
+                  94.0
+                ],
+                [
+                  270.0,
+                  175.0
+                ],
+                [
+                  86.0,
+                  175.0
+                ]
+              ],
+              "confidence": 0.07720232334604935,
+              "engine": "easyocr-bn",
+              "source": "ocr",
+              "rotation": 0,
+              "ocr_backend": "hybrid",
+              "parsed": null
+            },
+            {
+              "text": "2590দ_  'ugg?",
+              "raw_text": "2590দ_  'ugg?",
+              "normalized_text": "2590দ 'ugg?",
+              "bbox": [
+                86.0,
+                94.0,
+                270.0,
+                175.0
+              ],
+              "polygon": [
+                [
+                  86.0,
+                  94.0
+                ],
+                [
+                  270.0,
+                  94.0
+                ],
+                [
+                  270.0,
+                  175.0
+                ],
+                [
+                  86.0,
+                  175.0
+                ]
+              ],
+              "confidence": 0.07720232334604935,
+              "engine": "easyocr-bn",
+              "source": "ocr",
+              "rotation": 0,
+              "ocr_backend": "hybrid",
+              "parsed": null
+            }
+          ],
+          "provenance": [
+            "easyocr-bn"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": true,
+          "id": "t8",
+          "raw": "2590দ_  'ugg?",
+          "parsed": null,
+          "assignments": [],
+          "outcome": "ignored",
+          "reason": "not_parseable",
+          "candidates": []
+        },
+        {
+          "text": "100Ω",
+          "raw_text": "100Ω",
+          "normalized_text": "100Ω",
+          "bbox": [
+            182.0,
+            103.0,
+            231.0,
+            126.0
+          ],
+          "polygon": [
+            [
+              182.0,
+              103.0
+            ],
+            [
+              231.0,
+              103.0
+            ],
+            [
+              231.0,
+              126.0
+            ],
+            [
+              182.0,
+              126.0
+            ]
+          ],
+          "confidence": 0.99978,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.8860270380973816
+            ]
+          ],
+          "alternatives": [],
+          "provenance": [
+            "rapidocr"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": false,
+          "id": "t9",
+          "raw": "100Ω",
+          "parsed": {
+            "label": null,
+            "number": 100.0,
+            "unit": "ohm",
+            "internal": false,
+            "unknown": false,
+            "has_prefix": false,
+            "unit_inferred": false,
+            "confidence": 0.85,
+            "emf_symbol": false,
+            "normalized": "100Ω",
+            "normalizations": []
+          },
+          "assignments": [
+            {
+              "component_id": "R4",
+              "role": "value",
+              "parsed": {
+                "label": null,
+                "number": 100.0,
+                "unit": "ohm",
+                "internal": false,
+                "unknown": false,
+                "has_prefix": false,
+                "unit_inferred": false,
+                "confidence": 0.85,
+                "emf_symbol": false,
+                "normalized": "100Ω",
+                "normalizations": []
+              }
+            }
+          ],
+          "outcome": "assigned",
+          "reason": "assigned",
+          "candidates": [
+            {
+              "component_id": "R1",
+              "role": "value",
+              "distance": 46.72,
+              "reason": "closer_to_other_component"
+            },
+            {
+              "component_id": "R2",
+              "role": "value",
+              "distance": 65.73,
+              "reason": "closer_to_other_component"
+            },
+            {
+              "component_id": "G1",
+              "role": "value",
+              "distance": 17.33,
+              "reason": "closer_to_other_component"
+            },
+            {
+              "component_id": "R3",
+              "role": "value",
+              "distance": 47.12,
+              "reason": "closer_to_other_component"
+            },
+            {
+              "component_id": "R4",
+              "role": "value",
+              "distance": 1.5,
+              "reason": "eligible",
+              "score": 1.711
+            },
+            {
+              "component_id": "R5",
+              "role": "value",
+              "distance": 11.52,
+              "reason": "closer_to_other_component"
+            },
+            {
+              "component_id": "V1",
+              "role": "value",
+              "distance": 91.29,
+              "reason": "too_far"
+            }
+          ],
+          "assigned_to": "R4",
+          "role": "value",
+          "association": {
+            "component_id": "R4",
+            "role": "value",
+            "parsed": {
+              "label": null,
+              "number": 100.0,
+              "unit": "ohm",
+              "internal": false,
+              "unknown": false,
+              "has_prefix": false,
+              "unit_inferred": false,
+              "confidence": 0.85,
+              "emf_symbol": false,
+              "normalized": "100Ω",
+              "normalizations": []
+            },
+            "text": "100Ω"
+          }
+        },
+        {
+          "text": "25Ω",
+          "raw_text": "25Ω",
+          "normalized_text": "25Ω",
+          "bbox": [
+            91.0,
+            128.0,
+            135.0,
+            150.0
+          ],
+          "polygon": [
+            [
+              91.0,
+              128.0
+            ],
+            [
+              135.0,
+              128.0
+            ],
+            [
+              135.0,
+              150.0
+            ],
+            [
+              91.0,
+              150.0
+            ]
+          ],
+          "confidence": 0.99999,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.9998668432235718
+            ]
+          ],
+          "alternatives": [
+            {
+              "text": "25 9",
+              "raw_text": "25 9",
+              "normalized_text": "25 9",
+              "bbox": [
+                86.0,
+                126.0,
+                140.0,
+                152.0
+              ],
+              "polygon": [
+                [
+                  86.0,
+                  126.0
+                ],
+                [
+                  140.0,
+                  126.0
+                ],
+                [
+                  140.0,
+                  152.0
+                ],
+                [
+                  86.0,
+                  152.0
+                ]
+              ],
+              "confidence": 0.7551132440567017,
+              "engine": "easyocr-bn",
+              "source": "ocr",
+              "rotation": 0,
+              "ocr_backend": "hybrid",
+              "parsed": null
+            }
+          ],
+          "provenance": [
+            "rapidocr",
+            "easyocr-bn"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": false,
+          "id": "t10",
+          "raw": "25Ω",
+          "parsed": {
+            "label": null,
+            "number": 25.0,
+            "unit": "ohm",
+            "internal": false,
+            "unknown": false,
+            "has_prefix": false,
+            "unit_inferred": false,
+            "confidence": 0.85,
+            "emf_symbol": false,
+            "normalized": "25Ω",
+            "normalizations": []
+          },
+          "assignments": [
+            {
+              "component_id": "R3",
+              "role": "value",
+              "parsed": {
+                "label": null,
+                "number": 25.0,
+                "unit": "ohm",
+                "internal": false,
+                "unknown": false,
+                "has_prefix": false,
+                "unit_inferred": false,
+                "confidence": 0.85,
+                "emf_symbol": false,
+                "normalized": "25Ω",
+                "normalizations": []
+              }
+            }
+          ],
+          "outcome": "assigned",
+          "reason": "assigned",
+          "candidates": [
+            {
+              "component_id": "R1",
+              "role": "value",
+              "distance": 116.52,
+              "reason": "too_far"
+            },
+            {
+              "component_id": "R2",
+              "role": "value",
+              "distance": 68.56,
+              "reason": "closer_to_other_component"
+            },
+            {
+              "component_id": "G1",
+              "role": "value",
+              "distance": 67.42,
+              "reason": "closer_to_other_component"
+            },
+            {
+              "component_id": "R3",
+              "role": "value",
+              "distance": 9.0,
+              "reason": "eligible",
+              "score": 10.972
+            },
+            {
+              "component_id": "R4",
+              "role": "value",
+              "distance": 95.0,
+              "reason": "closer_to_other_component"
+            },
+            {
+              "component_id": "R5",
+              "role": "value",
+              "distance": 104.0,
+              "reason": "closer_to_other_component"
+            },
+            {
+              "component_id": "V1",
+              "role": "value",
+              "distance": 78.78,
+              "reason": "too_far"
+            }
+          ],
+          "assigned_to": "R3",
+          "role": "value",
+          "association": {
+            "component_id": "R3",
+            "role": "value",
+            "parsed": {
+              "label": null,
+              "number": 25.0,
+              "unit": "ohm",
+              "internal": false,
+              "unknown": false,
+              "has_prefix": false,
+              "unit_inferred": false,
+              "confidence": 0.85,
+              "emf_symbol": false,
+              "normalized": "25Ω",
+              "normalizations": []
+            },
+            "text": "25Ω"
+          }
+        },
+        {
+          "text": "X",
+          "raw_text": "X",
+          "normalized_text": "X",
+          "bbox": [
+            247.0,
+            139.0,
+            263.0,
+            155.0
+          ],
+          "polygon": [
+            [
+              247.0,
+              139.0
+            ],
+            [
+              263.0,
+              139.0
+            ],
+            [
+              263.0,
+              155.0
+            ],
+            [
+              247.0,
+              155.0
+            ]
+          ],
+          "confidence": 0.92976,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 180,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.8364912867546082
+            ]
+          ],
+          "alternatives": [
+            {
+              "text": "X",
+              "raw_text": "X",
+              "normalized_text": "X",
+              "bbox": [
+                247.0,
+                139.0,
+                263.0,
+                155.0
+              ],
+              "polygon": [
+                [
+                  247.0,
+                  139.0
+                ],
+                [
+                  263.0,
+                  139.0
+                ],
+                [
+                  263.0,
+                  155.0
+                ],
+                [
+                  247.0,
+                  155.0
+                ]
+              ],
+              "confidence": 0.89992,
+              "engine": "rapidocr",
+              "source": "ocr",
+              "rotation": 0,
+              "ocr_backend": "hybrid",
+              "orientation_method": "explicit_crop_rotation",
+              "classifier_result": [
+                [
+                  "0",
+                  0.8364912867546082
+                ]
+              ],
+              "parsed": null
+            }
+          ],
+          "provenance": [
+            "rapidocr"
+          ],
+          "ocr_conflict": false,
+          "wire_overlap": true,
+          "id": "t11",
+          "raw": "X",
+          "parsed": null,
+          "assignments": [],
+          "outcome": "ignored",
+          "reason": "not_parseable",
+          "candidates": []
+        }
+      ],
+      "trace": {
+        "alternative_threshold": false,
+        "repair": false,
+        "terminals_snapped": 14,
+        "terminals_floating": 0,
+        "off_axis_snaps": 0,
+        "gaps_bridged": 0,
+        "stroke_width": 1.0,
+        "ghosts": []
+      },
+      "ocr_backend": "hybrid",
+      "stages": [
+        {
+          "stage": "rapidocr",
+          "status": "ready",
+          "readings": 8,
+          "seconds": 1.0310000000026776
+        },
+        {
+          "stage": "easyocr-bn",
+          "status": "ready",
+          "readings": 18,
+          "seconds": 22.796999999991385
+        }
+      ],
+      "engine_readings": [
+        {
+          "text": "10Ω",
+          "raw_text": "10Ω",
+          "normalized_text": "10Ω",
+          "bbox": [
+            87.0,
+            30.0,
+            129.0,
+            52.0
+          ],
+          "polygon": [
+            [
+              87.0,
+              30.0
+            ],
+            [
+              129.0,
+              32.0
+            ],
+            [
+              129.0,
+              52.0
+            ],
+            [
+              87.0,
+              51.0
+            ]
+          ],
+          "confidence": 0.99992,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.9709234833717346
+            ]
+          ]
+        },
+        {
+          "text": "20Ω",
+          "raw_text": "20Ω",
+          "normalized_text": "20Ω",
+          "bbox": [
+            232.0,
+            28.0,
+            276.0,
+            49.0
+          ],
+          "polygon": [
+            [
+              232.0,
+              28.0
+            ],
+            [
+              276.0,
+              28.0
+            ],
+            [
+              276.0,
+              49.0
+            ],
+            [
+              232.0,
+              49.0
+            ]
+          ],
+          "confidence": 0.99995,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.9746939539909363
+            ]
+          ]
+        },
+        {
+          "text": "D",
+          "raw_text": "D",
+          "normalized_text": "D",
+          "bbox": [
+            199.0,
+            76.0,
+            216.0,
+            94.0
+          ],
+          "polygon": [
+            [
+              199.0,
+              76.0
+            ],
+            [
+              216.0,
+              76.0
+            ],
+            [
+              216.0,
+              94.0
+            ],
+            [
+              199.0,
+              94.0
+            ]
+          ],
+          "confidence": 0.42499,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 180,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "180",
+              0.9510995745658875
+            ]
+          ]
+        },
+        {
+          "text": "G",
+          "raw_text": "G",
+          "normalized_text": "G",
+          "bbox": [
+            199.0,
+            76.0,
+            216.0,
+            94.0
+          ],
+          "polygon": [
+            [
+              199.0,
+              76.0
+            ],
+            [
+              216.0,
+              76.0
+            ],
+            [
+              216.0,
+              94.0
+            ],
+            [
+              199.0,
+              94.0
+            ]
+          ],
+          "confidence": 0.99985,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "180",
+              0.9510995745658875
+            ]
+          ]
+        },
+        {
+          "text": "100Ω",
+          "raw_text": "100Ω",
+          "normalized_text": "100Ω",
+          "bbox": [
+            182.0,
+            103.0,
+            231.0,
+            126.0
+          ],
+          "polygon": [
+            [
+              182.0,
+              103.0
+            ],
+            [
+              231.0,
+              103.0
+            ],
+            [
+              231.0,
+              126.0
+            ],
+            [
+              182.0,
+              126.0
+            ]
+          ],
+          "confidence": 0.99978,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.8860270380973816
+            ]
+          ]
+        },
+        {
+          "text": "25Ω",
+          "raw_text": "25Ω",
+          "normalized_text": "25Ω",
+          "bbox": [
+            91.0,
+            128.0,
+            135.0,
+            150.0
+          ],
+          "polygon": [
+            [
+              91.0,
+              128.0
+            ],
+            [
+              135.0,
+              128.0
+            ],
+            [
+              135.0,
+              150.0
+            ],
+            [
+              91.0,
+              150.0
+            ]
+          ],
+          "confidence": 0.99999,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.9998668432235718
+            ]
+          ]
+        },
+        {
+          "text": "X",
+          "raw_text": "X",
+          "normalized_text": "X",
+          "bbox": [
+            247.0,
+            139.0,
+            263.0,
+            155.0
+          ],
+          "polygon": [
+            [
+              247.0,
+              139.0
+            ],
+            [
+              263.0,
+              139.0
+            ],
+            [
+              263.0,
+              155.0
+            ],
+            [
+              247.0,
+              155.0
+            ]
+          ],
+          "confidence": 0.89992,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.8364912867546082
+            ]
+          ]
+        },
+        {
+          "text": "X",
+          "raw_text": "X",
+          "normalized_text": "X",
+          "bbox": [
+            247.0,
+            139.0,
+            263.0,
+            155.0
+          ],
+          "polygon": [
+            [
+              247.0,
+              139.0
+            ],
+            [
+              263.0,
+              139.0
+            ],
+            [
+              263.0,
+              155.0
+            ],
+            [
+              247.0,
+              155.0
+            ]
+          ],
+          "confidence": 0.92976,
+          "engine": "rapidocr",
+          "source": "ocr",
+          "rotation": 180,
+          "ocr_backend": "hybrid",
+          "orientation_method": "explicit_crop_rotation",
+          "classifier_result": [
+            [
+              "0",
+              0.8364912867546082
+            ]
+          ]
+        },
+        {
+          "text": "108_~ ^ দূ2\"8",
+          "raw_text": "108_~ ^ দূ2\"8",
+          "normalized_text": "108~ ^ দূ2\"8",
+          "bbox": [
+            82.0,
+            0.0,
+            282.0,
+            77.0
+          ],
+          "polygon": [
+            [
+              82.0,
+              0.0
+            ],
+            [
+              282.0,
+              0.0
+            ],
+            [
+              282.0,
+              77.0
+            ],
+            [
+              82.0,
+              77.0
+            ]
+          ],
+          "confidence": 0.06386056322928434,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "Jlooo -",
+          "raw_text": "Jlooo -",
+          "normalized_text": "Jlooo -",
+          "bbox": [
+            158.0,
+            55.0,
+            338.0,
+            127.0
+          ],
+          "polygon": [
+            [
+              158.0,
+              55.0
+            ],
+            [
+              338.0,
+              55.0
+            ],
+            [
+              338.0,
+              127.0
+            ],
+            [
+              158.0,
+              127.0
+            ]
+          ],
+          "confidence": 0.13467716922857406,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "2590দ_  'ugg?",
+          "raw_text": "2590দ_  'ugg?",
+          "normalized_text": "2590দ 'ugg?",
+          "bbox": [
+            86.0,
+            94.0,
+            270.0,
+            175.0
+          ],
+          "polygon": [
+            [
+              86.0,
+              94.0
+            ],
+            [
+              270.0,
+              94.0
+            ],
+            [
+              270.0,
+              175.0
+            ],
+            [
+              86.0,
+              175.0
+            ]
+          ],
+          "confidence": 0.07720232334604935,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "108_~ ^ দূ2\"8",
+          "raw_text": "108_~ ^ দূ2\"8",
+          "normalized_text": "108~ ^ দূ2\"8",
+          "bbox": [
+            82.0,
+            0.0,
+            282.0,
+            77.0
+          ],
+          "polygon": [
+            [
+              82.0,
+              0.0
+            ],
+            [
+              282.0,
+              0.0
+            ],
+            [
+              282.0,
+              77.0
+            ],
+            [
+              82.0,
+              77.0
+            ]
+          ],
+          "confidence": 0.06386056322928434,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "Jlooo -",
+          "raw_text": "Jlooo -",
+          "normalized_text": "Jlooo -",
+          "bbox": [
+            158.0,
+            55.0,
+            338.0,
+            127.0
+          ],
+          "polygon": [
+            [
+              158.0,
+              55.0
+            ],
+            [
+              338.0,
+              55.0
+            ],
+            [
+              338.0,
+              127.0
+            ],
+            [
+              158.0,
+              127.0
+            ]
+          ],
+          "confidence": 0.13467716922857406,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "2590দ_  'ugg?",
+          "raw_text": "2590দ_  'ugg?",
+          "normalized_text": "2590দ 'ugg?",
+          "bbox": [
+            86.0,
+            94.0,
+            270.0,
+            175.0
+          ],
+          "polygon": [
+            [
+              86.0,
+              94.0
+            ],
+            [
+              270.0,
+              94.0
+            ],
+            [
+              270.0,
+              175.0
+            ],
+            [
+              86.0,
+              175.0
+            ]
+          ],
+          "confidence": 0.07720232334604935,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "108_~ ^ দূ2\"8",
+          "raw_text": "108_~ ^ দূ2\"8",
+          "normalized_text": "108~ ^ দূ2\"8",
+          "bbox": [
+            82.0,
+            0.0,
+            282.0,
+            77.0
+          ],
+          "polygon": [
+            [
+              82.0,
+              0.0
+            ],
+            [
+              282.0,
+              0.0
+            ],
+            [
+              282.0,
+              77.0
+            ],
+            [
+              82.0,
+              77.0
+            ]
+          ],
+          "confidence": 0.06386056322928434,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "Jlooo -",
+          "raw_text": "Jlooo -",
+          "normalized_text": "Jlooo -",
+          "bbox": [
+            158.0,
+            55.0,
+            338.0,
+            127.0
+          ],
+          "polygon": [
+            [
+              158.0,
+              55.0
+            ],
+            [
+              338.0,
+              55.0
+            ],
+            [
+              338.0,
+              127.0
+            ],
+            [
+              158.0,
+              127.0
+            ]
+          ],
+          "confidence": 0.13467716922857406,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "2590দ_  'ugg?",
+          "raw_text": "2590দ_  'ugg?",
+          "normalized_text": "2590দ 'ugg?",
+          "bbox": [
+            86.0,
+            94.0,
+            270.0,
+            175.0
+          ],
+          "polygon": [
+            [
+              86.0,
+              94.0
+            ],
+            [
+              270.0,
+              94.0
+            ],
+            [
+              270.0,
+              175.0
+            ],
+            [
+              86.0,
+              175.0
+            ]
+          ],
+          "confidence": 0.07720232334604935,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "108_~ ^ দূ2\"8",
+          "raw_text": "108_~ ^ দূ2\"8",
+          "normalized_text": "108~ ^ দূ2\"8",
+          "bbox": [
+            82.0,
+            0.0,
+            282.0,
+            77.0
+          ],
+          "polygon": [
+            [
+              82.0,
+              0.0
+            ],
+            [
+              282.0,
+              0.0
+            ],
+            [
+              282.0,
+              77.0
+            ],
+            [
+              82.0,
+              77.0
+            ]
+          ],
+          "confidence": 0.06386056322928434,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "Jlooo -",
+          "raw_text": "Jlooo -",
+          "normalized_text": "Jlooo -",
+          "bbox": [
+            158.0,
+            55.0,
+            338.0,
+            127.0
+          ],
+          "polygon": [
+            [
+              158.0,
+              55.0
+            ],
+            [
+              338.0,
+              55.0
+            ],
+            [
+              338.0,
+              127.0
+            ],
+            [
+              158.0,
+              127.0
+            ]
+          ],
+          "confidence": 0.13467716922857406,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "2590দ_  'ugg?",
+          "raw_text": "2590দ_  'ugg?",
+          "normalized_text": "2590দ 'ugg?",
+          "bbox": [
+            86.0,
+            94.0,
+            270.0,
+            175.0
+          ],
+          "polygon": [
+            [
+              86.0,
+              94.0
+            ],
+            [
+              270.0,
+              94.0
+            ],
+            [
+              270.0,
+              175.0
+            ],
+            [
+              86.0,
+              175.0
+            ]
+          ],
+          "confidence": 0.07720232334604935,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "_^7 20 9",
+          "raw_text": "_^7 20 9",
+          "normalized_text": "^7 20 9",
+          "bbox": [
+            141.0,
+            8.0,
+            282.0,
+            51.0
+          ],
+          "polygon": [
+            [
+              141.0,
+              8.0
+            ],
+            [
+              282.0,
+              8.0
+            ],
+            [
+              282.0,
+              51.0
+            ],
+            [
+              141.0,
+              51.0
+            ]
+          ],
+          "confidence": 0.10740020021123066,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "10 9",
+          "raw_text": "10 9",
+          "normalized_text": "10 9",
+          "bbox": [
+            82.0,
+            29.0,
+            128.0,
+            54.0
+          ],
+          "polygon": [
+            [
+              82.0,
+              29.0
+            ],
+            [
+              128.0,
+              29.0
+            ],
+            [
+              128.0,
+              54.0
+            ],
+            [
+              82.0,
+              54.0
+            ]
+          ],
+          "confidence": 0.6481099154937873,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "Jlooo -",
+          "raw_text": "Jlooo -",
+          "normalized_text": "Jlooo -",
+          "bbox": [
+            158.0,
+            55.0,
+            338.0,
+            127.0
+          ],
+          "polygon": [
+            [
+              158.0,
+              55.0
+            ],
+            [
+              338.0,
+              55.0
+            ],
+            [
+              338.0,
+              127.0
+            ],
+            [
+              158.0,
+              127.0
+            ]
+          ],
+          "confidence": 0.13467716922857406,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "2590দ_  'ugg?",
+          "raw_text": "2590দ_  'ugg?",
+          "normalized_text": "2590দ 'ugg?",
+          "bbox": [
+            86.0,
+            94.0,
+            270.0,
+            175.0
+          ],
+          "polygon": [
+            [
+              86.0,
+              94.0
+            ],
+            [
+              270.0,
+              94.0
+            ],
+            [
+              270.0,
+              175.0
+            ],
+            [
+              86.0,
+              175.0
+            ]
+          ],
+          "confidence": 0.07720232334604935,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": " 250'1_  'uungy",
+          "raw_text": " 250'1_  'uungy",
+          "normalized_text": "250'1 'uungy",
+          "bbox": [
+            30.0,
+            86.0,
+            336.0,
+            175.0
+          ],
+          "polygon": [
+            [
+              30.0,
+              86.0
+            ],
+            [
+              336.0,
+              86.0
+            ],
+            [
+              336.0,
+              175.0
+            ],
+            [
+              30.0,
+              175.0
+            ]
+          ],
+          "confidence": 0.029253866352697996,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        },
+        {
+          "text": "25 9",
+          "raw_text": "25 9",
+          "normalized_text": "25 9",
+          "bbox": [
+            86.0,
+            126.0,
+            140.0,
+            152.0
+          ],
+          "polygon": [
+            [
+              86.0,
+              126.0
+            ],
+            [
+              140.0,
+              126.0
+            ],
+            [
+              140.0,
+              152.0
+            ],
+            [
+              86.0,
+              152.0
+            ]
+          ],
+          "confidence": 0.7551132440567017,
+          "engine": "easyocr-bn",
+          "source": "ocr",
+          "rotation": 0,
+          "ocr_backend": "hybrid"
+        }
+      ]
+    },
+    "style_estimate": {
+      "style": "printed",
+      "confidence": 0.55,
+      "method": "untrained_image_statistics",
+      "features": {
+        "stroke_width_cv": 0.08534767478704453,
+        "line_straightness": 0.5870967741935483,
+        "background_texture": 8.112451636701545
+      },
+      "effective_style": "printed",
+      "override": true
+    },
+    "domain": "circuit"
+  }
+}

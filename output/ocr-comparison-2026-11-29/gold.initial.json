@@ -1,0 +1,1715 @@
+{
+  "scope": "Primary figure numeric values and units only. Human visual transcription; no OCR-derived gold.",
+  "cases": [
+    {
+      "file": "Screenshot 2026-11-27 014317 - Copy.png",
+      "group": "supplied",
+      "crop": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "targets": [
+        {
+          "text": "4Ω",
+          "bbox": [
+            58,
+            7,
+            87,
+            24
+          ],
+          "id": "01.1"
+        },
+        {
+          "text": "1Ω",
+          "bbox": [
+            135,
+            7,
+            166,
+            24
+          ],
+          "id": "01.2"
+        },
+        {
+          "text": "5Ω",
+          "bbox": [
+            126,
+            55,
+            154,
+            74
+          ],
+          "id": "01.3"
+        },
+        {
+          "text": "12V",
+          "bbox": [
+            47,
+            78,
+            83,
+            98
+          ],
+          "id": "01.4"
+        },
+        {
+          "text": "8V",
+          "bbox": [
+            198,
+            78,
+            232,
+            98
+          ],
+          "id": "01.5"
+        },
+        {
+          "text": "3Ω",
+          "bbox": [
+            60,
+            133,
+            91,
+            152
+          ],
+          "id": "01.6"
+        },
+        {
+          "text": "2Ω",
+          "bbox": [
+            137,
+            133,
+            168,
+            152
+          ],
+          "id": "01.7"
+        },
+        {
+          "text": "6Ω",
+          "bbox": [
+            0,
+            78,
+            23,
+            98
+          ],
+          "id": "01.8"
+        }
+      ],
+      "id": "01",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\Screenshot 2026-11-27 014317 - Copy.png",
+      "sha256": "854f62db586232d0973aed536e6f13790b331d84060afe7f9795a1085e1f15d5",
+      "source_size": [
+        259,
+        195
+      ],
+      "crop_pixels": [
+        0,
+        0,
+        259,
+        195
+      ],
+      "input_size": [
+        259,
+        195
+      ],
+      "input_file": "inputs/01.png"
+    },
+    {
+      "file": "Screenshot 2026-11-27 014121.png",
+      "group": "supplied",
+      "crop": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "targets": [
+        {
+          "text": "4Ω",
+          "bbox": [
+            156,
+            3,
+            207,
+            23
+          ],
+          "id": "02.1"
+        },
+        {
+          "text": "3Ω",
+          "bbox": [
+            262,
+            3,
+            313,
+            23
+          ],
+          "id": "02.2"
+        },
+        {
+          "text": "2Ω",
+          "bbox": [
+            24,
+            62,
+            102,
+            88
+          ],
+          "id": "02.3"
+        },
+        {
+          "text": "9Ω",
+          "bbox": [
+            331,
+            62,
+            394,
+            88
+          ],
+          "id": "02.4"
+        },
+        {
+          "text": "24V",
+          "bbox": [
+            217,
+            62,
+            296,
+            88
+          ],
+          "id": "02.5"
+        }
+      ],
+      "id": "02",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\Screenshot 2026-11-27 014121.png",
+      "sha256": "3fb63a8a7f164626880ad961092dadc1a3fb188a2dcef4d373476ff3eaaa65c1",
+      "source_size": [
+        394,
+        129
+      ],
+      "crop_pixels": [
+        0,
+        0,
+        394,
+        129
+      ],
+      "input_size": [
+        394,
+        129
+      ],
+      "input_file": "inputs/02.png"
+    },
+    {
+      "file": "photo_100_2026-11-27_01-48-04.jpg",
+      "group": "supplied",
+      "crop": [
+        0.14,
+        0.355,
+        0.88,
+        0.75
+      ],
+      "targets": [
+        {
+          "text": "5Ω",
+          "bbox": [
+            479,
+            27,
+            710,
+            91
+          ],
+          "id": "03.1"
+        },
+        {
+          "text": "15Ω",
+          "bbox": [
+            451,
+            303,
+            719,
+            372
+          ],
+          "id": "03.2"
+        },
+        {
+          "text": "10Ω",
+          "bbox": [
+            451,
+            470,
+            719,
+            539
+          ],
+          "id": "03.3"
+        },
+        {
+          "text": "5Ω",
+          "bbox": [
+            454,
+            623,
+            723,
+            692
+          ],
+          "id": "03.4"
+        },
+        {
+          "text": "10Ω",
+          "bbox": [
+            834,
+            335,
+            1084,
+            407
+          ],
+          "id": "03.5"
+        }
+      ],
+      "id": "03",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\photo_100_2026-11-27_01-48-04.jpg",
+      "sha256": "6ee36c185e6e6079f787ee89b39f1aa0d40535ce137e6e597b22e399ce973454",
+      "source_size": [
+        1919,
+        2560
+      ],
+      "crop_pixels": [
+        269,
+        909,
+        1689,
+        1920
+      ],
+      "input_size": [
+        1420,
+        1011
+      ],
+      "input_file": "inputs/03.png"
+    },
+    {
+      "file": "photo_99_2026-11-27_01-48-04.jpg",
+      "group": "supplied",
+      "crop": [
+        0.07,
+        0.485,
+        0.81,
+        0.84
+      ],
+      "targets": [
+        {
+          "text": "40Ω",
+          "bbox": [
+            405,
+            15,
+            668,
+            87
+          ],
+          "id": "04.1"
+        },
+        {
+          "text": "4Ω",
+          "bbox": [
+            781,
+            12,
+            1045,
+            84
+          ],
+          "id": "04.2"
+        },
+        {
+          "text": "16Ω",
+          "bbox": [
+            339,
+            427,
+            602,
+            499
+          ],
+          "id": "04.3"
+        },
+        {
+          "text": "15Ω",
+          "bbox": [
+            809,
+            366,
+            1073,
+            437
+          ],
+          "id": "04.4"
+        },
+        {
+          "text": "10Ω",
+          "bbox": [
+            809,
+            624,
+            1073,
+            696
+          ],
+          "id": "04.5"
+        },
+        {
+          "text": "1Ω",
+          "bbox": [
+            501,
+            714,
+            727,
+            786
+          ],
+          "id": "04.6"
+        },
+        {
+          "text": "9V",
+          "bbox": [
+            508,
+            798,
+            734,
+            870
+          ],
+          "id": "04.7"
+        }
+      ],
+      "id": "04",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\photo_99_2026-11-27_01-48-04.jpg",
+      "sha256": "8feb0425e33116b005c8761cdf9f6e9398ed7995ba66ddf4342ef66ac648cd64",
+      "source_size": [
+        1883,
+        2560
+      ],
+      "crop_pixels": [
+        132,
+        1242,
+        1525,
+        2150
+      ],
+      "input_size": [
+        1393,
+        908
+      ],
+      "input_file": "inputs/04.png"
+    },
+    {
+      "file": "photo_98_2026-11-27_01-48-04.jpg",
+      "group": "supplied",
+      "crop": [
+        0.19,
+        0.312,
+        0.69,
+        0.529
+      ],
+      "targets": [
+        {
+          "text": "10A",
+          "bbox": [
+            124,
+            23,
+            279,
+            84
+          ],
+          "id": "05.1"
+        },
+        {
+          "text": "5Ω",
+          "bbox": [
+            313,
+            10,
+            450,
+            71
+          ],
+          "id": "05.2"
+        },
+        {
+          "text": "3Ω",
+          "bbox": [
+            568,
+            23,
+            704,
+            84
+          ],
+          "id": "05.3"
+        },
+        {
+          "text": "6Ω",
+          "bbox": [
+            335,
+            189,
+            453,
+            256
+          ],
+          "id": "05.4"
+        },
+        {
+          "text": "6Ω",
+          "bbox": [
+            776,
+            256,
+            904,
+            322
+          ],
+          "id": "05.5"
+        },
+        {
+          "text": "5Ω",
+          "bbox": [
+            245,
+            471,
+            373,
+            537
+          ],
+          "id": "05.6"
+        },
+        {
+          "text": "9Ω",
+          "bbox": [
+            564,
+            478,
+            691,
+            545
+          ],
+          "id": "05.7"
+        }
+      ],
+      "id": "05",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\photo_98_2026-11-27_01-48-04.jpg",
+      "sha256": "e6963105d2882f68a3f1946dbc66c280882c2ee2b35bae65a742aec8275075b6",
+      "source_size": [
+        1819,
+        2560
+      ],
+      "crop_pixels": [
+        346,
+        799,
+        1255,
+        1354
+      ],
+      "input_size": [
+        909,
+        555
+      ],
+      "input_file": "inputs/05.png"
+    },
+    {
+      "file": "photo_97_2026-11-27_01-48-04.jpg",
+      "group": "supplied",
+      "crop": [
+        0.25,
+        0.322,
+        0.6,
+        0.55
+      ],
+      "targets": [
+        {
+          "text": "8Ω",
+          "bbox": [
+            65,
+            62,
+            186,
+            164
+          ],
+          "id": "06.1"
+        },
+        {
+          "text": "16Ω",
+          "bbox": [
+            284,
+            77,
+            406,
+            180
+          ],
+          "id": "06.2"
+        },
+        {
+          "text": "24Ω",
+          "bbox": [
+            61,
+            284,
+            182,
+            387
+          ],
+          "id": "06.3"
+        },
+        {
+          "text": "32Ω",
+          "bbox": [
+            283,
+            292,
+            404,
+            395
+          ],
+          "id": "06.4"
+        },
+        {
+          "text": "0.5Ω",
+          "bbox": [
+            210,
+            395,
+            399,
+            461
+          ],
+          "id": "06.5"
+        },
+        {
+          "text": "12V",
+          "bbox": [
+            182,
+            510,
+            371,
+            576
+          ],
+          "id": "06.6"
+        }
+      ],
+      "id": "06",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\photo_97_2026-11-27_01-48-04.jpg",
+      "sha256": "d6600def82045878ba0e9b30d88ce636ff67c64fe957ebc0789386f31072e7cb",
+      "source_size": [
+        1348,
+        2560
+      ],
+      "crop_pixels": [
+        337,
+        824,
+        809,
+        1408
+      ],
+      "input_size": [
+        472,
+        584
+      ],
+      "input_file": "inputs/06.png"
+    },
+    {
+      "file": "photo_96_2026-11-27_01-48-04.jpg",
+      "group": "supplied",
+      "crop": [
+        0.21,
+        0.43,
+        0.77,
+        0.715
+      ],
+      "targets": [
+        {
+          "text": "10Ω",
+          "bbox": [
+            161,
+            61,
+            334,
+            128
+          ],
+          "id": "07.1"
+        },
+        {
+          "text": "20Ω",
+          "bbox": [
+            501,
+            61,
+            674,
+            128
+          ],
+          "id": "07.2"
+        },
+        {
+          "text": "30Ω",
+          "bbox": [
+            800,
+            10,
+            973,
+            77
+          ],
+          "id": "07.3"
+        },
+        {
+          "text": "30Ω",
+          "bbox": [
+            791,
+            251,
+            963,
+            317
+          ],
+          "id": "07.4"
+        },
+        {
+          "text": "15V",
+          "bbox": [
+            393,
+            656,
+            662,
+            726
+          ],
+          "id": "07.5"
+        }
+      ],
+      "id": "07",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\photo_96_2026-11-27_01-48-04.jpg",
+      "sha256": "3f90d357b2623c652f4ee3d33467507019e3a902c5555f9383a19d698cbb24b7",
+      "source_size": [
+        1919,
+        2560
+      ],
+      "crop_pixels": [
+        403,
+        1101,
+        1478,
+        1830
+      ],
+      "input_size": [
+        1075,
+        729
+      ],
+      "input_file": "inputs/07.png"
+    },
+    {
+      "file": "photo_95_2026-11-27_01-48-04.jpg",
+      "group": "supplied",
+      "crop": [
+        0.34,
+        0.322,
+        0.86,
+        0.54
+      ],
+      "targets": [
+        {
+          "text": "10Ω",
+          "bbox": [
+            165,
+            7,
+            413,
+            76
+          ],
+          "id": "08.1"
+        },
+        {
+          "text": "20Ω",
+          "bbox": [
+            167,
+            130,
+            414,
+            199
+          ],
+          "id": "08.2"
+        },
+        {
+          "text": "30Ω",
+          "bbox": [
+            490,
+            66,
+            738,
+            135
+          ],
+          "id": "08.3"
+        },
+        {
+          "text": "2V",
+          "bbox": [
+            59,
+            259,
+            290,
+            341
+          ],
+          "id": "08.4"
+        },
+        {
+          "text": "3V",
+          "bbox": [
+            256,
+            259,
+            487,
+            341
+          ],
+          "id": "08.5"
+        },
+        {
+          "text": "2V",
+          "bbox": [
+            62,
+            465,
+            294,
+            534
+          ],
+          "id": "08.6"
+        },
+        {
+          "text": "3V",
+          "bbox": [
+            325,
+            462,
+            556,
+            532
+          ],
+          "id": "08.7"
+        }
+      ],
+      "id": "08",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\photo_95_2026-11-27_01-48-04.jpg",
+      "sha256": "04e54a0277da7b40006c0522fc7c0b3067d52fb006e1218e84a98ba3778a3ffe",
+      "source_size": [
+        1652,
+        2560
+      ],
+      "crop_pixels": [
+        562,
+        824,
+        1421,
+        1382
+      ],
+      "input_size": [
+        859,
+        558
+      ],
+      "input_file": "inputs/08.png"
+    },
+    {
+      "file": "photo_94_2026-11-27_01-48-04.jpg",
+      "group": "supplied",
+      "crop": [
+        0.24,
+        0.341,
+        0.58,
+        0.589
+      ],
+      "targets": [
+        {
+          "text": "5Ω",
+          "bbox": [
+            274,
+            82,
+            405,
+            148
+          ],
+          "id": "09.1"
+        },
+        {
+          "text": "17Ω",
+          "bbox": [
+            14,
+            287,
+            155,
+            353
+          ],
+          "id": "09.2"
+        },
+        {
+          "text": "3Ω",
+          "bbox": [
+            525,
+            261,
+            656,
+            328
+          ],
+          "id": "09.3"
+        },
+        {
+          "text": "4Ω",
+          "bbox": [
+            285,
+            366,
+            416,
+            433
+          ],
+          "id": "09.4"
+        },
+        {
+          "text": "9Ω",
+          "bbox": [
+            268,
+            566,
+            399,
+            632
+          ],
+          "id": "09.5"
+        }
+      ],
+      "id": "09",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\photo_94_2026-11-27_01-48-04.jpg",
+      "sha256": "8e13627c921723062e74ee63e6c4d8e71d595ad2cc1c9df425da0ae7cf0c664e",
+      "source_size": [
+        1875,
+        2560
+      ],
+      "crop_pixels": [
+        450,
+        873,
+        1088,
+        1508
+      ],
+      "input_size": [
+        638,
+        635
+      ],
+      "input_file": "inputs/09.png"
+    },
+    {
+      "file": "photo_80_2026-11-27_01-48-03.jpg",
+      "group": "supplied",
+      "crop": [
+        0.073,
+        0.25,
+        0.805,
+        0.546
+      ],
+      "targets": [
+        {
+          "text": "10Ω",
+          "bbox": [
+            374,
+            23,
+            552,
+            95
+          ],
+          "id": "10.1"
+        },
+        {
+          "text": "5Ω",
+          "bbox": [
+            815,
+            59,
+            993,
+            131
+          ],
+          "id": "10.2"
+        },
+        {
+          "text": "8Ω",
+          "bbox": [
+            374,
+            468,
+            552,
+            540
+          ],
+          "id": "10.3"
+        },
+        {
+          "text": "12Ω",
+          "bbox": [
+            820,
+            489,
+            998,
+            561
+          ],
+          "id": "10.4"
+        },
+        {
+          "text": "40V",
+          "bbox": [
+            388,
+            676,
+            688,
+            753
+          ],
+          "id": "10.5"
+        }
+      ],
+      "id": "10",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\photo_80_2026-11-27_01-48-03.jpg",
+      "sha256": "5ba41925773cd09db0e7ff06387a67472dbc342caa16ab1ea1530d0fec58dd42",
+      "source_size": [
+        1875,
+        2560
+      ],
+      "crop_pixels": [
+        137,
+        640,
+        1509,
+        1398
+      ],
+      "input_size": [
+        1372,
+        758
+      ],
+      "input_file": "inputs/10.png"
+    },
+    {
+      "file": "photo_73_2026-11-27_01-48-03.jpg",
+      "group": "supplied",
+      "crop": [
+        0.18,
+        0.47,
+        0.74,
+        0.687
+      ],
+      "targets": [
+        {
+          "text": "10Ω",
+          "bbox": [
+            64,
+            245,
+            236,
+            309
+          ],
+          "id": "11.1"
+        },
+        {
+          "text": "10Ω",
+          "bbox": [
+            284,
+            245,
+            457,
+            309
+          ],
+          "id": "11.2"
+        },
+        {
+          "text": "10Ω",
+          "bbox": [
+            551,
+            104,
+            724,
+            168
+          ],
+          "id": "11.3"
+        },
+        {
+          "text": "20Ω",
+          "bbox": [
+            785,
+            104,
+            958,
+            168
+          ],
+          "id": "11.4"
+        },
+        {
+          "text": "20Ω",
+          "bbox": [
+            638,
+            368,
+            810,
+            432
+          ],
+          "id": "11.5"
+        },
+        {
+          "text": "3V",
+          "bbox": [
+            269,
+            429,
+            442,
+            493
+          ],
+          "id": "11.6"
+        }
+      ],
+      "id": "11",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\photo_73_2026-11-27_01-48-03.jpg",
+      "sha256": "f4842a23031e64cc5c3f1c29c960119e2bef1455f4a1875bf53a106c7b38ea0a",
+      "source_size": [
+        1919,
+        2560
+      ],
+      "crop_pixels": [
+        345,
+        1203,
+        1420,
+        1759
+      ],
+      "input_size": [
+        1075,
+        556
+      ],
+      "input_file": "inputs/11.png"
+    },
+    {
+      "file": "photo_57_2026-11-27_01-48-03.jpg",
+      "group": "supplied",
+      "crop": [
+        0.1,
+        0.269,
+        0.85,
+        0.55
+      ],
+      "targets": [
+        {
+          "text": "10Ω",
+          "bbox": [
+            441,
+            11,
+            748,
+            80
+          ],
+          "id": "12.1"
+        },
+        {
+          "text": "10Ω",
+          "bbox": [
+            460,
+            134,
+            768,
+            203
+          ],
+          "id": "12.2"
+        },
+        {
+          "text": "10Ω",
+          "bbox": [
+            460,
+            242,
+            768,
+            311
+          ],
+          "id": "12.3"
+        },
+        {
+          "text": "10Ω",
+          "bbox": [
+            873,
+            224,
+            1046,
+            293
+          ],
+          "id": "12.4"
+        },
+        {
+          "text": "15V",
+          "bbox": [
+            403,
+            592,
+            768,
+            667
+          ],
+          "id": "12.5"
+        }
+      ],
+      "id": "12",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\photo_57_2026-11-27_01-48-03.jpg",
+      "sha256": "c0c1360e8ffa89b0a5e8ac56369af847a7845bd800f26a8df2b04d13b103d84d",
+      "source_size": [
+        1919,
+        2560
+      ],
+      "crop_pixels": [
+        192,
+        689,
+        1631,
+        1408
+      ],
+      "input_size": [
+        1439,
+        719
+      ],
+      "input_file": "inputs/12.png"
+    },
+    {
+      "file": "photo_49_2026-11-27_01-48-03.jpg",
+      "group": "supplied",
+      "crop": [
+        0.21,
+        0.47,
+        0.66,
+        0.64
+      ],
+      "targets": [
+        {
+          "text": "8Ω",
+          "bbox": [
+            267,
+            22,
+            393,
+            81
+          ],
+          "id": "13.1"
+        },
+        {
+          "text": "6Ω",
+          "bbox": [
+            210,
+            101,
+            336,
+            160
+          ],
+          "id": "13.2"
+        },
+        {
+          "text": "10Ω",
+          "bbox": [
+            286,
+            199,
+            412,
+            257
+          ],
+          "id": "13.3"
+        },
+        {
+          "text": "2Ω",
+          "bbox": [
+            492,
+            83,
+            618,
+            142
+          ],
+          "id": "13.4"
+        },
+        {
+          "text": "1.2Ω",
+          "bbox": [
+            165,
+            247,
+            306,
+            306
+          ],
+          "id": "13.5"
+        },
+        {
+          "text": "12V",
+          "bbox": [
+            94,
+            365,
+            251,
+            424
+          ],
+          "id": "13.6"
+        }
+      ],
+      "id": "13",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\photo_49_2026-11-27_01-48-03.jpg",
+      "sha256": "b333ce62d97b1332b62597538d7af0a3a4d79bd40211280b591fb9fb63e0ab25",
+      "source_size": [
+        1574,
+        2560
+      ],
+      "crop_pixels": [
+        331,
+        1203,
+        1039,
+        1638
+      ],
+      "input_size": [
+        708,
+        435
+      ],
+      "input_file": "inputs/13.png"
+    },
+    {
+      "file": "photo_32_2026-11-27_01-48-02.jpg",
+      "group": "supplied",
+      "crop": [
+        0.42,
+        0.505,
+        0.81,
+        0.743
+      ],
+      "targets": [
+        {
+          "text": "8Ω",
+          "bbox": [
+            111,
+            55,
+            303,
+            124
+          ],
+          "id": "14.1"
+        },
+        {
+          "text": "24Ω",
+          "bbox": [
+            399,
+            88,
+            591,
+            157
+          ],
+          "id": "14.2"
+        },
+        {
+          "text": "32Ω",
+          "bbox": [
+            79,
+            270,
+            271,
+            339
+          ],
+          "id": "14.3"
+        },
+        {
+          "text": "40Ω",
+          "bbox": [
+            320,
+            229,
+            512,
+            298
+          ],
+          "id": "14.4"
+        },
+        {
+          "text": "12V",
+          "bbox": [
+            132,
+            518,
+            324,
+            587
+          ],
+          "id": "14.5"
+        }
+      ],
+      "id": "14",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\photo_32_2026-11-27_01-48-02.jpg",
+      "sha256": "d09d49def067236796581c4903aa4018de729e2ba874edcd26e3897406985976",
+      "source_size": [
+        1919,
+        2560
+      ],
+      "crop_pixels": [
+        806,
+        1293,
+        1554,
+        1902
+      ],
+      "input_size": [
+        748,
+        609
+      ],
+      "input_file": "inputs/14.png"
+    },
+    {
+      "file": "photo_30_2026-11-27_01-48-02.jpg",
+      "group": "supplied",
+      "crop": [
+        0.019,
+        0.33,
+        0.453,
+        0.514
+      ],
+      "targets": [
+        {
+          "text": "3Ω",
+          "bbox": [
+            193,
+            45,
+            411,
+            109
+          ],
+          "id": "15.1"
+        },
+        {
+          "text": "6Ω",
+          "bbox": [
+            162,
+            198,
+            380,
+            262
+          ],
+          "id": "15.2"
+        },
+        {
+          "text": "10Ω",
+          "bbox": [
+            614,
+            257,
+            796,
+            321
+          ],
+          "id": "15.3"
+        },
+        {
+          "text": "6V",
+          "bbox": [
+            184,
+            406,
+            366,
+            470
+          ],
+          "id": "15.4"
+        }
+      ],
+      "id": "15",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\photo_30_2026-11-27_01-48-02.jpg",
+      "sha256": "22e7b6ee4b692be3e4e10f1b12fafd948e70e1bfd0542ff18876a4ba46815e69",
+      "source_size": [
+        1822,
+        2560
+      ],
+      "crop_pixels": [
+        35,
+        845,
+        825,
+        1316
+      ],
+      "input_size": [
+        790,
+        471
+      ],
+      "input_file": "inputs/15.png"
+    },
+    {
+      "file": "Screenshot 2026-11-26 235139.png",
+      "group": "extra",
+      "crop": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "targets": [
+        {
+          "text": "1Ω",
+          "bbox": [
+            126,
+            0,
+            172,
+            18
+          ],
+          "id": "16.1"
+        },
+        {
+          "text": "2Ω",
+          "bbox": [
+            140,
+            30,
+            186,
+            54
+          ],
+          "id": "16.2"
+        },
+        {
+          "text": "1Ω",
+          "bbox": [
+            126,
+            86,
+            172,
+            106
+          ],
+          "id": "16.3"
+        },
+        {
+          "text": "2Ω",
+          "bbox": [
+            213,
+            24,
+            267,
+            48
+          ],
+          "id": "16.4"
+        },
+        {
+          "text": "10V",
+          "bbox": [
+            128,
+            148,
+            185,
+            168
+          ],
+          "id": "16.5"
+        }
+      ],
+      "id": "16",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\Screenshot 2026-11-26 235139.png",
+      "sha256": "193e0095da6643e9b21536b8705cb9b0955d7c4dd166e05b6f54a59705f2c496",
+      "source_size": [
+        382,
+        168
+      ],
+      "crop_pixels": [
+        0,
+        0,
+        382,
+        168
+      ],
+      "input_size": [
+        382,
+        168
+      ],
+      "input_file": "inputs/16.png"
+    },
+    {
+      "file": "Screenshot 2026-11-27 012413.png",
+      "group": "extra",
+      "crop": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "targets": [
+        {
+          "text": "270Ω",
+          "bbox": [
+            92,
+            46,
+            160,
+            68
+          ],
+          "id": "17.1"
+        },
+        {
+          "text": "1kΩ",
+          "bbox": [
+            36,
+            61,
+            92,
+            85
+          ],
+          "id": "17.2"
+        },
+        {
+          "text": "2kΩ",
+          "bbox": [
+            36,
+            102,
+            92,
+            125
+          ],
+          "id": "17.3"
+        },
+        {
+          "text": "3kΩ",
+          "bbox": [
+            142,
+            102,
+            202,
+            125
+          ],
+          "id": "17.4"
+        },
+        {
+          "text": "1kΩ",
+          "bbox": [
+            176,
+            147,
+            236,
+            170
+          ],
+          "id": "17.5"
+        },
+        {
+          "text": "26V",
+          "bbox": [
+            298,
+            72,
+            363,
+            95
+          ],
+          "id": "17.6"
+        }
+      ],
+      "id": "17",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\Screenshot 2026-11-27 012413.png",
+      "sha256": "2cf1a77a219b80daccac0331ec645ac01b3c4f0ae2a2f767cdcbeeedecb45bd3",
+      "source_size": [
+        429,
+        178
+      ],
+      "crop_pixels": [
+        0,
+        0,
+        429,
+        178
+      ],
+      "input_size": [
+        429,
+        178
+      ],
+      "input_file": "inputs/17.png"
+    },
+    {
+      "file": "Screenshot 2026-11-27 012743.png",
+      "group": "extra",
+      "crop": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "targets": [
+        {
+          "text": "4Ω",
+          "bbox": [
+            50,
+            28,
+            87,
+            58
+          ],
+          "id": "18.1"
+        },
+        {
+          "text": "12Ω",
+          "bbox": [
+            159,
+            28,
+            207,
+            58
+          ],
+          "id": "18.2"
+        },
+        {
+          "text": "6Ω",
+          "bbox": [
+            54,
+            121,
+            94,
+            152
+          ],
+          "id": "18.3"
+        },
+        {
+          "text": "20Ω",
+          "bbox": [
+            169,
+            121,
+            220,
+            152
+          ],
+          "id": "18.4"
+        },
+        {
+          "text": "2Ω",
+          "bbox": [
+            112,
+            78,
+            146,
+            109
+          ],
+          "id": "18.5"
+        },
+        {
+          "text": "12V",
+          "bbox": [
+            104,
+            164,
+            159,
+            195
+          ],
+          "id": "18.6"
+        }
+      ],
+      "id": "18",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\Screenshot 2026-11-27 012743.png",
+      "sha256": "b2636c28fdaf0fbab0b1915c1cdc54bad1ca51c8fa6a4adbff050ed22cb0a520",
+      "source_size": [
+        286,
+        253
+      ],
+      "crop_pixels": [
+        0,
+        0,
+        286,
+        253
+      ],
+      "input_size": [
+        286,
+        253
+      ],
+      "input_file": "inputs/18.png"
+    },
+    {
+      "file": "Screenshot 2026-11-27 012833.png",
+      "group": "extra",
+      "crop": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "targets": [
+        {
+          "text": "120Ω",
+          "bbox": [
+            91,
+            19,
+            190,
+            43
+          ],
+          "id": "19.1"
+        },
+        {
+          "text": "180Ω",
+          "bbox": [
+            91,
+            97,
+            190,
+            121
+          ],
+          "id": "19.2"
+        },
+        {
+          "text": "200Ω",
+          "bbox": [
+            216,
+            55,
+            315,
+            83
+          ],
+          "id": "19.3"
+        },
+        {
+          "text": "12V",
+          "bbox": [
+            123,
+            201,
+            180,
+            230
+          ],
+          "id": "19.4"
+        }
+      ],
+      "id": "19",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\Screenshot 2026-11-27 012833.png",
+      "sha256": "a9007f95ff1ed76f0eb92c9dea41f5d04dba8ec9ef1c407d23ac63166b193617",
+      "source_size": [
+        379,
+        237
+      ],
+      "crop_pixels": [
+        0,
+        0,
+        379,
+        237
+      ],
+      "input_size": [
+        379,
+        237
+      ],
+      "input_file": "inputs/19.png"
+    },
+    {
+      "file": "Screenshot 2026-11-27 013734.png",
+      "group": "extra",
+      "crop": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "targets": [
+        {
+          "text": "10Ω",
+          "bbox": [
+            81,
+            26,
+            134,
+            56
+          ],
+          "id": "20.1"
+        },
+        {
+          "text": "20Ω",
+          "bbox": [
+            231,
+            22,
+            285,
+            52
+          ],
+          "id": "20.2"
+        },
+        {
+          "text": "25Ω",
+          "bbox": [
+            84,
+            125,
+            138,
+            155
+          ],
+          "id": "20.3"
+        },
+        {
+          "text": "100Ω",
+          "bbox": [
+            170,
+            86,
+            252,
+            116
+          ],
+          "id": "20.4"
+        }
+      ],
+      "id": "20",
+      "source": "C:\\Users\\saher\\Downloads\\circuit textbook diagram\\Screenshot 2026-11-27 013734.png",
+      "sha256": "0688e81dbd64aadff48fe43e183582c2444dbd35b41b30dc00867659d7d498bd",
+      "source_size": [
+        358,
+        229
+      ],
+      "crop_pixels": [
+        0,
+        0,
+        358,
+        229
+      ],
+      "input_size": [
+        358,
+        229
+      ],
+      "input_file": "inputs/20.png"
+    }
+  ]
+}

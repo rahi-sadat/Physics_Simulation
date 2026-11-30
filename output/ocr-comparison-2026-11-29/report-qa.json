@@ -1,0 +1,12 @@
+{
+  "desktop": {
+    "title": "RapidOCR and EasyOCR — circuit benchmark",
+    "brokenImages": 0,
+    "cases": 20,
+    "overflow": false
+  },
+  "mobile": {
+    "overflow": false
+  },
+  "pageErrors": []
+}

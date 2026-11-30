@@ -1,0 +1,36 @@
+{
+  "active_mode": "RapidOCR only, native tiles with batched label classification and recognition",
+  "primary_ocr": {
+    "median": 1.297490849996393,
+    "max": 3.7256258000124944,
+    "within_2_seconds": 15,
+    "visual": 98,
+    "ready": 90
+  },
+  "previous_rapid_median_seconds": 1.6639999999970314,
+  "previous_extra_easyocr_median_seconds": 30.81999999999971,
+  "label_regression_audit": {
+    "lost_previously_read_values": [],
+    "newly_read_values": []
+  },
+  "live_health": {
+    "status": "ok",
+    "detector": "ready",
+    "ocr": "ready",
+    "ocr_backend": "hybrid",
+    "warmup_seconds": 14.675,
+    "ocr_engines": {
+      "rapidocr": "ready"
+    },
+    "detector_available": true,
+    "storage": "memory_only_unless_corrections_opt_in",
+    "version": 1
+  },
+  "tests": {
+    "targeted_passed": 136,
+    "broader_passed": 790,
+    "broader_skipped": 6,
+    "broader_preexisting_failed": 1
+  },
+  "limits": "The 1.30-second median is primary inference on 20 warmed crops. Focused retries and process overhead can add time; full simulation also includes detection and wire tracing. A soft 2-second target is not a hard guarantee."
+}

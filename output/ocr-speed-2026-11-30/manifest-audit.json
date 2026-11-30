@@ -1,0 +1,34 @@
+{
+  "new_manifest_mismatches": [],
+  "preexisting_manifest_mismatches": [
+    "backend/domains/circuit/annotations.py",
+    "backend/domains/circuit/detect.py",
+    "backend/domains/circuit/engine.py",
+    "backend/domains/circuit/label_assignment.py",
+    "backend/domains/circuit/netlist.py",
+    "backend/core/ocr_hybrid/normalize.py",
+    "backend/core/ocr_hybrid/rapidocr_adapter.py",
+    "backend/core/ocr_hybrid/worker.py",
+    "backend/domains/circuit/resolve.py",
+    "backend/domains/circuit/retry.py",
+    "backend/domains/circuit/validate.py",
+    "backend/core/value_tokens.py",
+    "backend/domains/circuit/wire_geometry.py",
+    "backend/domains/circuit/wire_repair.py",
+    "backend/domains/circuit/wires.py",
+    "backend/domains/circuit/solver/mna.py",
+    "frontend/src/domains/circuit/ui/canvas-editor.ts",
+    "frontend/src/domains/circuit/ui/parameters.ts",
+    "frontend/src/domains/circuit/ui/precheck.ts",
+    "frontend/src/domains/circuit/overlay/renderer.ts",
+    "frontend/src/domains/circuit/solver/explain.ts",
+    "frontend/src/domains/circuit/solver/mna.ts",
+    "frontend/src/domains/circuit/solver/resolve.ts",
+    "frontend/src/domains/circuit/types.ts",
+    "frontend/src/main.ts"
+  ],
+  "intentional_updated_rows": [
+    "backend/core/ocr_hybrid/router.py",
+    "backend/app/main.py"
+  ]
+}

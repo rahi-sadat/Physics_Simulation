@@ -1,0 +1,44 @@
+{
+  "all_20_http_runs_completed": true,
+  "all_20_preprocessed_images_pixel_verified": true,
+  "all_source_hashes_unchanged": true,
+  "scoring_edge_case_assertions_passed": 8,
+  "report_render_check": {
+    "desktop": {
+      "title": "RapidOCR and EasyOCR \u2014 circuit benchmark",
+      "brokenImages": 0,
+      "cases": 20,
+      "overflow": false
+    },
+    "mobile": {
+      "overflow": false
+    },
+    "pageErrors": []
+  },
+  "final_summary": {
+    "images": 20,
+    "labels": 111,
+    "counts": {
+      "rapid_raw": 98,
+      "easy_raw": 4,
+      "rapid_recognition": 98,
+      "easy_recognition": 1,
+      "hybrid_recognition": 98,
+      "rapid": 90,
+      "easy": 1,
+      "hybrid": 88
+    },
+    "easy_potential_rescues": 0,
+    "easy_visual_rescues": 0,
+    "hybrid_rescues": 0,
+    "hybrid_losses": 2,
+    "fully_read_rapid": 10,
+    "fully_read_hybrid": 9,
+    "fully_recognized_rapid": 14,
+    "fully_recognized_hybrid": 14,
+    "preprocessing_lost_targets": 0,
+    "rapid_missed_labels": 13,
+    "rapid_missed_images": 6,
+    "combined_ocr_median_seconds": 32.29700000000594
+  }
+}
