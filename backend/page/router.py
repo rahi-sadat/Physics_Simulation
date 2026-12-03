@@ -179,15 +179,22 @@ def phone_session(request: Request):
     token = secrets.token_urlsafe(12)
     with _phone_lock:
         _phone[token] = {"created": time.monotonic(), "inbox": []}
-    port = request.url.port or 80
     host = request.url.hostname or "127.0.0.1"
-    lan = _lan_ip() if host in {"127.0.0.1", "localhost", "::1"} else host
+    from ..app.lan_guard import public_mode
     from ..app.network import lan_enabled
 
+    if host in {"127.0.0.1", "localhost", "::1"}:
+        # Opened on this computer: the phone reaches it over the Wi-Fi address.
+        port = request.url.port or 80
+        url = f"http://{_lan_ip()}:{port}/phone.html?t={token}"
+    else:
+        # Opened by address (LAN IP or a public https domain behind a proxy): the
+        # phone uses that same address, scheme and port.
+        url = f"{request.url.scheme}://{request.url.netloc}/phone.html?t={token}"
     return {
         "token": token,
-        "url": f"http://{lan}:{port}/phone.html?t={token}",
-        "lan_enabled": lan_enabled(),
+        "url": url,
+        "lan_enabled": lan_enabled() or public_mode(),
         "expires_seconds": PHONE_TTL,
     }
 

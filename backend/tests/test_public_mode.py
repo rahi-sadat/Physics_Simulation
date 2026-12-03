@@ -43,3 +43,15 @@ def test_public_mode_never_persists_corrections(monkeypatch):
         assert call("/api/corrections", ip, monkeypatch, public=True) == (403, False)
         assert call("/api/corrections/x", ip, monkeypatch, public=True) == (403, False)
     assert call("/api/correctionsfoo", "34.120.1.9", monkeypatch, public=True) == (200, True)
+
+
+def test_phone_link_uses_the_public_address(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from backend.app.server import app
+
+    monkeypatch.setenv("PHYSICS_PUBLIC", "1")
+    client = TestClient(app, base_url="https://physics.example.org")
+    body = client.post("/api/phone/session").json()
+    assert body["url"].startswith("https://physics.example.org/phone.html?t=")
+    assert body["lan_enabled"] is True
