@@ -56,7 +56,10 @@ export async function openPhoneModal(onDoc: (doc: DocSummary) => void) {
   (modal.querySelector("[data-lan]") as HTMLElement).hidden = session.lan_enabled;
   let after = 0;
   const status = modal.querySelector("[data-status]") as HTMLElement;
-  while (open) {
+  // Keep listening after the dialog closes: a click beside it while picking up the
+  // phone must not lose the photo. The link itself expires on the server.
+  const until = Date.now() + session.expires_seconds * 1000;
+  while (Date.now() < until) {
     try {
       const inbox = await phoneInbox(session.token, after);
       after = inbox.next;
@@ -64,13 +67,13 @@ export async function openPhoneModal(onDoc: (doc: DocSummary) => void) {
         const item = inbox.items[inbox.items.length - 1];
         status.textContent = `Received ${item.name}`;
         const doc = await getDoc(item.doc_id);
-        close();
+        if (open) close();
         toast("Photo received from your phone");
         onDoc(doc);
         return;
       }
     } catch {
-      status.textContent = "The phone link expired. Close and open this again.";
+      if (open) status.textContent = "The phone link expired. Close and open this again.";
       return;
     }
     await new Promise((r) => setTimeout(r, 1500));
