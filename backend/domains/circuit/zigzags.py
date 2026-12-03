@@ -6,6 +6,10 @@ import numpy as np
 from .printed_symbols import _ink
 
 
+# Smallest resistor accepted, as a share of the image's shorter side.
+MIN_SHARE = 0.018
+
+
 def printed_zigzags(image):
     ink = _ink(image)
     h, w = ink.shape
@@ -92,6 +96,10 @@ def printed_zigzags(image):
             )
 
         if any(same_stroke(prev) for _, prev in kept):
+            continue
+        # Paper grain and shadows in a large phone photo form tiny "zigzags" (a few
+        # pixels); a printed resistor spans a visible share of the figure.
+        if max(box[2] - box[0], box[3] - box[1]) < MIN_SHARE * min(h, w):
             continue
         kept.append((box, ends))
     return kept
