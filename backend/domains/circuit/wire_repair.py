@@ -96,7 +96,11 @@ def prune_arrowheads(adj, width, components, side):
 
 
 def collapse_wire_dots(adj, binary, width):
-    """Contract the skeleton inside a filled circular junction to its ink center."""
+    """Contract the skeleton inside a filled circular junction to its ink center.
+
+    Returns {removed pixel: center} so callers holding skeleton points can follow them.
+    """
+    moved = {}
     radii = cv2.distanceTransform(binary, cv2.DIST_L2, 5)
     peaks = (radii >= max(2.7, 1.38 * width)) & (
         radii == cv2.dilate(radii, np.ones((5, 5), np.uint8))
@@ -122,9 +126,12 @@ def collapse_wire_dots(adj, binary, width):
                 adj[q].discard(p)
         for p in group:
             del adj[p]
+            moved[p] = (x, y)
         adj[x, y] = ports
+        moved.pop((x, y), None)
         for q in ports:
             adj[q].add((x, y))
+    return moved
 
 
 def prune_spurs(adj, width, components):

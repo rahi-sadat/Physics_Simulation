@@ -72,6 +72,8 @@ def parallel_junctions(components, separated, membership, candidates, width, sho
             options = [(nets[i], None)]
             for split in separated:
                 a, b, _ = split
+                if a not in membership or b not in membership or a == b:
+                    continue  # the site no longer exists in the final skeleton
                 groups = (membership[a], membership[b])
                 if nets[i] not in groups or groups[0] == groups[1]:
                     continue
@@ -210,7 +212,10 @@ def prepare_trace(
     prune_spurs(adj, width, components)
     separated = []
     warnings = separate_crossings(adj, binary, annotations, width, separated)
-    collapse_wire_dots(adj, binary, width)
+    moved = collapse_wire_dots(adj, binary, width)
+    # Crossing sites were recorded before the dot collapse. Follow any pixel that
+    # moved into a dot center so later steps never look up a deleted point.
+    separated[:] = [(moved.get(a, a), moved.get(b, b), ref) for a, b, ref in separated]
     repairs, ghosts = repair_gaps(
         adj, components, annotation_mask, width, handwritten, repair, check
     )

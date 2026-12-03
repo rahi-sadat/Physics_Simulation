@@ -7,7 +7,8 @@ from backend.domains.circuit.netlist import Component, Netlist, Node, Terminal, 
 from backend.domains.circuit.printed_symbols import printed_keys, plug_key, standalone_letter
 from backend.domains.circuit.resolve import resolve
 from backend.domains.circuit.solver.mna import solve
-from backend.domains.circuit.wires import prepare_trace
+from backend.domains.circuit.wire_repair import collapse_wire_dots
+from backend.domains.circuit.wires import parallel_junctions, prepare_trace
 from backend.page.figures import _include_adjacent_values, _drawing_ink
 
 
@@ -93,3 +94,29 @@ def test_crop_owns_adjacent_value_above_and_excludes_neighboring_paragraph():
         (80, 100, 280, 235), [(130, 86, 170, 103), (5, 80, 220, 99)], (500, 400)
     )
     assert crop == (80, 84, 280, 235)
+
+
+def test_collapsed_dot_reports_where_each_removed_pixel_went():
+    binary = np.zeros((160, 160), np.uint8)
+    cv2.line(binary, (10, 40), (110, 40), 1, 2)
+    cv2.circle(binary, (60, 40), 6, 1, -1)
+    # A one-pixel skeleton running straight through the filled dot.
+    adj = {(x, 40): set() for x in range(10, 111)}
+    for x in range(10, 110):
+        adj[(x, 40)].add((x + 1, 40))
+        adj[(x + 1, 40)].add((x, 40))
+    moved = collapse_wire_dots(adj, binary, 2.0)
+    assert moved, "the filled dot should collapse"
+    assert all(removed not in adj and center in adj for removed, center in moved.items())
+
+
+def test_parallel_junctions_ignores_crossing_sites_missing_from_the_skeleton():
+    # A crossing site whose pixels were deleted by a later clean-up step must be
+    # skipped, not raise KeyError and turn the whole upload into a demo circuit.
+    membership = {(0, 0): 0, (10, 0): 1}
+    stale = [((5, 5), (6, 6), "x1")]
+    left = Terminal(id="R1.a", xy=(0, 0), node="")
+    right = Terminal(id="R1.b", xy=(10, 0), node="")
+    part = Component(id="R1", type="resistor", bbox=[0, -3, 10, 3], terminals=[left, right])
+    candidates = np.array(sorted(membership), dtype=float)
+    assert parallel_junctions([part], stale, membership, candidates, 2.0, 200) == []
