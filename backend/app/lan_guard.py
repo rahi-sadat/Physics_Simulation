@@ -1,7 +1,7 @@
 """When the server listens on the LAN (phone hand-off), other devices reach only
 the phone capture page and its upload endpoint. Everything else stays local.
 
-A public deployment (PHYSICS_PUBLIC=1, e.g. a Hugging Face Space behind its proxy)
+A public deployment (PHYSICS_PUBLIC=1, e.g. behind a Cloudflare Tunnel or a cloud proxy)
 serves everyone, but never the endpoint that writes student corrections to disk."""
 
 import os

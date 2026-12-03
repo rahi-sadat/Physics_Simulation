@@ -1,51 +1,36 @@
-# Deploying Living Physics (Hugging Face Space, GPU)
+# Sharing Living Physics on the internet
 
-The app ships as one Docker image (`Dockerfile`): the built frontend and the FastAPI
-server with the detectors, RapidOCR and SAM 2. It runs on CPU and uses an NVIDIA GPU
-when one is present; in practice the GPU mostly speeds up SAM 2 segmentation in optics
-(YOLO and RapidOCR are already fast on CPU).
+## From your own computer (free): Cloudflare Tunnel
 
-## One-time setup
+The app runs on your PC; Cloudflare gives it a public https address. Nothing is
+installed: `cloudflared.exe` is one file from Cloudflare's GitHub releases
+(`cloudflared-windows-amd64.exe`), for example in `E:\tools\cloudflared\`.
 
-1. **Create the Space.** On huggingface.co: New Space, SDK **Docker**, blank template.
-   Hugging Face's docs say a new Docker Space needs a paid plan (PRO is $9 a month).
-2. **Choose hardware.** Space → Settings → Hardware:
-
-   | Hardware | GPU memory | Price |
-   | --- | --- | --- |
-   | CPU basic | none | free (2 vCPU, 16 GB RAM) |
-   | Nvidia T4 small | 16 GB | $0.40 / hour |
-   | Nvidia T4 medium | 16 GB | $0.60 / hour |
-   | 1× Nvidia L4 | 24 GB | $0.80 / hour |
-
-   T4 small is plenty. Prices are from huggingface.co/docs/hub/spaces-gpus (Dec 2026).
-3. **Set a sleep time** (Settings → Sleep time), e.g. 15 minutes. A GPU Space is billed
-   every minute it runs, whether or not anyone uses it; asleep it costs nothing and
-   wakes for the next visitor (the first request then waits for start-up). Left
-   always on, a T4 small costs about $288 a month.
-4. **Connect GitHub.** In the GitHub repository → Settings → Secrets and variables →
-   Actions, add the secret `HF_TOKEN` (a Hugging Face *write* token) and the variable
-   `HF_SPACE` (e.g. `your-name/living-physics`).
-
-ZeroGPU (free GPU time) only works with Gradio Spaces, not with this FastAPI app.
-
-## How updates reach the website
-
-The site does not change while you edit code. It updates when you deploy:
+Start the public copy of the app (public mode, port 7860):
 
 ```powershell
-git push origin main:deploy
+$env:PHYSICS_PUBLIC = '1'; & '.\.venv\Scripts\python.exe' manage.py serve --port 7860
 ```
 
-The workflow `.github/workflows/deploy-hf-space.yml` copies only what the image needs
-(source, runtime models, the Dockerfile) to the Space, and the Space rebuilds. The first
-build takes about 10–15 minutes (PyTorch is large); later builds reuse cached layers.
-Day-to-day pushes to `main` (yours and your partner's) never deploy by themselves.
-To deploy by hand: Actions → *Deploy to Hugging Face Space* → Run workflow.
+Then open the tunnel in a second terminal and share the `https://….trycloudflare.com`
+address it prints:
+
+```powershell
+& 'E:\tools\cloudflared\cloudflared.exe' tunnel --no-autoupdate --protocol http2 --url http://127.0.0.1:7860
+```
+
+- `--protocol http2` is needed on networks that block QUIC (UDP).
+- The site is online only while the computer and both terminals run.
+- A quick tunnel gets a new address every time it starts. A fixed address needs a
+  (free) Cloudflare account and a domain: a *named tunnel*.
+- Your own copy on port 8000 stays private; visitors only reach the public copy.
+
+On a phone, visitors tap **Upload a page** and take a photo or pick one. On a
+computer, **Use your phone camera** shows a QR code that opens the same public address.
 
 ## Public mode
 
-The image sets `PHYSICS_PUBLIC=1`:
+`PHYSICS_PUBLIC=1`:
 
 - every visitor can use the app (the local-only LAN guard is off);
 - `/api/corrections`, the one endpoint that writes student data to disk, is refused;
@@ -53,7 +38,10 @@ The image sets `PHYSICS_PUBLIC=1`:
 
 Lessons are stored in each visitor's own browser, never on the server.
 
-## Run the image locally
+## Anywhere else: the Docker image
+
+`Dockerfile` builds the frontend and the server as one image (public mode, port 7860),
+for any container host or a server of your own.
 
 ```powershell
 docker build -t living-physics .
@@ -63,9 +51,9 @@ docker build -t living-physics .
 docker run --rm -p 7860:7860 living-physics
 ```
 
-Add `--gpus all` on a machine with an NVIDIA GPU and the NVIDIA Container Toolkit.
-`--build-arg TORCH=cpu` builds a smaller CPU-only image; `--build-arg SAM2=0` leaves
-SAM 2 out (optics then uses classical segmentation).
+The first build takes about 13 minutes and the image is about 3.8 GB.
+`--build-arg TORCH=cuda --build-arg SAM2=1` builds for an NVIDIA GPU; add `--gpus all`
+to `docker run` on a machine with the NVIDIA Container Toolkit.
 
 ## Licences
 

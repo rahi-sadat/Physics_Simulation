@@ -246,10 +246,9 @@ Browser tests run against a running server: `.\.venv\Scripts\python.exe manage.p
 
 ## Deploying
 
-`Dockerfile` builds the whole app as one image (CPU or NVIDIA GPU). Pushing to the
-`deploy` branch publishes it to a Hugging Face Space through
-`.github/workflows/deploy-hf-space.yml`. Setup, GPU prices, sleep time and public mode
-are in [docs/deploy.md](docs/deploy.md).
+Share the app from your own computer with a public https link (Cloudflare Tunnel, free),
+or run it anywhere as one Docker image (`Dockerfile`, CPU or NVIDIA GPU). Both use public
+mode. See [docs/deploy.md](docs/deploy.md).
 
 ## Troubleshooting
 

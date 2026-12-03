@@ -5,7 +5,7 @@
 #   docker build -t living-physics --build-arg TORCH=cuda --build-arg SAM2=1 .   # GPU
 #   docker run -p 7860:7860 --gpus all living-physics             # --gpus only with a GPU
 #
-# Hugging Face Spaces builds this file as a Docker Space (app_port 7860).
+# The server listens on port 7860.
 
 # ---------------------------------------------------------------- frontend
 FROM node:22-bookworm-slim AS web
@@ -32,7 +32,7 @@ ENV PYTHONUNBUFFERED=1 \
 # OpenCV needs libGL/glib; git fetches SAM 2.
 RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 git \
     && rm -rf /var/lib/apt/lists/*
-# Hugging Face runs containers as uid 1000.
+# Run as an unprivileged user (uid 1000), as most container hosts expect.
 RUN useradd -m -u 1000 user
 WORKDIR /app
 COPY requirements.txt .
