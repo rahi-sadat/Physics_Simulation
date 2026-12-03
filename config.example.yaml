@@ -35,6 +35,10 @@ analysis:
   value_ocr_seconds: 0.5 # focused retries share the remaining OCR target
   hybrid_reserve_seconds: 10 # OCR must leave time for tracing and solving
   component_ocr_seconds: 1.5
+  # Circuit drawings whose wires are thicker than 3.5 px (large originals) are reduced
+  # so wires are about this thick. Thinner drawings are untouched. 0 disables it;
+  # CIRCUIT_NORMALIZE_STROKE overrides.
+  normalize_stroke_px: 3.0
 vlm:
   enabled_for_handwriting: false
   client: null

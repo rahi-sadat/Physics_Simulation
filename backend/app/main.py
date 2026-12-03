@@ -186,7 +186,7 @@ async def analyze(
     )
     id_ = started["job_id"]
     try:
-        async with asyncio.timeout(60):
+        async with asyncio.timeout(180):
             while True:
                 job = jobs.get(id_)
                 if job["error"]:

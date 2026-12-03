@@ -338,7 +338,19 @@ def analyze_page(
 ):
     budget = budget or Budget()
     from .image_edges import image_edge_cut
+    from .scale import normalize_scale, target_stroke
 
+    # Every coordinate the page returns, and its source image, share this space,
+    # just as with the decoder's size cap. Uploads already near the target are unchanged.
+    try:
+        from ...core.config import load_config
+
+        stroke_target = target_stroke(load_config())
+    except Exception:
+        stroke_target = target_stroke()
+    original_size = (image.shape[1], image.shape[0])
+    image, scale_factor, measured_stroke = normalize_scale(image, stroke_target)
+    analysed_size = (image.shape[1], image.shape[0])
     edge_cut = image_edge_cut(image)
     from ...core.preprocess import preprocess, figure_regions
     import copy
@@ -376,6 +388,13 @@ def analyze_page(
                     target.append(warning)
         report("done")
         result["timings"] = {**stage_times, "total": time.perf_counter() - start}
+        result.setdefault("diagnostics", {})["scale"] = {
+            "factor": round(scale_factor, 4),
+            "measured_stroke_px": None if measured_stroke is None else round(measured_stroke, 2),
+            "target_stroke_px": stroke_target,
+            "original_size": list(original_size),
+            "analysed_size": list(analysed_size),
+        }
         return result
 
     report("preprocess")

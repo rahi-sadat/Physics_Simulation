@@ -250,7 +250,7 @@ export class UploadWorkspace {
     this.controller = controller;
     const timeout = window.setTimeout(
       () => controller.abort("timeout"),
-      120000,
+      180000,
     );
     try {
       const data = new FormData();

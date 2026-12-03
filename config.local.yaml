@@ -4,7 +4,10 @@ detector:
 mechanics:
   weights: models/mechanics.pt
   validation_status: synthetic_only
+  ocr_seconds: 60 # a ceiling, not a wait: fast machines finish well before it
 analysis:
-  # OCR is RapidOCR-only; keep the larger wire-tracing allowance independent of it.
-  budget_seconds: 60
-  stage_seconds: {detect: 15, text: 5, wires: 25, recovery: 5}
+  # Text reading may take up to 60 s on slow or memory-starved machines; these are
+  # ceilings, so fast machines still finish in a few seconds. Wire tracing keeps its
+  # own allowance after the text stage.
+  budget_seconds: 120
+  stage_seconds: {detect: 15, text: 60, wires: 25, recovery: 5}
