@@ -15,6 +15,7 @@ export const icon = {
   close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
   back: svg('<path d="M15 5l-7 7 7 7"/>'),
   plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  check: svg('<path d="M5 12.5l4.5 4.5L19 7"/>'),
   minus: svg('<path d="M5 12h14"/>'),
   fit: svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
   eye: svg('<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.5"/>'),

@@ -13,6 +13,7 @@ import {
 } from "./api";
 import { icon } from "./icons";
 import { toast } from "./toast";
+import { LessonPanel, type Capture } from "./lesson-panel";
 
 type SimState = "idle" | "queued" | "analysing" | "live" | "failed";
 type Mode = "overlay" | "slot" | "focus";
@@ -95,8 +96,18 @@ export class Explorer {
   private generation = 0;
   private running = false;
   private showOriginal = false;
-  private slot?: { sim: Sim; card: HTMLElement; scrim: HTMLElement; mode: Mode };
-  private stepState: Record<string, { state: "todo" | "doing" | "done"; t?: string }> = {};
+  private slot?: {
+    sim: Sim;
+    card: HTMLElement;
+    scrim: HTMLElement;
+    mode: Mode;
+  };
+  private stepState: Record<
+    string,
+    { state: "todo" | "doing" | "done"; t?: string }
+  > = {};
+  readonly lessons = new LessonPanel();
+  private captures = new Map<string, (capture: Capture | null) => void>();
 
   constructor(private onClose: () => void) {
     this.build();
@@ -120,21 +131,47 @@ export class Explorer {
   // ------------------------------------------------------------ structure
   private build() {
     const top = h("header", "ex-top");
-    const back = h("button", "btn ghost", `${icon.back}<span class="nav-label">Home</span>`);
+    const back = h(
+      "button",
+      "btn ghost",
+      `${icon.back}<span class="nav-label">Home</span>`,
+    );
     back.onclick = () => this.close();
     this.title.innerHTML = "<strong></strong><span></span>";
     this.lifeButton.innerHTML = `${icon.play}<span class="nav-label">Bring all to life</span>`;
     this.lifeButton.onclick = () => this.simulateAll(true);
+    this.lessons.source = {
+      offers: () =>
+        this.sims
+          .filter((s) => s.domain !== "unknown")
+          .map((s) => ({
+            label: this.lessonTitle(s),
+            live: s.state === "live",
+            busy: s.state === "queued" || s.state === "analysing",
+            add: () => this.addToLesson(s),
+          })),
+      bringToLife: () => void this.simulateAll(true),
+    };
     this.originalButton.innerHTML = `${icon.eye}<span class="nav-label">Printed page</span>`;
     this.originalButton.setAttribute("aria-pressed", "false");
-    this.originalButton.title = "Hide the simulations and look at the printed page";
+    this.originalButton.title =
+      "Hide the simulations and look at the printed page";
     this.originalButton.onclick = () => {
       this.showOriginal = !this.showOriginal;
-      this.originalButton.setAttribute("aria-pressed", String(this.showOriginal));
+      this.originalButton.setAttribute(
+        "aria-pressed",
+        String(this.showOriginal),
+      );
       this.originalButton.classList.toggle("primary", this.showOriginal);
       this.layout();
     };
-    top.append(back, this.title, this.originalButton, this.lifeButton);
+    top.append(
+      back,
+      this.title,
+      this.originalButton,
+      this.lessons.button,
+      this.lifeButton,
+    );
 
     this.paper.append(this.paperImg);
     this.paperImg.alt = "Uploaded page";
@@ -165,7 +202,13 @@ export class Explorer {
       `<h2>Explore</h2><p class="body-sm">Drag the parts of a live figure right on the page. Click a figure's <strong>Parameters</strong> to see its values and the worked solution, or <strong>Focus</strong> to study it on its own canvas.</p>`,
     );
     this.side.append(stepsBlock, figBlock, help);
-    this.root.append(top, this.pagesRail, this.stage, this.side);
+    this.root.append(
+      top,
+      this.pagesRail,
+      this.stage,
+      this.side,
+      this.lessons.root,
+    );
     this.root.hidden = true;
   }
 
@@ -248,7 +291,11 @@ export class Explorer {
       this.note.textContent = "No diagram detected on this page.";
       return;
     }
-    this.step("route", "done", `${figures.filter((f) => f.domain !== "unknown").length}/${figures.length}`);
+    this.step(
+      "route",
+      "done",
+      `${figures.filter((f) => f.domain !== "unknown").length}/${figures.length}`,
+    );
     this.sims = figures.map((fig) => this.makeSim(fig));
     this.sims.forEach((s, i) =>
       setTimeout(() => {
@@ -303,6 +350,7 @@ export class Explorer {
   }
 
   private renderSim(sim: Sim) {
+    queueMicrotask(() => this.lessons.refreshOffers());
     const d = sim.domain;
     const label = DOMAIN_LABEL[d];
     const stateText: Record<SimState, string> = {
@@ -325,7 +373,8 @@ export class Explorer {
       const o = new Option(DOMAIN_LABEL[id], id, false, id === d);
       select.append(o);
     }
-    if (d === "unknown") select.prepend(new Option("Choose…", "unknown", true, true));
+    if (d === "unknown")
+      select.prepend(new Option("Choose…", "unknown", true, true));
     select.onchange = () => this.switchDomain(sim, select.value as DomainId);
     const action = (ic: string, text: string, run: () => void) => {
       const b = h("button", "btn ghost icon", ic);
@@ -340,19 +389,43 @@ export class Explorer {
         sim.playing === false ? "Play the motion" : "Pause the motion",
         () => this.transport(sim, sim.playing === false ? "play" : "pause"),
       );
-      action(icon.reset, "Back to the printed position", () => this.transport(sim, "reset"));
+      action(icon.reset, "Back to the printed position", () =>
+        this.transport(sim, "reset"),
+      );
     }
     if (sim.state === "live") {
-      action(icon.sliders, "Parameters and worked solution", () => this.openSlot(sim, "slot"));
-      action(icon.focus, "Open on its own focus canvas", () => this.openSlot(sim, "focus"));
-    } else if ((sim.state === "idle" || sim.state === "failed") && d !== "unknown") {
-      action(icon.play, sim.state === "failed" ? "Try again" : "Simulate this figure", () => {
-        this.enqueue(sim);
-        void this.run();
-      });
+      action(icon.sliders, "Parameters and worked solution", () =>
+        this.openSlot(sim, "slot"),
+      );
+      action(icon.focus, "Open on its own focus canvas", () =>
+        this.openSlot(sim, "focus"),
+      );
+      const add = h(
+        "button",
+        "btn ghost",
+        `${icon.plus}<span>Add to lesson</span>`,
+      );
+      add.title = "Make this figure, as it is now, a page of your lesson";
+      add.onclick = () => void this.addToLesson(sim);
+      sim.chip.append(add);
+    } else if (
+      (sim.state === "idle" || sim.state === "failed") &&
+      d !== "unknown"
+    ) {
+      action(
+        icon.play,
+        sim.state === "failed" ? "Try again" : "Simulate this figure",
+        () => {
+          this.enqueue(sim);
+          void this.run();
+        },
+      );
     }
     // the domain picker stays out of the way until the chip is hovered or focused
-    select.classList.toggle("pinned", d === "unknown" || sim.state === "failed");
+    select.classList.toggle(
+      "pinned",
+      d === "unknown" || sim.state === "failed",
+    );
     sim.chip.append(select);
     if (sim.state === "failed" && sim.message) sim.chip.title = sim.message;
     const objects = Object.entries(sim.fig.objects || {})
@@ -373,8 +446,11 @@ export class Explorer {
     sim.domain = domain;
     sim.state = "idle";
     const [x0, y0, x1, y1] = sim.fig.bbox;
-    sim.frameSize.height =
-      frameHeight(domain, sim.frameSize.width, (y1 - y0) / (x1 - x0));
+    sim.frameSize.height = frameHeight(
+      domain,
+      sim.frameSize.width,
+      (y1 - y0) / (x1 - x0),
+    );
     this.renderSim(sim);
     if (domain !== "unknown") {
       this.enqueue(sim);
@@ -384,20 +460,31 @@ export class Explorer {
 
   private transport(sim: Sim, type: "play" | "pause" | "reset") {
     if (type !== "reset") sim.playing = type === "play";
-    sim.frame?.contentWindow?.postMessage({ target: "phys-domain", type }, location.origin);
+    sim.frame?.contentWindow?.postMessage(
+      { target: "phys-domain", type },
+      location.origin,
+    );
     this.renderSim(sim);
   }
 
   // ------------------------------------------------------------ simulation queue
   private enqueue(sim: Sim) {
-    if (sim.domain === "unknown" || sim.state === "live" || sim.state === "analysing") return;
+    if (
+      sim.domain === "unknown" ||
+      sim.state === "live" ||
+      sim.state === "analysing"
+    )
+      return;
     sim.state = "queued";
     this.renderSim(sim);
   }
 
   async simulateAll(userAsked: boolean) {
-    const pending = this.sims.filter((s) => s.domain !== "unknown" && s.state !== "live");
-    if (userAsked && !pending.length) toast("Every recognised figure on this page is already live.");
+    const pending = this.sims.filter(
+      (s) => s.domain !== "unknown" && s.state !== "live",
+    );
+    if (userAsked && !pending.length)
+      toast("Every recognised figure on this page is already live.");
     pending.forEach((s) => this.enqueue(s));
     await this.run();
   }
@@ -427,15 +514,19 @@ export class Explorer {
     frame.height = String(sim.frameSize.height);
     frame.style.width = sim.frameSize.width + "px";
     frame.style.height = sim.frameSize.height + "px";
-    const source = sim.domain === "circuit" && sim.fig.analysis_url
-      ? sim.fig.analysis_url
-      : sim.fig.crop_url;
+    const source =
+      sim.domain === "circuit" && sim.fig.analysis_url
+        ? sim.fig.analysis_url
+        : sim.fig.crop_url;
     frame.src = domainUrl(sim.domain, source, `${sim.fig.id}.png`);
     sim.frame = frame;
     this.layer.prepend(frame);
     this.layout();
     return new Promise((resolve) => {
-      const timeout = setTimeout(() => finish("failed", "The analysis took too long."), 240_000);
+      const timeout = setTimeout(
+        () => finish("failed", "The analysis took too long."),
+        240_000,
+      );
       const finish = (state: SimState, message?: string) => {
         clearTimeout(timeout);
         if (sim.state !== "analysing") return resolve();
@@ -455,10 +546,16 @@ export class Explorer {
   }
 
   private onMessage(event: MessageEvent) {
-    if (event.origin !== location.origin || event.data?.source !== "phys-domain") return;
+    if (
+      event.origin !== location.origin ||
+      event.data?.source !== "phys-domain"
+    )
+      return;
     const sim = this.sims.find((s) => s.frame?.contentWindow === event.source);
     if (!sim || !sim.frame) return;
-    const finish = (sim.frame as unknown as { finish?: (s: SimState, m?: string) => void }).finish;
+    const finish = (
+      sim.frame as unknown as { finish?: (s: SimState, m?: string) => void }
+    ).finish;
     switch (event.data.type) {
       case "ready":
         finish?.("live");
@@ -476,6 +573,9 @@ export class Explorer {
         sim.geometry = { rect: event.data.rect, frame: event.data.frame };
         this.layout();
         break;
+      case "capture":
+        this.captures.get(String(event.data.id))?.(event.data.capture ?? null);
+        break;
     }
   }
 
@@ -490,9 +590,13 @@ export class Explorer {
     if (!active.length) return;
     const live = active.filter((s) => s.state === "live").length;
     const busy = active.some((s) => s.state === "analysing");
-    const state = live === active.length ? "done" : busy || live ? "doing" : "todo";
+    const state =
+      live === active.length ? "done" : busy || live ? "doing" : "todo";
     for (const key of ["read", "segment", "simulate"])
-      this.stepState[key] = { state, t: key === "simulate" ? `${live}/${active.length}` : undefined };
+      this.stepState[key] = {
+        state,
+        t: key === "simulate" ? `${live}/${active.length}` : undefined,
+      };
     this.drawSteps();
   }
 
@@ -511,7 +615,8 @@ export class Explorer {
   private bindPanZoom() {
     let drag: { x: number; y: number; vx: number; vy: number } | null = null;
     this.stage.addEventListener("pointerdown", (e) => {
-      if ((e.target as HTMLElement).closest(".fig-chip,.zoom-ctl,iframe")) return;
+      if ((e.target as HTMLElement).closest(".fig-chip,.zoom-ctl,iframe"))
+        return;
       drag = { x: e.clientX, y: e.clientY, vx: this.view.x, vy: this.view.y };
       this.stage.setPointerCapture(e.pointerId);
       this.stage.classList.add("panning");
@@ -524,7 +629,8 @@ export class Explorer {
       this.layout();
     });
     this.stage.addEventListener("dblclick", (e) => {
-      if ((e.target as HTMLElement).closest(".fig-chip,.zoom-ctl,iframe")) return;
+      if ((e.target as HTMLElement).closest(".fig-chip,.zoom-ctl,iframe"))
+        return;
       this.fit();
     });
     const end = () => {
@@ -539,7 +645,11 @@ export class Explorer {
         e.preventDefault();
         if (e.ctrlKey || e.metaKey) {
           const r = this.stage.getBoundingClientRect();
-          this.zoomBy(Math.exp(-e.deltaY * 0.0022), e.clientX - r.left, e.clientY - r.top);
+          this.zoomBy(
+            Math.exp(-e.deltaY * 0.0022),
+            e.clientX - r.left,
+            e.clientY - r.top,
+          );
         } else {
           this.fitted = false;
           this.view.x -= e.deltaX;
@@ -556,7 +666,10 @@ export class Explorer {
     cx ??= r.width / 2;
     cy ??= r.height / 2;
     // From half the fitted size (the whole page with room around it) to 4x.
-    const next = Math.min(4, Math.max(this.fitScale * 0.5, this.view.scale * factor));
+    const next = Math.min(
+      4,
+      Math.max(this.fitScale * 0.5, this.view.scale * factor),
+    );
     if (next === this.view.scale) return;
     this.fitted = false;
     const k = next / this.view.scale;
@@ -582,7 +695,12 @@ export class Explorer {
     this.fitScale = Math.max(0.05, Math.min(2, scale));
     this.view.scale = this.fitScale;
     this.view.x = (r.width - info.width * this.view.scale) / 2;
-    this.view.y = padTop + Math.max(0, (r.height - padTop - padBottom - info.height * this.view.scale) / 2);
+    this.view.y =
+      padTop +
+      Math.max(
+        0,
+        (r.height - padTop - padBottom - info.height * this.view.scale) / 2,
+      );
     this.fitted = true;
     this.layout();
   }
@@ -590,7 +708,11 @@ export class Explorer {
   private reveal(sim: Sim) {
     const r = this.stage.getBoundingClientRect();
     const [x0, y0, x1, y1] = sim.fig.bbox;
-    const scale = Math.min(2, (r.width * 0.7) / (x1 - x0), (r.height * 0.7) / (y1 - y0));
+    const scale = Math.min(
+      2,
+      (r.width * 0.7) / (x1 - x0),
+      (r.height * 0.7) / (y1 - y0),
+    );
     this.view.scale = Math.max(this.view.scale, Math.min(scale, 1.4));
     this.fitted = false;
     this.view.x = r.width / 2 - ((x0 + x1) / 2) * this.view.scale;
@@ -599,7 +721,10 @@ export class Explorer {
     this.layout();
     setTimeout(() => (this.paper.style.transition = ""), 520);
     sim.box.animate(
-      [{ outlineOffset: "12px", opacity: 0.4 }, { outlineOffset: "2px", opacity: 1 }],
+      [
+        { outlineOffset: "12px", opacity: 0.4 },
+        { outlineOffset: "2px", opacity: 1 },
+      ],
       { duration: 600, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
     );
   }
@@ -625,7 +750,9 @@ export class Explorer {
     this.zoomOut.textContent = Math.round(scale * 100) + "%";
     // chips sit above their figure; a chip that would collide with an earlier one stacks above it
     const placed: { l: number; t: number; r: number; b: number }[] = [];
-    const order = [...this.sims].sort((a, b) => a.fig.bbox[1] - b.fig.bbox[1] || a.fig.bbox[0] - b.fig.bbox[0]);
+    const order = [...this.sims].sort(
+      (a, b) => a.fig.bbox[1] - b.fig.bbox[1] || a.fig.bbox[0] - b.fig.bbox[0],
+    );
     for (const sim of order) {
       const [x0, y0] = sim.fig.bbox;
       let l = x + x0 * scale,
@@ -634,7 +761,9 @@ export class Explorer {
         ch = (sim.chip.offsetHeight || 36) + 6;
       // a chip occupies [t - ch, t] vertically (it is drawn above its anchor point)
       for (let k = 0; k < 6; k++) {
-        const hit = placed.find((p) => l < p.r && l + cw > p.l && t - ch < p.b && t > p.t);
+        const hit = placed.find(
+          (p) => l < p.r && l + cw > p.l && t - ch < p.b && t > p.t,
+        );
         if (!hit) break;
         t = hit.t; // stack directly above the chip it collides with
       }
@@ -661,21 +790,67 @@ export class Explorer {
       // Clip to the figure so the page around it stays readable; mechanics keeps a
       // margin (its room for motion is transparent) so a body sliding off the edge
       // of the figure is still seen.
-      const m = sim.domain === "mechanics" ? Math.round(0.12 * Math.max(g.rect.width, g.rect.height)) : 0;
+      const m =
+        sim.domain === "mechanics"
+          ? Math.round(0.12 * Math.max(g.rect.width, g.rect.height))
+          : 0;
       const top = Math.max(0, g.rect.y - m),
         left = Math.max(0, g.rect.x - m),
         right = Math.max(0, sim.frameSize.width - g.rect.x - g.rect.width - m),
-        bottom = Math.max(0, sim.frameSize.height - g.rect.y - g.rect.height - m);
+        bottom = Math.max(
+          0,
+          sim.frameSize.height - g.rect.y - g.rect.height - m,
+        );
       frame.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px)`;
     }
   }
 
+  // ------------------------------------------------------------ lessons
+  /** Ask the live figure for its present state and make it a lesson page. */
+  async addToLesson(sim: Sim) {
+    const frame = sim.frame;
+    if (!frame?.contentWindow || sim.state !== "live") return;
+    const id = Math.random().toString(36).slice(2);
+    const capture = await new Promise<Capture | null>((resolve) => {
+      const timer = setTimeout(() => resolve(null), 8000);
+      this.captures.set(id, (c) => {
+        clearTimeout(timer);
+        resolve(c);
+      });
+      frame.contentWindow!.postMessage(
+        { target: "phys-domain", type: "capture", id },
+        location.origin,
+      );
+    });
+    this.captures.delete(id);
+    if (!capture)
+      return toast(
+        "That figure could not be captured. Try again once it has finished loading.",
+        true,
+      );
+    this.lessons.add(capture, this.lessonTitle(sim));
+  }
+
+  private lessonTitle(sim: Sim) {
+    const page =
+      this.doc?.pages && this.doc.pages.length > 1
+        ? ` · p${this.page + 1}`
+        : "";
+    return `${DOMAIN_LABEL[sim.domain]} · ${sim.fig.id.toUpperCase()}${page}`;
+  }
+
   // ------------------------------------------------------------ slot and focus
   private slotRect(mode: Mode) {
-    if (mode === "focus") return { left: 0, top: 0, width: innerWidth, height: innerHeight };
+    if (mode === "focus")
+      return { left: 0, top: 0, width: innerWidth, height: innerHeight };
     const width = Math.min(1180, innerWidth - 48);
     const height = Math.min(760, innerHeight - 48);
-    return { left: (innerWidth - width) / 2, top: (innerHeight - height) / 2, width, height };
+    return {
+      left: (innerWidth - width) / 2,
+      top: (innerHeight - height) / 2,
+      width,
+      height,
+    };
   }
 
   openSlot(sim: Sim, mode: Mode) {
@@ -688,19 +863,29 @@ export class Explorer {
     scrim.onclick = () => this.closeSlot();
     const card = h("section", "slot");
     card.setAttribute("role", "dialog");
-    card.setAttribute("aria-label", `${DOMAIN_LABEL[sim.domain]} figure ${sim.fig.id}`);
+    card.setAttribute(
+      "aria-label",
+      `${DOMAIN_LABEL[sim.domain]} figure ${sim.fig.id}`,
+    );
     const head = h("header", "slot-head");
     const title = h(
       "div",
       "title",
       `<i class="dot" style="--d:${domainVar(sim.domain)}"></i>${DOMAIN_LABEL[sim.domain]} · ${sim.fig.id.toUpperCase()}`,
     );
-    const focusBtn = h("button", "btn", `${icon.focus}<span>Focus canvas</span>`);
-    focusBtn.onclick = () => this.setSlotMode(this.slot?.mode === "focus" ? "slot" : "focus");
+    const focusBtn = h(
+      "button",
+      "btn",
+      `${icon.focus}<span>Focus canvas</span>`,
+    );
+    focusBtn.onclick = () =>
+      this.setSlotMode(this.slot?.mode === "focus" ? "slot" : "focus");
+    const addBtn = h("button", "btn", `${icon.plus}<span>Add to lesson</span>`);
+    addBtn.onclick = () => void this.addToLesson(sim);
     const close = h("button", "btn ghost icon", icon.close);
     close.setAttribute("aria-label", "Back to the page");
     close.onclick = () => this.closeSlot();
-    head.append(title, focusBtn, close);
+    head.append(title, addBtn, focusBtn, close);
     const body = h("div", "slot-body");
     card.append(head, body);
     this.root.append(scrim, card);
@@ -756,7 +941,8 @@ export class Explorer {
       card.style.opacity = "0.4";
       void card.offsetWidth;
       for (const el of [card, frame]) {
-        el.style.transition = "transform 500ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms cubic-bezier(0.22, 1, 0.36, 1)";
+        el.style.transition =
+          "transform 500ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms cubic-bezier(0.22, 1, 0.36, 1)";
         el.style.transform = "none";
       }
       card.style.opacity = "1";
@@ -771,10 +957,12 @@ export class Explorer {
     const { card, sim } = this.slot;
     const frame = sim.frame!;
     for (const el of [card, frame])
-      el.style.transition = "left 500ms var(--ease), top 500ms var(--ease), width 500ms var(--ease), height 500ms var(--ease)";
+      el.style.transition =
+        "left 500ms var(--ease), top 500ms var(--ease), width 500ms var(--ease), height 500ms var(--ease)";
     this.placeSlot(mode);
     const label = card.querySelector(".slot-head .btn span");
-    if (label) label.textContent = mode === "focus" ? "Back to slot" : "Focus canvas";
+    if (label)
+      label.textContent = mode === "focus" ? "Back to slot" : "Focus canvas";
   }
 
   closeSlot(immediate = false) {
@@ -807,7 +995,8 @@ export class Explorer {
     };
     if (immediate) return restore();
     scrim.classList.remove("on");
-    card.style.transition = "opacity 300ms var(--ease), transform 300ms var(--ease)";
+    card.style.transition =
+      "opacity 300ms var(--ease), transform 300ms var(--ease)";
     card.style.opacity = "0";
     card.style.transform = "scale(0.98)";
     if (frame) {

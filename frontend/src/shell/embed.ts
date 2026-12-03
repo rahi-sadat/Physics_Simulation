@@ -33,6 +33,9 @@ interface ShownNet {
   meta?: { region?: [number, number, number, number] | null };
 }
 let shownNet: ShownNet | undefined;
+/** Size of the page the circuit was traced on: the crop after the decoder's size cap
+ * and any stroke normalization (thick-line drawings are reduced before tracing). */
+let analysedSize: [number, number] | undefined;
 if (new URLSearchParams(location.search).get("embed")) {
   const original = window.fetch.bind(window);
   window.fetch = async (...args: Parameters<typeof fetch>) => {
@@ -43,8 +46,14 @@ if (new URLSearchParams(location.search).get("embed")) {
         .clone()
         .json()
         .then((body) => {
-          const net = (body?.result ?? body)?.netlist;
-          if (net?.image?.width) shownNet = net;
+          const result = body?.result ?? body;
+          const net = result?.netlist;
+          if (net?.image?.width) {
+            shownNet = net;
+            const size = result?.diagnostics?.scale?.analysed_size;
+            analysedSize =
+              Array.isArray(size) && size[0] > 0 && size[1] > 0 ? [Number(size[0]), Number(size[1])] : undefined;
+          }
         })
         .catch(() => {});
     return response;
@@ -120,7 +129,9 @@ function imageRect(domain: Domain) {
     // whole crop so the hub can align the crop with the printed figure.
     const net = shownNet;
     if (!cropSize || !net?.image?.width || !canvas) return rect;
-    const decoded = Math.min(1, 1800 / Math.max(cropSize.width, cropSize.height));
+    const decoded = analysedSize
+      ? analysedSize[0] / cropSize.width
+      : Math.min(1, 1800 / Math.max(cropSize.width, cropSize.height));
     const region = net.meta?.region || [0, 0, net.image.width, net.image.height];
     // The renderer letterboxes the raster in its canvas and publishes the mapping.
     const k = Number(canvas.dataset.viewScale) || rect.width / net.image.width; // css px per decoded px
@@ -239,9 +250,61 @@ function summary(domain: Domain) {
       .map((el) => el.textContent?.replace(/\s+/g, " ").trim() || "");
     return { title: "Electric circuit", readouts };
   }
-  const title =
-    document.querySelector(".mech-status")?.textContent?.replace(/\s+/g, " ").trim() || "Mechanics";
+  // The status line reads "Recognized system: Simple Pendulum · …": keep just the system.
+  const status = document.querySelector(".mech-status")?.textContent?.replace(/\s+/g, " ") || "";
+  const title = /Recognized system:\s*([^·.]+)/.exec(status)?.[1]?.trim() || "Mechanics";
   return { title, readouts: [] };
+}
+
+// A lesson page: what the figure looks like now, its readouts and everything needed to
+// bring it back to life later (the circuit netlist or mechanics project, images inline).
+async function inlineBlob(url: string) {
+  if (!url.startsWith("blob:")) return url;
+  const blob = await (await fetch(url)).blob();
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+function largestCanvas() {
+  return [...document.querySelectorAll<HTMLCanvasElement>("canvas")]
+    .filter((c) => c.offsetParent)
+    .sort((a, b) => b.width * b.height - a.width * a.height)[0];
+}
+async function capture(domain: Domain) {
+  const canvas =
+    domain === "circuit"
+      ? (document.getElementById("overlay") as HTMLCanvasElement | null)
+      : largestCanvas();
+  let snapshot = "";
+  try {
+    snapshot = canvas?.toDataURL("image/jpeg", 0.88) || "";
+  } catch {
+    snapshot = "";
+  }
+  const info = summary(domain);
+  let doc: unknown = null;
+  try {
+    if (domain === "circuit") {
+      const lab = (window as unknown as { livingPhysics?: { document(): Promise<unknown> } }).livingPhysics;
+      doc = (await lab?.document()) ?? null;
+    } else {
+      const project = (window as unknown as { mechanicsWorkspace?: { project?: { source_image?: string } } })
+        .mechanicsWorkspace?.project;
+      if (project) doc = { ...project, source_image: await inlineBlob(project.source_image || "") };
+    }
+  } catch {
+    doc = null;
+  }
+  const readouts =
+    domain === "circuit"
+      ? [...document.querySelectorAll<HTMLTableRowElement>("#readout tr")].map((tr) =>
+          [...tr.cells].map((td) => td.textContent?.trim() || "").join(" · "),
+        )
+      : info.readouts;
+  return { domain, title: info.title, readouts, snapshot, document: doc };
 }
 
 async function startEmbedBridge() {
@@ -271,6 +334,8 @@ async function startEmbedBridge() {
       setTimeout(() => report(domain), 120);
     }
     if (["play", "pause", "reset"].includes(event.data.type)) control(domain, event.data.type);
+    if (event.data.type === "capture")
+      void capture(domain).then((page) => tell(domain, "capture", { id: event.data.id, capture: page }));
   });
   new ResizeObserver(() => report(domain)).observe(document.documentElement);
   const src = params.get("src");

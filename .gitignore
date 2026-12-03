@@ -5,6 +5,7 @@ __pycache__/
 .venv/
 node_modules/
 frontend/dist/
+frontend/dist-player/
 frontend/test-results/
 frontend/playwright-report/
 *.pt

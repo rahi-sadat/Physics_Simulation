@@ -1364,3 +1364,195 @@ a.brand {
 .brand span {
   white-space: nowrap;
 }
+
+/* ------------------------------------------------------------------ lesson builder */
+.lesson-toggle .lesson-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+.lesson-toggle.primary .lesson-count {
+  background: var(--accent-ink);
+}
+.lesson-drawer {
+  position: fixed;
+  top: 64px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 70;
+  width: min(400px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: var(--surface-1);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+  color: var(--text);
+}
+.lesson-drawer[hidden] {
+  display: none;
+}
+.lesson-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 8px;
+}
+.lesson-head .eyebrow {
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lesson-drawer input,
+.lesson-drawer textarea,
+.lesson-drawer select {
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 8px 10px;
+}
+.lesson-drawer input[type="checkbox"] {
+  width: auto;
+}
+.lesson-drawer textarea {
+  resize: vertical;
+}
+.lesson-title {
+  grid-column: 1 / -1;
+  font-size: 18px !important;
+  font-weight: 650;
+}
+.lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lesson-actions .btn {
+  flex: 1;
+  min-height: 36px;
+  font-size: 13px;
+}
+.lesson-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.lesson-more select {
+  flex: 1 1 100%;
+  margin-bottom: 4px;
+}
+.lesson-more .btn {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.lesson-pages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.lesson-card {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--d, var(--accent));
+  border-radius: var(--r-lg);
+  background: var(--surface-page);
+}
+.lesson-card-top {
+  display: grid;
+  grid-template-columns: auto 56px 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+.lesson-num {
+  font-family: var(--mono);
+  color: var(--text-3);
+  font-size: 12px;
+}
+.lesson-thumb {
+  width: 56px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+}
+.lesson-card-tools {
+  display: flex;
+}
+.lesson-card-tools .btn.icon {
+  width: 28px;
+  min-height: 28px;
+  font-size: 14px;
+}
+.lesson-ask {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.lesson-question {
+  display: grid;
+  gap: 6px;
+}
+.lesson-question[hidden] {
+  display: none;
+}
+.lesson-empty {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 14px;
+}
+.lesson-empty svg {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+}
+.lesson-drawer.has-pages .lesson-empty {
+  display: none;
+}
+.lesson-offers {
+  display: grid;
+  gap: 8px;
+}
+.lesson-offers:empty {
+  display: none;
+}
+.lesson-offers-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lesson-offer-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lesson-offer small {
+  color: var(--text-3);
+  font-size: 12px;
+}
+.lesson-offer-hint {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13px;
+}

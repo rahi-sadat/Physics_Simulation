@@ -12,6 +12,7 @@ export default defineConfig({
         index: resolve(__dirname, "index.html"),
         lab: resolve(__dirname, "lab.html"),
         phone: resolve(__dirname, "phone.html"),
+        lesson: resolve(__dirname, "lesson.html"),
       },
     },
   },
