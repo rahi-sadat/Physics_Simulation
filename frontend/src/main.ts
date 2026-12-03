@@ -4,6 +4,8 @@ import {
 } from "./domains/circuit/ui/parameters";
 import { renderMeasurements } from "./domains/circuit/ui/readouts";
 import { renderExplanation } from "./domains/circuit/ui/explain";
+import { mountCircuitExplore } from "./domains/circuit/ui/explore";
+import type { ExploreGraph } from "../public/shared/explore-graph.js";
 import { translateApp } from "./shell/translation";
 import { createAppState } from "./domains/circuit/ui/state";
 import { readiness } from "./shell/readiness";
@@ -181,9 +183,18 @@ function refresh(skipControls = false, reuseSolution = false) {
   }
   renderReadouts();
   graph();
+  refreshExplore();
   renderEditor();
   translate();
   canvasEditor?.update();
+}
+let explore: ExploreGraph | undefined;
+/** The explore curve re-solves the circuit ~160 times: only while its tab is open. */
+function refreshExplore() {
+  const host = document.getElementById("explore-graph");
+  if (!host || !appState.net || appState.editing) return;
+  if (!explore) explore = mountCircuitExplore(host, appState, parameterChange);
+  if (host.offsetParent) explore.refresh();
 }
 function mutate(fn: (n: Netlist) => void, skipControls = false) {
   const before = cloneForEdit(appState.net);
@@ -808,6 +819,7 @@ const uploadWorkspace = new UploadWorkspace(
   }),
 );
 organizeWorkspace();
+document.addEventListener("workspace:tab", () => refreshExplore());
 flowControls(renderer);
 const labelControl = document.createElement("label");
 labelControl.className = "row";
@@ -896,6 +908,24 @@ register(
   }),
 );
 register(mechanicsDomain);
+// Lessons capture the circuit as it stands, with its page image inline.
+(window as unknown as { livingPhysics: unknown }).livingPhysics = {
+  document: async () => {
+    if (!appState.net) return null;
+    const net = structuredClone(appState.net);
+    // Every image travels inside the lesson (uploads are blob URLs, demos server paths).
+    if (net.image.path && !net.image.path.startsWith("data:")) {
+      const blob = await (await fetch(net.image.path)).blob();
+      net.image.path = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+    return { kind: "circuit", net };
+  },
+};
 mountDomainSwitch(document.querySelector(".topnav")!, root, { t });
 function upload(file: File) {
   return uploadWorkspace.start(file);

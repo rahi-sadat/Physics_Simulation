@@ -897,5 +897,19 @@
   "math.component_power": "Power",
   "math.node_balance": "Current balance",
   "math.node_checks": "Check current conservation at the junctions",
-  "math.assumed_note": "Values labelled Assumed in Parameters are used as assumptions in this calculation."
+  "math.assumed_note": "Values labelled Assumed in Parameters are used as assumptions in this calculation.",
+  "ui.tab_explore": "Explore",
+  "ui.explore_title": "Explore the relationship",
+  "ui.explore_hint": "Pick any value and any result: the curve shows every outcome at once. Drag the orange point and the circuit follows. Press Predict to sketch your guess first.",
+  "ui.explore_vs": "against",
+  "ui.explore_pin": "Pin curve",
+  "ui.explore_clear": "clear pins",
+  "ui.explore_predict": "Predict",
+  "ui.explore_reveal": "Reveal",
+  "ui.explore_sketch": "Sketch how {y} changes with {x} on the graph, then press Reveal.",
+  "ui.explore_drag": "Drag the point or click the curve: the circuit follows.",
+  "ui.explore_matched": "Your prediction matched",
+  "ui.explore_none": "This circuit has no adjustable value to explore yet.",
+  "ui.explore_undefined": "undefined here",
+  "ui.explore_total_power": "Total power supplied"
 }

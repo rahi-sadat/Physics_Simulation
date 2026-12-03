@@ -181,8 +181,17 @@ export function organizeWorkspace() {
   nav.className = "workspace-tabs";
   nav.setAttribute("role", "tablist");
   nav.setAttribute("aria-label", t("layout.panels"));
+  // Explore: the whole relation between one value and another, bound to the figure.
+  const explore = document.createElement("section");
+  explore.className = "panel";
+  make("h2", explore, "ui.explore_title").className = "panel-head";
+  make("p", explore, "ui.explore_hint").className = "panel-body muted small";
+  const exploreHost = make("div", explore);
+  exploreHost.id = "explore-graph";
+  exploreHost.className = "panel-body";
   const items: [string, string, HTMLElement][] = [
     ["parameters", "parameters", parameters],
+    ["explore", "ui.tab_explore", explore],
     ["readouts", "ui.tab_readouts", readoutPane],
     ["explain", "ui.explain", explain],
     ["warnings", "layout.checklist", warnings],

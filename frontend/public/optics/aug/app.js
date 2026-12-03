@@ -2,6 +2,7 @@
 import {solveImaging, traceRefraction, insidePolygon, IMAGING, REFRACTION, MIRRORS, axisAt, frame, objectForImage, deg, rad, vec} from './physics.js';
 import {lensMirrorSteps, refractionSteps, renderSteps, num} from './formulas.js';
 import {buildLayers, strokeWidth, makeCanvas} from './layers.js';
+import {mountExploreGraph} from '../../shared/explore-graph.js';
 // Upload pipeline: YOLO + OCR -> ray vectorizer -> SAM 2 masks (backend), then segmentation layers here.
 
 const $ = id => document.getElementById(id);
@@ -822,6 +823,57 @@ function panel(sol) {
   if (html !== lastSteps) { $('steps').innerHTML = html; lastSteps = html; }
   $('readout').replaceChildren(...rows.flatMap(([k, v]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; return [dt, dd]; }));
   syncSliders();
+  explore?.refresh();
+}
+
+// explore graph ------------------------------------------------------
+// Any slider against any result, solved across the slider's whole range. The point on
+// the curve is the figure as it stands; dragging it moves the printed figure.
+let explore = null;
+const OUTPUTS = {
+  v: ['Image distance v', 'len'], m: ['Magnification m', ''], hp: ['Image height h′', 'len'],
+  r: ['Angle of refraction r', '°'], deviation: ['Deviation δ', '°'], shift: ['Lateral shift d', 'len'],
+  e: ['Emergent angle e', '°'], critical: ['Critical angle c', '°'],
+};
+// Only what the sliders change (a full copy of the figure is far too slow per sample).
+function sliderState(e) {
+  return {object_arrow: e.object_arrow && {...e.object_arrow}, focal: e.focal, n1: e.n1, n2: e.n2,
+    rayOrigin: e.rayOrigin && {...e.rayOrigin}, rayTarget: e.rayTarget && {...e.rayTarget}};
+}
+function opticsValues() {
+  const e = S.e, sc = {scale: S.scale.px, unit: S.scale.unit};
+  if (IMAGING.has(e.kind)) {
+    const sol = solveImaging(e, S.bounds);
+    if (!sol) return {};
+    const v = lensMirrorSteps(sol, {convention: opts.convention, ...sc}).values;
+    return sol.atInfinity ? {u: v.u} : {u: v.u, v: v.v, m: v.m, hp: v.hp};
+  }
+  const tr = traceRefraction(e, S.bounds);
+  return tr ? refractionSteps(tr, e, sc).values : {};
+}
+function mountExplore() {
+  const host = $('explore');
+  if (!host || explore) return;
+  explore = mountExploreGraph(host, {
+    inputs: () => S ? sliders.map(s => ({id: s.name, label: s.label, unit: s.name === 'i' ? '°' : s.name.startsWith('n') ? '' : S.scale.unit, min: Number(s.min), max: Number(s.max), value: s.get()})) : [],
+    outputs: () => {
+      if (!S) return [];
+      const now = opticsValues();
+      return Object.entries(OUTPUTS).filter(([k]) => k in now || (k === 'v' && IMAGING.has(S.e.kind) && S.e.kind !== 'plane_mirror'))
+        .map(([id, [label, unit]]) => ({id, label, unit: unit === 'len' ? S.scale.unit : unit}));
+    },
+    evaluate(id, x) {
+      const s = sliders.find(s => s.name === id);
+      if (!S || !s) return undefined;
+      const saved = sliderState(S.e);
+      try { s.set(x); return opticsValues(); } catch { return undefined; } finally { Object.assign(S.e, saved); }
+    },
+    seek(id, x) { const s = sliders.find(s => s.name === id); if (s) { s.set(x); render(); } },
+    defaults: () => S && IMAGING.has(S.e.kind) ? {input: 'u', output: S.e.kind === 'plane_mirror' ? 'm' : 'v'} : {input: 'i', output: S?.e.kind === 'prism_body' ? 'deviation' : 'r'},
+    pinLabel: () => sliders.filter(s => s.name !== explore?.state().input).slice(0, 2).map(s => `${s.label.split(' ').pop()} = ${s.fmt(s.get())}`).join(' · '),
+    format: (v, unit) => !Number.isFinite(v) ? '—' : unit === '°' ? `${num(v, 1)}°` : unit ? `${num(v, 1)} ${unit}` : num(v, 2),
+    words: {drag: 'Drag the point or click the curve: the figure follows.', none: 'Load a figure to explore its relationships.'},
+  });
 }
 
 // sliders ------------------------------------------------------------
@@ -846,7 +898,7 @@ function buildControls() {
     input.oninput = () => { set(Number(input.value)); render(); };
     wrap.append(title, out, input);
     box.append(wrap);
-    sliders.push({input, out, get, fmt});
+    sliders.push({name, label: label.replace(/<[^>]+>/g, ''), min, max, input, out, get, set, fmt});
   };
   if (imaging) {
     const F = frame(e);
@@ -1127,6 +1179,17 @@ if (EMBED) {
   document.documentElement.dataset.embed = EMBED;
   window.addEventListener('message', event => {
     if (event.origin !== location.origin || event.data?.target !== 'phys-domain') return;
+    if (event.data.type === 'capture') {
+      let snapshot = '';
+      try { snapshot = canvas.toDataURL('image/jpeg', .88); } catch {}
+      const info = describe();
+      tellParent('capture', {id: event.data.id, capture: {
+        domain: 'optics', title: info?.title || 'Optics', snapshot,
+        readouts: (info?.readout || []).map(([k, v]) => `${k}: ${v}`),
+        document: S ? {kind: 'optics', e: structuredClone(S.e), bounds: S.bounds, scale: S.scale, convention: opts.convention, W: S.W, H: S.H} : null,
+      }});
+      return;
+    }
     if (event.data.type === 'mode') {
       const mode = String(event.data.mode);
       document.documentElement.dataset.embed = mode === 'focus' ? 'focus' : 'overlay';
@@ -1156,3 +1219,5 @@ if (embedSrc) {
 } else if (EMBED) {
   tellParent('ready', {summary: describe()});
 }
+
+mountExplore();
