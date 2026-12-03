@@ -1,0 +1,27 @@
+# Only what the image needs: sources, runtime models, the dependency pins.
+.git
+.venv
+.venv-sam
+**/__pycache__
+**/node_modules
+frontend/dist
+frontend/dist-player
+frontend/test-results
+frontend/playwright-report
+frontend/tests
+frontend/browser-tests
+backend/tests
+models/sam2
+data
+output
+tmp
+fixtures/*
+!fixtures/rc_charge.json
+docs/*
+!docs/mechanics
+*.zip
+*.egg-info
+config.local.yaml
+models/*-synthetic-*.pt
+models/yolo26n.pt
+models/yolo26s.pt

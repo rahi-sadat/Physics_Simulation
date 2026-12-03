@@ -23,6 +23,14 @@ anywhere.
 - **Open the slot.** The sliders icon on a live figure opens its parameters, readouts
   and the worked solution step by step.
 - **Open the focus canvas.** The focus icon gives the figure the whole screen.
+- **Explore the whole relationship.** The Explore tab (circuits) and panel (optics)
+  plot any value against any result across its range, with the figure as a point on
+  the curve. Drag the point and the figure follows; pin curves to compare; press
+  **Predict** to sketch a guess first and get a match score.
+- **Build a lesson.** Press **Add to lesson** on any live figure. Each becomes a page
+  with your notes and an optional predict-first question. Present it, print it to PDF,
+  or **Download** it as one HTML file that runs offline in any browser, with circuits
+  and optics still live. Lessons are saved in your browser, never uploaded.
 - **Send from a phone.** Press **Phone camera**, scan the QR code, take a photo of a
   diagram, and it opens on the computer.
 - **English figures; English and Bangla workspaces.** RapidOCR reads figure labels
@@ -131,6 +139,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\fetch_datasets.ps1
 | `/lab.html`   | Circuit and mechanics workspaces (also used inside the focus canvas) |
 | `/optics/`    | Augmented optics view with a library of textbook figures             |
 | `/phone.html` | Phone capture page (opened from the QR code)                         |
+| `/lesson.html` | Lesson player (`?id=` a lesson saved in this browser)               |
 
 ## Project structure
 
@@ -232,6 +241,13 @@ cd frontend; npm run test:all
 ```
 
 Browser tests run against a running server: `.\.venv\Scripts\python.exe manage.py browser`.
+
+## Deploying
+
+`Dockerfile` builds the whole app as one image (CPU or NVIDIA GPU). Pushing to the
+`deploy` branch publishes it to a Hugging Face Space through
+`.github/workflows/deploy-hf-space.yml`. Setup, GPU prices, sleep time and public mode
+are in [docs/deploy.md](docs/deploy.md).
 
 ## Troubleshooting
 
