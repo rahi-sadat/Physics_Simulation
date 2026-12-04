@@ -697,7 +697,7 @@ def _page_furniture(image, box, texts):
     return abs(np.mean(np.exp(2j*np.array(angles)))) > .84
 
 
-def find_figures(page, check=lambda: None, *, layout_backend=None):
+def _locate_figures(page, check=lambda: None, *, layout_backend=None):
     """Locate complete figures first; classify physics domains only after that.
 
     A successful layout pass returning no figures is authoritative. Geometric
@@ -806,3 +806,50 @@ def find_figures(page, check=lambda: None, *, layout_backend=None):
         for det in figure["detections"]:
             det["bbox"] = [v / scale for v in det["bbox"]]
     return figures
+
+def find_figures(page, check=lambda: None, *, layout_backend=None):
+    from collections import Counter
+    from .suitability import pictorial_region, split_networks
+
+    accepted = []
+    for figure in _locate_figures(page, check, layout_backend=layout_backend):
+        x, y, r, b = figure["bbox"]
+        crop = page[y:b, x:r]
+        domain = figure.get("domain", "unknown")
+        objects = figure.get("objects", {})
+        detections = figure.get("detections", [])
+        if pictorial_region(crop):
+            # Preserve shaded schematics with evidence of a physical arrangement.
+            circuit = domain == "circuit" and "voltage_source" in objects and len(objects) > 1
+            optic = domain == "optics" and any(
+                k in objects for k in ("object_arrow", "image_arrow", "light_source")
+            )
+            if not (circuit or optic or domain == "mechanics"):
+                continue
+        pieces = split_networks(crop, detections, domain) if domain != "unknown" else []
+        if pieces:
+            for (a, t, c, d), group in pieces:
+                parts = []
+                for i in group:
+                    part = detections[i]
+                    box = [v - off for v, off in zip(part["bbox"], (a, t, a, t))]
+                    parts.append({**part, "bbox": box})
+                accepted.append(
+                    {
+                        **figure,
+                        "bbox": [x + a, y + t, x + c, y + d],
+                        "detections": parts,
+                        "objects": dict(Counter(p["kind"] for p in parts)),
+                    }
+                )
+            continue
+        if domain != "unknown" and not detections:
+            figure.update(
+                domain="unknown",
+                label=LABELS["unknown"],
+                review_reason="Choose a domain to check this drawing.",
+            )
+        accepted.append(figure)
+    for index, figure in enumerate(accepted, 1):
+        figure["id"] = f"f{index}"
+    return accepted
