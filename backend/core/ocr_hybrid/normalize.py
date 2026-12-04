@@ -10,7 +10,7 @@ NUMBER = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
 # A bare R/C/L names a resistor/capacitor/inductor only when a value is assigned to
 # it ("C = 2 µF", "R = 10 Ω"); lower-case "r =" stays the internal-resistance form.
 NAME = r"(?:[RCLVEIKSG]\d+|[RCLVE]x|E|ε|[RCLPQS](?=\s*[=:]))"
-UNIT = r"(?:ohms?|volts?|amps?|farads?|henry|watts?|[ΩωVvAaFfHhWw])"
+UNIT = r"(?:(?i:ohms?|volts?|amps?|farads?|henry|watts?)\b|[ΩωVvAaFfHhWw])"
 
 
 def normalize(text):
@@ -21,6 +21,8 @@ def normalize(text):
     for word, prefix in BN_PREFIXES:
         text = re.sub(word + r"\s*(?=[ΩVAFHW])", prefix, text)
     text = re.sub(r"(?<=\d),(?=\d)", ".", text)
+    # Printed books set the decimal point as a raised dot: 1·5 Ω.
+    text = re.sub(r"(?<=\d)\s?[·•∙⋅]\s?(?=\d)", ".", text)
     # Only an explicit numeric SI prefix position licenses u/µ/μ equivalence.
     text = re.sub(r"(?<=\d)\s*[uµμ](?=[FHAVΩ])", " µ", text)
     return re.sub(r"\s+", " ", text).strip()
@@ -58,10 +60,13 @@ def parse(text, context=None):
         label = name[1]
         text = text[name.end() :].lstrip("=: ")
     else:
-        resistance = re.match(r"^(?:[Ii]nternal [Rr]esistance\s*|r\s*=\s*)", text)
+        resistance = re.match(r"^(?:[Ii]nternal [Rr]esistance\s*|r\s*\d?\s*=\s*)", text)
         if resistance:
             internal = True
             text = text[resistance.end() :]
+        else:
+            # "R1" and "= 1.5 Ω" printed on two lines reach OCR as separate boxes.
+            text = re.sub(r"^[=:]\s*(?=[+-]?[\d.])", "", text)
     unknown = text == "?"
     match = re.fullmatch(r"(" + NUMBER + r")\s*([pnuµμmkKMG]?)\s*(" + UNIT + r")?", text)
     number, unit, prefix = None, None, ""

@@ -192,6 +192,24 @@ def associate(components, texts, weight=1.0):
         )
         if item["parsed"] is None:
             item.update(outcome="ignored", reason="not_parseable")
+    # OCR can return a fragment ("5Ω") inside the full reading ("= 1.5Ω") of one label.
+    for index, item in enumerate(texts):
+        if index in confirmed or item["parsed"] is None or item.get("refines_assigned_value"):
+            continue
+        a = item["bbox"]
+        area = max(1e-9, (a[2] - a[0]) * (a[3] - a[1]))
+        fragment = re.sub(r"\s+", "", item["text"])
+        for other in texts:
+            b = other["bbox"]
+            if other is item or other["parsed"] is None or (b[2] - b[0]) * (b[3] - b[1]) <= area:
+                continue
+            inside = max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(
+                0, min(a[3], b[3]) - max(a[1], b[1])
+            )
+            if inside > 0.8 * area and fragment in re.sub(r"\s+", "", other["text"]):
+                item.update(outcome="ignored", reason="fragment_of_label")
+                item["parsed"] = None
+                break
     if not components:
         return warnings
     for item in texts:

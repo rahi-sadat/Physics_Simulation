@@ -96,6 +96,8 @@ def normalize(text):
     for word, prefix in BN_PREFIXES:
         text = re.sub(word + r"\s*(?=[ΩVAFHW])", prefix, text)
     text = re.sub(r"(?<=\d),(?=\d)", ".", text)
+    # Printed books set the decimal point as a raised dot: 1·5 Ω.
+    text = re.sub(r"(?<=\d)\s?[·•∙⋅]\s?(?=\d)", ".", text)
     # Hyphen/dash separator between designator and value: 'R2-3Q' -> 'R2 = 3Q'
     text = re.sub(r"([RCLVE]\s*\d+)\s*[-–—]\s*(?=\d)", r"\1 = ", text)
     # Subscript OCR confusions on resistor designator (e.g. Rz -> R3, Ri/Ru -> R1, Rs -> R3, Ry -> R)
@@ -132,7 +134,10 @@ def parse_value(raw, context=None):
     emf = label in {"E", "ε"}
     if name:
         text = text[: name.start()] + " " + text[name.end() :]
-    internal = bool(re.search(r"\binternal\s+resistance\b|\br\s*=", text, re.I))
+    # Lower-case r (r, r1, r₂) is a cell's internal resistance; R = … is a resistor.
+    internal = bool(
+        re.search(r"\binternal\s+resistance\b", text, re.I) or re.search(r"\br\s*\d?\s*=", text)
+    )
     unknown = bool(
         re.search(
             r"\?|\bfind\b|\bdetermine\b|\bunknown\b|\bx\b|নির্ণয়|নির্ণয়|বের কর|কত",
