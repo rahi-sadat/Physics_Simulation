@@ -1,0 +1,77 @@
+{
+  "manifest": "data/eval/page_layout/benchmark.json",
+  "benchmark_sha256": "4730afc6cebe40a1b2335432645c979c2abe698c6ee0780e668feaad478f52a1",
+  "date": "2026-12-04",
+  "iou_threshold": 0.5,
+  "annotation_provenance": "Agent-reviewed coarse boxes from the original images; not human ground truth. Ten page photographs and four text-only crops were fixed before running the final comparison. Existing component detectors have previously seen this source archive. This is a same-book local diagnostic, not an independent cross-book accuracy benchmark. Four additional value/node regions on the paired-diagram page were added after visual inspection exposed a crop-completeness failure; final results are validation/regression measurements.",
+  "baseline_note": "Legacy inference outputs reused from the initial paired run; its code path and model/settings were unchanged. Metrics recalculated for the additional value/node regions.",
+  "timing_note": "Cold initialization and concurrent verification are included; not a controlled latency benchmark.",
+  "summary": {
+    "legacy": {
+      "true_positive": 6,
+      "false_positive": 16,
+      "missed": 4,
+      "figures": 10,
+      "labels_covered": 16,
+      "labels": 20,
+      "precision": 0.2727272727272727,
+      "recall": 0.6,
+      "mean_best_iou": 0.559805013665436,
+      "text_only_cases": 5,
+      "text_only_with_false_box": 3
+    },
+    "model": {
+      "true_positive": 10,
+      "false_positive": 0,
+      "missed": 0,
+      "figures": 10,
+      "labels_covered": 20,
+      "labels": 20,
+      "precision": 1.0,
+      "recall": 1.0,
+      "mean_best_iou": 0.8127574968395983,
+      "text_only_cases": 5,
+      "text_only_with_false_box": 0
+    }
+  },
+  "verification": {
+    "regression_tests_passed": 87,
+    "frontend_build": "passed",
+    "ruff": "passed",
+    "model_integrity": "13 bundled files verified",
+    "mixed_domain_fixture": {
+      "matched_figures": 3,
+      "required_labels_retained": 3,
+      "domains": [
+        "circuit",
+        "optics",
+        "mechanics"
+      ]
+    }
+  },
+  "implementation_sha256": {
+    "backend/page/figures.py": "7408eb959c251f6388d597292601ff925e87cdf8be5d74be568956645b9c2e8e",
+    "backend/page/layout_detector.py": "3563d727dbd60e9c55d6e776123047168b0fddcc57715bd48a7693829340c60d",
+    "backend/page/crop_refinement.py": "db04ab54bd26ae2bf8a8125b5cbe8cc84b69183b40095503015cc7174adf1af4",
+    "backend/page/router.py": "445b44f51f7d18b795a9d7ade0b297b118ba5fc2778ff4c0e06bc1aa187621aa"
+  },
+  "running_server_followup": {
+    "cause": "Port 8001 was still running the pre-update server. The old API reproduced four boxes and returned no layout version/source.",
+    "fixed": "Restarted the app on the same port; added API-version validation in the browser and checkpoint-aware domain-model caching.",
+    "photo_070_live_figures": 1,
+    "photo_070_bbox": [
+      557,
+      1136,
+      1137,
+      1741
+    ],
+    "text_only_live_figures": 0,
+    "detector_version": 2,
+    "checks": {
+      "page_api_and_model_cache_tests": 33,
+      "frontend_api_tests": 3,
+      "frontend_build": "passed",
+      "ruff": "passed"
+    }
+  }
+}

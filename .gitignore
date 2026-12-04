@@ -32,6 +32,7 @@ docs/smoke_first.json
 docs/ocr_diagnostic.json
 docs/browser*.png
 .cache/
+output/page-layout-review/
 *.log
 *.pid
 *.zip

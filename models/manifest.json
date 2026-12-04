@@ -90,6 +90,22 @@
       "role": "SAM 2.1 (Hiera tiny) segmenter for movable optics parts",
       "source": "https://github.com/facebookresearch/sam2",
       "license": "Apache-2.0"
+    },
+    {
+      "path": "models/layout/pp-doclayout-plus-l.onnx",
+      "bytes": 129736329,
+      "sha256": "77afb2caa74dd13240d087d2eced91d7fcd2caebd16006a0a66162fc8707ff0e",
+      "role": "Page-level figure/paragraph layout detector (PP-DocLayout_plus-L, ONNX, CPU)",
+      "source": "https://huggingface.co/PaddlePaddle/PP-DocLayout_plus-L_onnx/tree/feb74619326f634e0e883218598096a3733ad9f7",
+      "license": "Apache-2.0; see models/licenses/PaddleOCR-Apache-2.0.txt"
+    },
+    {
+      "path": "models/layout/pp-doclayout-plus-l.yml",
+      "bytes": 1838,
+      "sha256": "d60f782a16f96afb27e8280399899a94c3e9ffc694ffb2f913ea00af1c522f1e",
+      "role": "Pinned preprocessing and class order for the page-layout detector",
+      "source": "https://huggingface.co/PaddlePaddle/PP-DocLayout_plus-L_onnx/tree/feb74619326f634e0e883218598096a3733ad9f7",
+      "license": "Apache-2.0; see models/licenses/PaddleOCR-Apache-2.0.txt"
     }
   ]
 }

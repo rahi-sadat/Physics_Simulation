@@ -56,8 +56,10 @@ page or PDF ─▶ find figures ─▶ route to domain ─▶ detect parts ─�
                      live overlay on the page ◀─ simulate + formulas ◀─ segment ◀─────┘
 ```
 
-1. **Find figures.** Ink is grouped into figures; long strokes seed a figure and
-   nearby labels join it, while paragraph text never does.
+1. **Find figures.** A local document-layout model separates figure and text regions.
+   Drawing structure and component evidence refine the box; nearby values are kept
+   whole while paragraph boundaries limit expansion. See [page detection](docs/page-layout.md)
+   for the comparison, configuration and offline model installation.
 2. **Route.** Each figure is scored by three detectors (circuit, optics, mechanics);
    the domain whose own objects are found with the most confidence wins. The student
    can switch it.

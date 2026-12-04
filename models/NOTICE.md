@@ -48,5 +48,13 @@ EasyOCR is maintained by JaidedAI under Apache License 2.0, preserved in
 Sources: <https://github.com/JaidedAI/EasyOCR>,
 <https://github.com/JaidedAI/EasyOCR/releases/tag/v1.1.8>.
 
+## Page layout
+
+`layout/pp-doclayout-plus-l.onnx` and its preprocessing/class configuration are
+the official PaddlePaddle PP-DocLayout_plus-L ONNX export, pinned to revision
+`feb74619326f634e0e883218598096a3733ad9f7`. Source and SHA-256 hashes are in
+`manifest.json` and [the model card](layout/MODEL_CARD.md). The existing
+`licenses/PaddleOCR-Apache-2.0.txt` preserves the upstream Apache-2.0 terms.
+
 Models retain their upstream terms and carry no accuracy guarantee.
 This inventory makes no project-wide license grant.

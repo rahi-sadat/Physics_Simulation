@@ -1,0 +1,428 @@
+{
+  "schema_version": 1,
+  "annotation_provenance": "Agent-reviewed coarse boxes from the original images; not human ground truth. Ten page photographs and four text-only crops were fixed before running the final comparison. Existing component detectors have previously seen this source archive. This is a same-book local diagnostic, not an independent cross-book accuracy benchmark. Four additional value/node regions on the paired-diagram page were added after visual inspection exposed a crop-completeness failure; final results are validation/regression measurements.",
+  "cases": [
+    {
+      "id": "photo-002",
+      "split": "holdout",
+      "archive": "output/circuit-textbook/circuit-textbook-labeled.zip",
+      "member": "images/photos/photo_2_2026-11-27_01-48-02.jpg",
+      "sha256": "69d5e9eb5d5116bbf02737b2279a4853eaf15abe9d646f7049f0869c5d858708",
+      "figures": [
+        [
+          190,
+          525,
+          1590,
+          1490
+        ]
+      ],
+      "required_labels": [
+        [
+          665,
+          530,
+          895,
+          590
+        ],
+        [
+          1020,
+          825,
+          1300,
+          900
+        ]
+      ]
+    },
+    {
+      "id": "photo-011",
+      "split": "holdout",
+      "archive": "output/circuit-textbook/circuit-textbook-labeled.zip",
+      "member": "images/photos/photo_11_2026-11-27_01-48-02.jpg",
+      "sha256": "eefc4d363308ebe756b55a9a884b416333641b526a835174ffa1c0a5ff054d37",
+      "figures": [
+        [
+          200,
+          300,
+          1000,
+          825
+        ]
+      ],
+      "required_labels": [
+        [
+          570,
+          760,
+          760,
+          820
+        ]
+      ],
+      "ignore": [
+        [
+          1260,
+          0,
+          2000,
+          2560
+        ]
+      ]
+    },
+    {
+      "id": "photo-018",
+      "split": "holdout",
+      "archive": "output/circuit-textbook/circuit-textbook-labeled.zip",
+      "member": "images/photos/photo_18_2026-11-27_01-48-02.jpg",
+      "sha256": "a9d6ba8f5556da472b4243cab8e44e71c88699e576aff9708c1112c66a180377",
+      "figures": [
+        [
+          610,
+          970,
+          1240,
+          1480
+        ]
+      ],
+      "required_labels": [
+        [
+          970,
+          970,
+          1100,
+          1060
+        ],
+        [
+          750,
+          1410,
+          1100,
+          1480
+        ]
+      ]
+    },
+    {
+      "id": "photo-025",
+      "split": "holdout",
+      "archive": "output/circuit-textbook/circuit-textbook-labeled.zip",
+      "member": "images/photos/photo_25_2026-11-27_01-48-02.jpg",
+      "sha256": "cde7a16f9787a7abe1da68eddc07020b970b29a2bc88fe5419c260bfe6a4b03a",
+      "figures": [
+        [
+          90,
+          730,
+          1630,
+          1460
+        ]
+      ],
+      "required_labels": [
+        [
+          1310,
+          735,
+          1620,
+          820
+        ],
+        [
+          195,
+          1260,
+          330,
+          1320
+        ],
+        [
+          450,
+          1260,
+          600,
+          1320
+        ],
+        [
+          715,
+          1260,
+          860,
+          1320
+        ],
+        [
+          1300,
+          1230,
+          1510,
+          1320
+        ]
+      ]
+    },
+    {
+      "id": "photo-033",
+      "split": "holdout",
+      "archive": "output/circuit-textbook/circuit-textbook-labeled.zip",
+      "member": "images/photos/photo_33_2026-11-27_01-48-03.jpg",
+      "sha256": "42a25c633cb46721ae404461eaee2d00bef9042ae10fd1a3df583c9a6fd2805b",
+      "figures": [
+        [
+          350,
+          525,
+          800,
+          930
+        ]
+      ],
+      "required_labels": [
+        [
+          470,
+          865,
+          745,
+          925
+        ]
+      ],
+      "ignore": [
+        [
+          1260,
+          0,
+          2000,
+          2560
+        ]
+      ]
+    },
+    {
+      "id": "photo-046",
+      "split": "holdout",
+      "archive": "output/circuit-textbook/circuit-textbook-labeled.zip",
+      "member": "images/photos/photo_46_2026-11-27_01-48-03.jpg",
+      "sha256": "86bf9be39c09e51666a4e4ddc7b9c351254fcb633132b55258c318808776ee35",
+      "figures": [
+        [
+          230,
+          1110,
+          1220,
+          1460
+        ]
+      ],
+      "required_labels": [
+        [
+          330,
+          1120,
+          470,
+          1180
+        ],
+        [
+          975,
+          1400,
+          1090,
+          1460
+        ]
+      ],
+      "ignore": [
+        [
+          1450,
+          0,
+          2000,
+          2560
+        ]
+      ]
+    },
+    {
+      "id": "photo-058",
+      "split": "holdout",
+      "archive": "output/circuit-textbook/circuit-textbook-labeled.zip",
+      "member": "images/photos/photo_58_2026-11-27_01-48-03.jpg",
+      "sha256": "9949d588e36560c0d59a93dd6d1c3b5e384e346cda8c9f9b8e3cc64ee0a81a89",
+      "figures": [
+        [
+          190,
+          925,
+          1395,
+          1500
+        ]
+      ],
+      "required_labels": [
+        [
+          855,
+          1430,
+          1040,
+          1495
+        ],
+        [
+          1250,
+          1125,
+          1385,
+          1210
+        ]
+      ]
+    },
+    {
+      "id": "photo-070",
+      "split": "holdout",
+      "archive": "output/circuit-textbook/circuit-textbook-labeled.zip",
+      "member": "images/photos/photo_70_2026-11-27_01-48-03.jpg",
+      "sha256": "40e0d4f8b75d7eb6cf5e877def94d93206636c92d9d62d90475f0a04bed4a75f",
+      "figures": [
+        [
+          540,
+          1170,
+          1140,
+          1740
+        ]
+      ],
+      "required_labels": [
+        [
+          1000,
+          1530,
+          1110,
+          1610
+        ],
+        [
+          760,
+          1665,
+          880,
+          1730
+        ]
+      ]
+    },
+    {
+      "id": "photo-081",
+      "split": "holdout",
+      "archive": "output/circuit-textbook/circuit-textbook-labeled.zip",
+      "member": "images/photos/photo_81_2026-11-27_01-48-03.jpg",
+      "sha256": "95ed297e4a183fad5bd01d2e2d34e9254c7d0792bcd475b1147264972837adde",
+      "figures": [
+        [
+          450,
+          950,
+          1275,
+          1570
+        ]
+      ],
+      "required_labels": [
+        [
+          850,
+          1485,
+          1080,
+          1570
+        ]
+      ]
+    },
+    {
+      "id": "photo-095",
+      "split": "holdout",
+      "archive": "output/circuit-textbook/circuit-textbook-labeled.zip",
+      "member": "images/photos/photo_95_2026-11-27_01-48-04.jpg",
+      "sha256": "04e54a0277da7b40006c0522fc7c0b3067d52fb006e1218e84a98ba3778a3ffe",
+      "figures": [
+        [
+          620,
+          845,
+          1460,
+          1365
+        ]
+      ],
+      "required_labels": [
+        [
+          1100,
+          1290,
+          1350,
+          1360
+        ],
+        [
+          1075,
+          895,
+          1260,
+          965
+        ]
+      ]
+    },
+    {
+      "id": "negative-011",
+      "split": "holdout",
+      "archive": "output/circuit-textbook/circuit-textbook-labeled.zip",
+      "member": "images/photos/photo_11_2026-11-27_01-48-02.jpg",
+      "sha256": "eefc4d363308ebe756b55a9a884b416333641b526a835174ffa1c0a5ff054d37",
+      "crop": [
+        100,
+        900,
+        1210,
+        1700
+      ],
+      "figures": []
+    },
+    {
+      "id": "negative-070",
+      "split": "holdout",
+      "archive": "output/circuit-textbook/circuit-textbook-labeled.zip",
+      "member": "images/photos/photo_70_2026-11-27_01-48-03.jpg",
+      "sha256": "40e0d4f8b75d7eb6cf5e877def94d93206636c92d9d62d90475f0a04bed4a75f",
+      "crop": [
+        20,
+        0,
+        1550,
+        1100
+      ],
+      "figures": []
+    },
+    {
+      "id": "negative-033",
+      "split": "holdout",
+      "archive": "output/circuit-textbook/circuit-textbook-labeled.zip",
+      "member": "images/photos/photo_33_2026-11-27_01-48-03.jpg",
+      "sha256": "42a25c633cb46721ae404461eaee2d00bef9042ae10fd1a3df583c9a6fd2805b",
+      "crop": [
+        0,
+        940,
+        1200,
+        2560
+      ],
+      "figures": []
+    },
+    {
+      "id": "negative-081",
+      "split": "holdout",
+      "archive": "output/circuit-textbook/circuit-textbook-labeled.zip",
+      "member": "images/photos/photo_81_2026-11-27_01-48-03.jpg",
+      "sha256": "95ed297e4a183fad5bd01d2e2d34e9254c7d0792bcd475b1147264972837adde",
+      "crop": [
+        0,
+        0,
+        1550,
+        900
+      ],
+      "figures": []
+    },
+    {
+      "id": "mixed_page",
+      "split": "calibration",
+      "path": "fixtures/pages/mixed_page.png",
+      "sha256": "ec920c0d9ec7a5f19e41b6b4c496f0794b880cfd952e777cd3e56e503a06f524",
+      "figures": [
+        [
+          85,
+          215,
+          700,
+          565
+        ],
+        [
+          805,
+          265,
+          1410,
+          525
+        ],
+        [
+          235,
+          855,
+          595,
+          1265
+        ]
+      ],
+      "required_labels": [
+        [
+          90,
+          405,
+          200,
+          470
+        ],
+        [
+          590,
+          355,
+          670,
+          400
+        ],
+        [
+          460,
+          1000,
+          590,
+          1035
+        ]
+      ]
+    },
+    {
+      "id": "english-text-only",
+      "split": "holdout",
+      "generator": "english_paragraphs",
+      "figures": []
+    }
+  ]
+}

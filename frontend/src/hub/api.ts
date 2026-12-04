@@ -19,6 +19,9 @@ export interface Figure {
   domain: DomainId;
   label: string;
   confidence: number;
+  figure_confidence?: number | null;
+  layout_source?: string;
+  layout_warning?: string;
   scores: Record<string, number>;
   objects: Record<string, number>;
   crop_url: string;
@@ -45,9 +48,15 @@ export async function getDoc(id: string): Promise<DocSummary> {
 }
 
 export async function findFigures(id: string, page: number): Promise<Figure[]> {
-  const body = await json<{ figures: Figure[] }>(
+  const restartMessage = "Restart the app to load its update, then reopen this page.";
+  const response = await fetch("/api/page-detector", { cache: "no-store" });
+  if (!response.ok) throw new Error(restartMessage);
+  const detector = await json<{ detector_version?: number }>(response);
+  if (detector.detector_version !== 2) throw new Error(restartMessage);
+  const body = await json<{ figures: Figure[]; detector_version?: number }>(
     await fetch(`/api/doc/${id}/page/${page}/figures`, { method: "POST" }),
   );
+  if (body.detector_version !== detector.detector_version) throw new Error(restartMessage);
   return body.figures;
 }
 

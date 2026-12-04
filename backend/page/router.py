@@ -14,6 +14,7 @@ from fastapi.responses import Response
 from ..core.preprocess import MAX_BYTES
 from .circuit_region import printed_circuit_sample
 from .figures import find_figures
+from .layout_detector import DETECTOR_API_VERSION, layout_cache_key
 from .store import decode_pages, store
 
 router = APIRouter()
@@ -31,7 +32,9 @@ async def _ingest(data: bytes, name: str, source: str) -> dict:
     try:
         pages = await run_in_threadpool(decode_pages, data)
     except Exception as exc:
-        code = str(exc) if str(exc) in {"too_large", "too_many_pixels", "too_small"} else "undecodable"
+        code = (
+            str(exc) if str(exc) in {"too_large", "too_many_pixels", "too_small"} else "undecodable"
+        )
         raise HTTPException(415, detail={"code": code}) from exc
     key = store.add(name, pages, source)
     return store.summary(key)
@@ -57,6 +60,23 @@ async def upload_doc(image: UploadFile = File(...)):
     return await _ingest(data, image.filename or "page", "upload")
 
 
+@router.get("/api/page-detector")
+def page_detector():
+    """Allow the browser to distinguish this pipeline from an older running server."""
+    from ..core.config import load_config, resolve_path
+
+    settings = load_config().get("page_layout", {})
+    files = [
+        settings.get("weights", "models/layout/pp-doclayout-plus-l.onnx"),
+        settings.get("spec", "models/layout/pp-doclayout-plus-l.yml"),
+    ]
+    return {
+        "detector_version": DETECTOR_API_VERSION,
+        "backend": settings.get("backend", "auto"),
+        "model_files_present": all(resolve_path(p).is_file() for p in files),
+    }
+
+
 @router.get("/api/doc/{doc_id}")
 def doc_summary(doc_id: str):
     _doc(doc_id)
@@ -68,34 +88,40 @@ def page_png(doc_id: str, index: int):
     doc = _doc(doc_id)
     if not 0 <= index < len(doc["pages"]):
         raise HTTPException(404, detail={"code": "invalid_page"})
-    return Response(doc["pages"][index]["png"], media_type="image/png",
-                    headers={"Cache-Control": "private, max-age=3600"})
+    return Response(
+        doc["pages"][index]["png"],
+        media_type="image/png",
+        headers={"Cache-Control": "private, max-age=3600"},
+    )
 
 
 @router.post("/api/doc/{doc_id}/page/{index}/figures")
 async def page_figures(doc_id: str, index: int):
     doc = _doc(doc_id)
+    version = layout_cache_key()
+    versions = doc.setdefault("figure_versions", {})
     cached = doc["figures"].get(index)
-    if cached is not None:
-        return {"figures": cached, "cached": True}
+    if cached is not None and versions.get(index) == version:
+        return {"figures": cached, "cached": True, "detector_version": DETECTOR_API_VERSION}
     lock = _figure_locks.setdefault((doc_id, index), threading.Lock())
 
     def run():
         with lock:
-            if index in doc["figures"]:
+            if index in doc["figures"] and versions.get(index) == version:
                 return doc["figures"][index]
             started = time.perf_counter()
             figures = find_figures(_page_image(doc, index))
             for f in figures:
-                f["crop_url"] = f"/api/doc/{doc_id}/page/{index}/figure/{f['id']}.png"
+                f["crop_url"] = f"/api/doc/{doc_id}/page/{index}/figure/{f['id']}.png?v={version}"
                 if f.get("printed_circuit_crop"):
-                    f["analysis_url"] = f["crop_url"] + "?analysis=true"
+                    f["analysis_url"] = f["crop_url"] + "&analysis=true"
                 f["seconds"] = round(time.perf_counter() - started, 2)
             doc["figures"][index] = figures
+            versions[index] = version
             return figures
 
     figures = await run_in_threadpool(run)
-    return {"figures": figures, "cached": False}
+    return {"figures": figures, "cached": False, "detector_version": DETECTOR_API_VERSION}
 
 
 @router.get("/api/doc/{doc_id}/page/{index}/figure/{figure_id}.png")
@@ -113,8 +139,9 @@ def figure_png(doc_id: str, index: int, figure_id: str, analysis: bool = False):
     ok, png = cv2.imencode(".png", crop)
     if not ok:
         raise HTTPException(500, detail={"code": "encode_failed"})
-    return Response(png.tobytes(), media_type="image/png",
-                    headers={"Cache-Control": "private, max-age=3600"})
+    return Response(
+        png.tobytes(), media_type="image/png", headers={"Cache-Control": "private, max-age=3600"}
+    )
 
 
 # ------------------------------------------------------------------ phone hand-off

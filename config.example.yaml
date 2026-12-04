@@ -28,6 +28,11 @@ ocr:
     tile_side: 640 # bounded native-resolution component-adjacent tiles
 inference:
   threads: 2 # match the verified CPU setup; CIRCUIT_THREADS overrides
+page_layout:
+  backend: auto # local learned layout; geometric fallback only if model is unavailable
+  weights: models/layout/pp-doclayout-plus-l.onnx
+  spec: models/layout/pp-doclayout-plus-l.yml
+  confidence: 0.40
 analysis:
   budget_seconds: 25
   stage_seconds: {detect: 8, text: 5, wires: 8, recovery: 3}

@@ -1,17 +1,19 @@
 """Find every diagram on a page and route each one to its physics domain.
 
-1. Layout: ink connected components. Long strokes (axes, wires, inclines,
-   lens outlines) seed figures; nearby small marks (labels, arrow heads) join
-   the figure they sit next to. Paragraph text never seeds a figure.
+1. Layout: an offline document-layout model proposes figures and paragraph
+   regions. Drawing structure and component evidence refine the crop; nearby
+   labels join it whole. Geometric proposals remain an explicit fallback.
 2. Routing: each figure crop is shown to all three domain detectors (circuit,
    mechanics, optics). The domain whose detector finds its own core objects
    with the most confidence wins. Scores are returned so the student can
    switch the domain by hand.
 """
 
+import logging
 import math
 import os
 import threading
+from functools import lru_cache
 from pathlib import Path
 
 import cv2
@@ -23,6 +25,8 @@ from .circuit_region import circuit_region, printed_circuit_sample
 ROOT = Path(__file__).resolve().parents[2]
 _lock = threading.RLock()
 _models: dict = {}
+_model_signatures: dict = {}
+log = logging.getLogger(__name__)
 
 # Class weights: core objects decide the domain; generic marks barely count.
 WEIGHTS = {
@@ -92,8 +96,9 @@ def _weights(domain):
 
 def _model(domain):
     with _lock:
-        if domain not in _models:
-            path, size = _weights(domain)
+        path, size = _weights(domain)
+        signature = (str(path.resolve()), size, path.stat().st_mtime_ns, path.stat().st_size) if path.is_file() else (str(path.resolve()), size, None, None)
+        if domain not in _models or _model_signatures.get(domain) != signature:
             if not path.is_file():
                 _models[domain] = None
             else:
@@ -105,6 +110,7 @@ def _model(domain):
                 from ultralytics import YOLO
 
                 _models[domain] = (YOLO(str(path)), size)
+            _model_signatures[domain] = signature
         return _models[domain]
 
 
@@ -123,27 +129,40 @@ def _ink(gray):
     return cv2.bitwise_or(ink, adaptive)
 
 
+@lru_cache(maxsize=2)
+def _page_text_engine(detector, modified, threads):
+    from rapidocr import RapidOCR, EngineType
+
+    # A dedicated detection-only instance avoids shared OCR flags and does not
+    # require a recognizer/classifier (or download their default models).
+    return RapidOCR(params={
+        "Det.model_path": detector,
+        "Det.engine_type": EngineType.ONNXRUNTIME,
+        "Global.use_cls": False,
+        "Global.use_rec": False,
+        "Global.log_level": "warning",
+        "EngineConfig.onnxruntime.intra_op_num_threads": threads,
+        "EngineConfig.onnxruntime.inter_op_num_threads": 1,
+        "EngineConfig.onnxruntime.use_cuda": False,
+        "EngineConfig.onnxruntime.use_dml": False,
+    })
+
+
 def text_boxes(image):
     """Printed text regions [x0, y0, x1, y1] from the local text detector ([] if unavailable).
 
     Detection only, no recognition: it tells words (in any script) apart from strokes.
     """
     try:
-        from ..core.ocr_hybrid.rapidocr_adapter import local_engine
-        from ..domains.optics.analysis import OCR
+        from ..core.config import load_config, resolve_path
+        from ..core.inference import thread_count
 
-        directory = OCR / "rapidocr"
-        paths = [
-            directory / name
-            for name in (
-                "PP-OCRv6_det_small.onnx",
-                "PP-OCRv6_rec_small.onnx",
-                "ch_ppocr_mobile_v2.0_cls_mobile.onnx",
-            )
-        ]
-        if not all(p.is_file() for p in paths):
+        settings = load_config().get("ocr", {}).get("rapidocr", {})
+        detector = resolve_path(settings.get("detector", "models/ocr/rapidocr/PP-OCRv6_det_small.onnx"))
+        if not detector.is_file():
+            log.warning("Page text detection unavailable: %s", detector)
             return []
-        engine = local_engine(*map(str, paths), None, 2)
+        engine = _page_text_engine(str(detector), detector.stat().st_mtime_ns, thread_count())
         factor = min(2.0, 1450 / max(image.shape[:2]))
         resized = cv2.resize(image, None, fx=factor, fy=factor, interpolation=cv2.INTER_LINEAR)
         found = engine(resized, use_det=True, use_cls=False, use_rec=False)
@@ -157,6 +176,7 @@ def text_boxes(image):
                 boxes.append([float(x0), float(y0), float(x1), float(y1)])
         return boxes
     except Exception:
+        log.exception("Page text detection failed; crop refinement has reduced text evidence")
         return []
 
 
@@ -516,7 +536,7 @@ def _include_adjacent_values(box, texts, shape):
     return max(0, out[0]), max(0, out[1]), min(shape[1], out[2]), min(shape[0], out[3])
 
 
-def find_figures(page, check=lambda: None):
+def _find_legacy_figures(page, check=lambda: None):
     """Figures in full-page coordinates. Layout and routing run on a <=1800 px copy."""
     H, W = page.shape[:2]
     k = min(1.0, 1800 / max(H, W))
@@ -675,3 +695,114 @@ def _page_furniture(image, box, texts):
         return True
     angles = [math.atan2(v - u, c - a) for a, u, c, v in segments[:, 0]]
     return abs(np.mean(np.exp(2j*np.array(angles)))) > .84
+
+
+def find_figures(page, check=lambda: None, *, layout_backend=None):
+    """Locate complete figures first; classify physics domains only after that.
+
+    A successful layout pass returning no figures is authoritative. Geometric
+    fallback is used only when the model is unavailable, never to force a box.
+    ``layout_backend='legacy'`` retains a reproducible before/after comparison.
+    """
+    from ..core.config import load_config
+    from .crop_refinement import CropRefiner, area, clip, distance, intersection, suppress_duplicates, union
+    from .layout_detector import detect_page_layout
+
+    settings = load_config().get("page_layout", {})
+    backend = layout_backend or settings.get("backend", "auto")
+    if backend not in {"auto", "model", "legacy"}:
+        raise ValueError("page_layout.backend must be auto, model or legacy")
+    if backend == "legacy":
+        return _find_legacy_figures(page, check)
+    height, width = page.shape[:2]
+    scale = min(1., 1800 / max(height, width))
+    image = cv2.resize(page, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA) if scale < 1 else page
+    check()
+    analysis = detect_page_layout(image, settings, check)
+    if not analysis.available:
+        if backend == "model":
+            raise RuntimeError(analysis.warning)
+        log.warning("%s; falling back to geometric page detection", analysis.warning)
+        result = _find_legacy_figures(page, check)
+        for row in result:
+            row.update(layout_source="geometric_fallback", figure_confidence=None,
+                       layout_warning=analysis.warning)
+        return result
+    candidates = suppress_duplicates(analysis.figures(float(settings.get("confidence", .40))))
+    if not candidates:
+        return []
+    with _lock:
+        check()
+        texts = text_boxes(image)
+        refiner = CropRefiner(image, texts, analysis.regions)
+        bases = [clip(r.bbox, image.shape) for r in candidates]
+        figures = []
+        for index, candidate in enumerate(candidates):
+            check()
+            others = bases[:index] + bases[index + 1:]
+            context = clip(candidate.bbox, image.shape, pad=max(3, .20 * refiner.font))
+            cx, cy, cr, cb = context
+            routed = route(image[cy:cb, cx:cr])
+            anchors = [[v + offset for v, offset in zip(d["bbox"], (cx, cy, cx, cy))]
+                       for d in routed["detections"]
+                       if d["confidence"] >= .45 and WEIGHTS.get(routed["domain"], {}).get(d["kind"], 0) >= .9]
+            anchors = [a for a in anchors if not refiner.is_paragraph(a, candidate.bbox, layout_only=True)]
+            base = refiner.initial_box(candidate, anchors=anchors)
+            if routed["domain"] == "circuit":
+                # Shaded exercise frames can be proposed as one image. The
+                # existing wire-network isolator supplies a tighter boundary;
+                # nearby observed parts and whole value labels protect it.
+                network = circuit_region(image, tuple(base))
+                supported = network is not None and sum(
+                    intersection(a, network) / max(1, area(a)) >= .5 for a in anchors
+                ) >= min(2, max(1, len(anchors)))
+                if supported:
+                    nearby = [a for a in anchors if distance(a, network) <= 2 * refiner.font]
+                    base = clip(union([network] + nearby), image.shape)
+            box = refiner.include_labels(base, competitors=others, anchors=anchors)
+            x, y, r, b = box
+            if min(r - x, b - y) < 12:
+                continue
+            # Presence is independent of the domain router and its OCR keywords.
+            if not _drawing_ink(image, box, texts) and not anchors:
+                continue
+            geometric_support = refiner.has_structure(base)
+            if _page_furniture(image, box, texts) and not geometric_support and not anchors:
+                continue
+            if not geometric_support and any(intersection(box, bar) > .2 * area(box) for bar in refiner.bars):
+                continue
+            if routed["domain"] == "unknown" and candidate.confidence < .65:
+                continue
+            if intersection(box, context) < .90 * area(context):
+                routed = route(image[y:b, x:r])
+            else:
+                for det in routed["detections"]:
+                    det["bbox"] = [v + off for v, off in zip(det["bbox"], (cx-x, cy-y, cx-x, cy-y))]
+            if routed["domain"] == "circuit" and height >= 900 and height > 1.12 * width:
+                original = page[math.floor(y / scale):math.ceil(b / scale),
+                                math.floor(x / scale):math.ceil(r / scale)]
+                sample = printed_circuit_sample(original, height)
+                confirmed = route(sample)
+                if confirmed["domain"] == "circuit" and len(confirmed["detections"]) >= 2:
+                    sx, sy = (r - x) / sample.shape[1], (b - y) / sample.shape[0]
+                    for det in confirmed["detections"]:
+                        det["bbox"] = [v * s for v, s in zip(det["bbox"], (sx, sy, sx, sy))]
+                    routed = confirmed
+                    routed["printed_circuit_crop"] = True
+            # Overlapping image/chart or whole-exercise predictions must not
+            # produce a second box for a figure already found more confidently.
+            if any(intersection((x, y, r, b), f["bbox"]) / min(area((x, y, r, b)), area(f["bbox"])) > .85
+                   for f in figures):
+                continue
+            figures.append({"bbox": [x, y, r, b], **routed,
+                            "figure_confidence": round(candidate.confidence, 3),
+                            "layout_source": analysis.source})
+    figures.sort(key=lambda f: (round(f["bbox"][1] / max(1, .05 * image.shape[0])), f["bbox"][0]))
+    for index, figure in enumerate(figures, 1):
+        figure["id"] = f"f{index}"
+        x, y, r, b = figure["bbox"]
+        figure["bbox"] = [math.floor(x / scale), math.floor(y / scale),
+                          min(width, math.ceil(r / scale)), min(height, math.ceil(b / scale))]
+        for det in figure["detections"]:
+            det["bbox"] = [v / scale for v in det["bbox"]]
+    return figures
