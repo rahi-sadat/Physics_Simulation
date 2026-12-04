@@ -58,6 +58,13 @@
       "text_sha256_lf": "3dfa9e9e0ec927e726da43f27c7c6a25d629d8288194143f50e344e9c1e33350",
       "commit": "5d3cf0f988ca9f257ca83d470597f682f4820114",
       "reason": "Newly pulled committed change: fix(circuit): show the whole live figure on the page"
+    },
+    {
+      "path": "backend/tests/test_hybrid_queue.py",
+      "source_sha256": "241e61989612b77a28ee52f2e0522544946e29666eb3d0facd7787b8d8cc8d33",
+      "text_sha256_lf": "81fdc7f6839db91c4e93fd4e7a726085df3dfa6d9b45059d3896fb5440e05681",
+      "commit": "06015dc7068075fdd04b301ab134594f0a01e77d",
+      "reason": "Already committed change: perf(analysis): analyse the figures of a PDF in parallel. Tests pin one OCR worker and reset the analysis slots so the queue behaviour they check is unchanged."
     }
   ]
 }

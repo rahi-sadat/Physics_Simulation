@@ -47,7 +47,7 @@
       "from": "backend/pipeline/label_assignment.py",
       "to": "backend/domains/circuit/label_assignment.py",
       "source_sha256": "473cdea3be434be1cf866e82d7d86c825307b05786093158edef1aee28af2472",
-      "structure_sha256": "34ca245fc977e243b23d118cdbfe2a7d31403f641bdf29e9132de74124ad556f",
+      "structure_sha256": "b51ea1b9206c41415f316e8e49e360756a3cc75e14512c0ac4c94a5794c7e381",
       "extracted": [
         "center",
         "search_windows"
@@ -82,7 +82,7 @@
       "from": "backend/pipeline/ocr_hybrid/normalize.py",
       "to": "backend/core/ocr_hybrid/normalize.py",
       "source_sha256": "cc3a5071b53ba7fbf07797b8759bf365a55642f182e0f213e02fbf01dd40246d",
-      "structure_sha256": "3369ddcc8bf6772c363f6a1802a73aa656fa957b5fe69f58d719c5e128604227"
+      "structure_sha256": "c4460c4e8b6577fde134db91882c223163d5b0ce8551889fdf4400ff989e65ef"
     },
     {
       "from": "backend/pipeline/ocr_hybrid/rapidocr_adapter.py",
@@ -106,7 +106,7 @@
       "from": "backend/pipeline/ocr_hybrid/worker.py",
       "to": "backend/core/ocr_hybrid/worker.py",
       "source_sha256": "f8cae251b76abbb2c94cdd8546c981bc3e92a9601b21e270148f5df2067fdf88",
-      "structure_sha256": "858060e169fcb74d330b7cf7dd8f3c70414a14587eaf6bda37b5aa2d3dc51de9"
+      "structure_sha256": "4f9636940f0363e1c9565783aa0e2c07f1059f578fe878e3323e6554e52281b8"
     },
     {
       "from": "backend/pipeline/ocr_regions.py",
@@ -175,7 +175,7 @@
       "from": "backend/pipeline/value_tokens.py",
       "to": "backend/core/value_tokens.py",
       "source_sha256": "3c069ed4f30dc847bfa16b8bda4cace478d1352997c4347eb2d65e10865c93f1",
-      "structure_sha256": "9eb56171c83cbc714afa45bf0677612fd9356b4f830cd3f528a5a8ec12320878"
+      "structure_sha256": "835c5f75370a6bbf6c62452e12c2ea7be12e3cb718336c1a101fbe625dee46a2"
     },
     {
       "from": "backend/pipeline/values.py",
@@ -508,7 +508,7 @@
       "from": "backend/app/analysis.py",
       "to": "backend/app/analysis.py",
       "source_sha256": "3538fee94503710da77e10dcb8771a16aec24252423384ea9835edf621ee53d4",
-      "structure_sha256": "56ac6e9c7c98a0608f6939459c57b73a4141ac6edf0e9c665c4ebf674c89c434"
+      "structure_sha256": "0e2165d29309db9f06203042be6d7a595c221ecec9cf65cd34ca93e0852fb777"
     },
     {
       "from": "backend/app/main.py",
@@ -1197,6 +1197,41 @@
       "previous_structure_sha256": "11b40191ed5de84d6bf0e8e12cc2845912d2938998355ad488c337e7b8760012",
       "structure_sha256": "b71785241d522aead6c9ceef38a404d9587baa5fa5be63bc0a6ab74764ed23f9",
       "reason": "Serialize PDFium access with the progressive page renderer."
+    },
+    {
+      "date": "2026-12-05",
+      "path": "backend/domains/circuit/label_assignment.py",
+      "previous_structure_sha256": "34ca245fc977e243b23d118cdbfe2a7d31403f641bdf29e9132de74124ad556f",
+      "structure_sha256": "b51ea1b9206c41415f316e8e49e360756a3cc75e14512c0ac4c94a5794c7e381",
+      "reason": "Ignore an OCR text that lies mostly inside a larger parsed value label with the same reading, so a split label is not assigned twice; readings that refine an assigned value are exempt. Commit 293067c78fb2c618b6d42a35d36410ebbf33b012."
+    },
+    {
+      "date": "2026-12-05",
+      "path": "backend/core/ocr_hybrid/normalize.py",
+      "previous_structure_sha256": "3369ddcc8bf6772c363f6a1802a73aa656fa957b5fe69f58d719c5e128604227",
+      "structure_sha256": "c4460c4e8b6577fde134db91882c223163d5b0ce8551889fdf4400ff989e65ef",
+      "reason": "Read raised-dot decimals, spelled-out units (ohm, volt, amp, farad, henry, watt), r= labels as internal resistance, and drop a leading = or : before a value. Commit 293067c78fb2c618b6d42a35d36410ebbf33b012."
+    },
+    {
+      "date": "2026-12-05",
+      "path": "backend/core/ocr_hybrid/worker.py",
+      "previous_structure_sha256": "858060e169fcb74d330b7cf7dd8f3c70414a14587eaf6bda37b5aa2d3dc51de9",
+      "structure_sha256": "4f9636940f0363e1c9565783aa0e2c07f1059f578fe878e3323e6554e52281b8",
+      "reason": "Keep a pool of OCR workers per engine (size from CIRCUIT_OCR_WORKERS or ocr.workers, default min(3, cpu/4)) so several figures are read at once; warm-up and shutdown cover the whole pool. Commit 06015dc7068075fdd04b301ab134594f0a01e77d."
+    },
+    {
+      "date": "2026-12-05",
+      "path": "backend/core/value_tokens.py",
+      "previous_structure_sha256": "9eb56171c83cbc714afa45bf0677612fd9356b4f830cd3f528a5a8ec12320878",
+      "structure_sha256": "835c5f75370a6bbf6c62452e12c2ea7be12e3cb718336c1a101fbe625dee46a2",
+      "reason": "Accept raised-dot decimals and r= labels as internal resistance. Commit 293067c78fb2c618b6d42a35d36410ebbf33b012."
+    },
+    {
+      "date": "2026-12-05",
+      "path": "backend/app/analysis.py",
+      "previous_structure_sha256": "56ac6e9c7c98a0608f6939459c57b73a4141ac6edf0e9c665c4ebf674c89c434",
+      "structure_sha256": "0e2165d29309db9f06203042be6d7a595c221ecec9cf65cd34ca93e0852fb777",
+      "reason": "Replace the single hybrid analysis lock with a semaphore sized to the OCR worker pool, so figures of one PDF are analysed side by side. Commit 06015dc7068075fdd04b301ab134594f0a01e77d."
     }
   ]
 }
