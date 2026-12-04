@@ -13,10 +13,9 @@ def decode(data, page=0):
     if len(data) > MAX_BYTES:
         raise ValueError("too_large")
     if data.startswith(b"%PDF-"):
-        import pypdfium2
+        from .pdf import open_pdf
 
-        document = pypdfium2.PdfDocument(data)
-        try:
+        with open_pdf(data) as document:
             if page < 0 or page >= len(document):
                 raise ValueError("invalid_page")
             pdfpage = document[page]
@@ -31,8 +30,6 @@ def decode(data, page=0):
                     bitmap.close()
             finally:
                 pdfpage.close()
-        finally:
-            document.close()
     else:
         if data[4:8] == b"ftyp":
             import pillow_heif

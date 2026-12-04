@@ -1,3 +1,4 @@
+import { preparedPageResult } from "../../shell/prepared-page";
 import type { Scene } from "./types";
 import { parseScene } from "./validate";
 import type { AnalysisStepState } from "../../shell/analysis-ui";
@@ -169,6 +170,16 @@ export class MechanicsAnalysis {
     this.controller = controller;
     const active = () =>
       token === this.generation && !controller.signal.aborted;
+    const prepared = preparedPageResult(file);
+    if (prepared && !options.figureRegion && options.pendulumCandidate === undefined) {
+      const response = await this.transport(prepared, { method: "POST", signal: controller.signal });
+      if (!response.ok) throw new Error("mech.analysis_failed");
+      const result = await response.json();
+      if (!active()) return null;
+      if (typeof result.timings?.total === "number")
+        document.dispatchEvent(new CustomEvent("page:analysis-duration", { detail: result.timings.total }));
+      return parseResult(result);
+    }
     const form = new FormData();
     form.append("image", file);
     form.append("domain", "mechanics");

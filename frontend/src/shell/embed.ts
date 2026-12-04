@@ -33,8 +33,18 @@ interface ShownNet {
   meta?: { region?: [number, number, number, number] | null };
 }
 let shownNet: ShownNet | undefined;
+let analysisSeconds: number | undefined;
+document.addEventListener("page:analysis-duration", (event) => {
+  analysisSeconds = (event as CustomEvent<number>).detail;
+});
 /** Size of the page the circuit was traced on: the crop after the decoder's size cap
  * and any stroke normalization (thick-line drawings are reduced before tracing). */
+document.addEventListener("page:circuit-result", (event) => {
+  const result = (event as CustomEvent).detail;
+  shownNet = result.netlist;
+  analysisSeconds = result.timings?.total;
+  analysedSize = result.diagnostics?.scale?.analysed_size;
+});
 let analysedSize: [number, number] | undefined;
 if (new URLSearchParams(location.search).get("embed")) {
   const original = window.fetch.bind(window);
@@ -47,6 +57,7 @@ if (new URLSearchParams(location.search).get("embed")) {
         .json()
         .then((body) => {
           const result = body?.result ?? body;
+          if (typeof result?.timings?.total === "number") analysisSeconds = result.timings.total;
           const net = result?.netlist;
           if (net?.image?.width) {
             shownNet = net;
@@ -250,9 +261,9 @@ function summary(domain: Domain) {
       .map((el) => el.textContent?.replace(/\s+/g, " ").trim() || "");
     return { title: "Electric circuit", readouts };
   }
-  // The status line reads "Recognized system: Simple Pendulum · …": keep just the system.
+  // The status line reads "Recognized system: Simple Pendulum Ã‚Â· Ã¢â‚¬Â¦": keep just the system.
   const status = document.querySelector(".mech-status")?.textContent?.replace(/\s+/g, " ") || "";
-  const title = /Recognized system:\s*([^·.]+)/.exec(status)?.[1]?.trim() || "Mechanics";
+  const title = /Recognized system:\s*([^Ã‚Â·.]+)/.exec(status)?.[1]?.trim() || "Mechanics";
   return { title, readouts: [] };
 }
 
@@ -301,7 +312,7 @@ async function capture(domain: Domain) {
   const readouts =
     domain === "circuit"
       ? [...document.querySelectorAll<HTMLTableRowElement>("#readout tr")].map((tr) =>
-          [...tr.cells].map((td) => td.textContent?.trim() || "").join(" · "),
+          [...tr.cells].map((td) => td.textContent?.trim() || "").join(" Ã‚Â· "),
         )
       : info.readouts;
   return { domain, title: info.title, readouts, snapshot, document: doc };
@@ -373,7 +384,7 @@ async function startEmbedBridge() {
     }
     if (error) tell(domain, "failed", { message: error });
     else {
-      tell(domain, "ready", { summary: summary(domain) });
+      tell(domain, "ready", { summary: summary(domain), analysis_seconds: analysisSeconds });
       if (embed === "overlay") {
         pageOverlays(domain, true);
         play(domain);

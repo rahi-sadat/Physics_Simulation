@@ -291,13 +291,10 @@ async def analyze_start(
         raise HTTPException(429, detail={"code": "busy"}) from exc
     pages = 1
     if data.startswith(b"%PDF-"):
-        import pypdfium2
+        from ..core.pdf import open_pdf
 
-        doc = pypdfium2.PdfDocument(data)
-        try:
+        with open_pdf(data) as doc:
             pages = len(doc)
-        finally:
-            doc.close()
     return {
         "job_id": id_,
         "width": decoded.shape[1],

@@ -1,5 +1,7 @@
 """Page library, multi-figure detection, figure crops and phone hand-off."""
 
+import gzip
+import json
 import secrets
 import socket
 import threading
@@ -15,10 +17,9 @@ from ..core.preprocess import MAX_BYTES
 from .circuit_region import printed_circuit_sample
 from .figures import find_figures
 from .layout_detector import DETECTOR_API_VERSION, layout_cache_key
-from .store import decode_pages, store
+from .store import page_bytes, store
 
 router = APIRouter()
-_figure_locks: dict[tuple[str, int], threading.Lock] = {}
 
 
 async def _read(image: UploadFile) -> bytes:
@@ -30,13 +31,12 @@ async def _read(image: UploadFile) -> bytes:
 
 async def _ingest(data: bytes, name: str, source: str) -> dict:
     try:
-        pages = await run_in_threadpool(decode_pages, data)
+        key = await run_in_threadpool(store.ingest, data, name, source)
     except Exception as exc:
         code = (
             str(exc) if str(exc) in {"too_large", "too_many_pixels", "too_small"} else "undecodable"
         )
         raise HTTPException(415, detail={"code": code}) from exc
-    key = store.add(name, pages, source)
     return store.summary(key)
 
 
@@ -50,7 +50,7 @@ def _doc(doc_id):
 def _page_image(doc, index):
     if not 0 <= index < len(doc["pages"]):
         raise HTTPException(404, detail={"code": "invalid_page"})
-    raw = np.frombuffer(doc["pages"][index]["png"], np.uint8)
+    raw = np.frombuffer(page_bytes(doc, index), np.uint8)
     return cv2.imdecode(raw, cv2.IMREAD_COLOR)
 
 
@@ -89,8 +89,20 @@ def page_png(doc_id: str, index: int):
     if not 0 <= index < len(doc["pages"]):
         raise HTTPException(404, detail={"code": "invalid_page"})
     return Response(
-        doc["pages"][index]["png"],
+        page_bytes(doc, index),
         media_type="image/png",
+        headers={"Cache-Control": "private, max-age=3600"},
+    )
+
+
+@router.get("/api/doc/{doc_id}/page/{index}/thumb.jpg")
+def page_thumb(doc_id: str, index: int):
+    doc = _doc(doc_id)
+    if not 0 <= index < len(doc["pages"]):
+        raise HTTPException(404)
+    return Response(
+        page_bytes(doc, index, thumbnail=True),
+        media_type="image/jpeg",
         headers={"Cache-Control": "private, max-age=3600"},
     )
 
@@ -100,28 +112,32 @@ async def page_figures(doc_id: str, index: int):
     doc = _doc(doc_id)
     version = layout_cache_key()
     versions = doc.setdefault("figure_versions", {})
-    cached = doc["figures"].get(index)
-    if cached is not None and versions.get(index) == version:
-        return {"figures": cached, "cached": True, "detector_version": DETECTOR_API_VERSION}
-    lock = _figure_locks.setdefault((doc_id, index), threading.Lock())
+    durations = doc.setdefault("detection_seconds", {})
+    lock = doc.setdefault("locks", {}).setdefault(index, threading.Lock())
 
     def run():
         with lock:
             if index in doc["figures"] and versions.get(index) == version:
-                return doc["figures"][index]
+                return doc["figures"][index], durations[index], True
             started = time.perf_counter()
             figures = find_figures(_page_image(doc, index))
+            elapsed = time.perf_counter() - started
             for f in figures:
                 f["crop_url"] = f"/api/doc/{doc_id}/page/{index}/figure/{f['id']}.png?v={version}"
+                f["prepare_url"] = (
+                    f"/api/doc/{doc_id}/page/{index}/figure/{f['id']}/prepare?v={version}"
+                )
                 if f.get("printed_circuit_crop"):
                     f["analysis_url"] = f["crop_url"] + "&analysis=true"
-                f["seconds"] = round(time.perf_counter() - started, 2)
+                f["seconds"] = elapsed
             doc["figures"][index] = figures
             versions[index] = version
-            return figures
+            durations[index] = elapsed
+            return figures, elapsed, False
 
-    figures = await run_in_threadpool(run)
-    return {"figures": figures, "cached": False, "detector_version": DETECTOR_API_VERSION}
+    figures, elapsed, cached = await run_in_threadpool(run)
+    return {"figures": figures, "detection_seconds": elapsed, "cached": cached,
+            "detector_version": DETECTOR_API_VERSION}
 
 
 @router.get("/api/doc/{doc_id}/page/{index}/figure/{figure_id}.png")
@@ -142,6 +158,74 @@ def figure_png(doc_id: str, index: int, figure_id: str, analysis: bool = False):
     return Response(
         png.tobytes(), media_type="image/png", headers={"Cache-Control": "private, max-age=3600"}
     )
+
+
+@router.post("/api/doc/{doc_id}/page/{index}/figure/{figure_id}/prepare")
+def prepare_figure(
+    doc_id: str,
+    index: int,
+    figure_id: str,
+    domain: str,
+    v: str,
+    lang: str = "en",
+    summary: bool = False,
+):
+    from ..app.analysis import run_analysis
+    from ..domains import get
+    from .suitability import reconstruction_issue
+
+    doc = _doc(doc_id)
+    if domain not in {"circuit", "mechanics", "optics"}:
+        raise HTTPException(422, detail={"code": "unknown_domain"})
+    if str(doc.get("figure_versions", {}).get(index)) != v:
+        raise HTTPException(409, detail={"code": "stale_figure"})
+    figures = doc["figures"].get(index, [])
+    figure = next((f for f in figures if f["id"] == figure_id), None)
+    if not figure:
+        raise HTTPException(404)
+    lang = "bn" if lang == "bn" else "en"
+    key = (index, figure_id, domain, lang, v)
+    lock = doc.setdefault("prepare_lock", threading.Lock())
+    with lock:
+        cache = doc.setdefault("prepared", {})
+        if key not in cache:
+            x, y, r, b = figure["bbox"]
+            page = _page_image(doc, index)
+            crop = page[y:b, x:r]
+            if domain == "circuit" and figure.get("printed_circuit_crop"):
+                crop = printed_circuit_sample(crop, page.shape[0])
+            if domain != "optics" and max(crop.shape[:2]) > 1800:
+                scale = 1800 / max(crop.shape[:2])
+                crop = cv2.resize(crop, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+            started = time.perf_counter()
+            result = run_analysis(crop, None, lang, "auto", domain=get(domain))
+            analysis_seconds = time.perf_counter() - started
+            reason = reconstruction_issue(domain, result)
+            payload = (
+                gzip.compress(json.dumps(result, allow_nan=False).encode(), compresslevel=1)
+                if not reason
+                else b""
+            )
+            while (
+                cache
+                and sum(len(value[1]) for value in cache.values()) + len(payload) > 32 * 1024 * 1024
+            ):
+                del cache[next(iter(cache))]
+            needs_values = domain == "circuit" and any(
+                part.get("value", {}).get("status") == "assumed"
+                for part in result.get("netlist", {}).get("components", [])
+                if part.get("type") in {"resistor", "voltage_source", "capacitor"}
+            )
+            cache[key] = (reason, payload, needs_values, analysis_seconds)
+        reason, payload, needs_values, analysis_seconds = cache[key]
+    if summary or reason:
+        return {
+            "state": "review" if reason else "ready",
+            "reason": reason,
+            "needs_values": needs_values,
+            "analysis_seconds": analysis_seconds,
+        }
+    return Response(payload, media_type="application/json", headers={"Content-Encoding": "gzip"})
 
 
 # ------------------------------------------------------------------ phone hand-off

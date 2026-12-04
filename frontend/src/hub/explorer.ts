@@ -34,10 +34,12 @@ interface Sim {
   chip: HTMLElement;
   row: HTMLElement;
   frameSize: { width: number; height: number };
-  started?: number;
+
   seconds?: number;
   /** Mechanics on the page loops its motion; the chip pauses or resumes it. */
   playing?: boolean;
+  needsValues?: boolean;
+  cancelFrameWait?: () => void;
 }
 
 const STEPS = [
@@ -58,6 +60,13 @@ const h = <K extends keyof HTMLElementTagNameMap>(
   if (html) el.innerHTML = html;
   return el;
 };
+
+function duration(seconds?: number): string | undefined {
+  if (seconds === undefined || !Number.isFinite(seconds) || seconds < 0) return undefined;
+  if (seconds < 0.001) return "<1 ms";
+  if (seconds < 1) return Math.round(seconds * 1000) + " ms";
+  return seconds.toFixed(1) + " s";
+}
 
 const domainVar = (d: DomainId) => `var(--${d})`;
 
@@ -88,6 +97,60 @@ export class Explorer {
   private note = h("div", "empty-note");
   private doc?: DocSummary;
   private page = 0;
+  private finishedPages = new Set<number>();
+  private foregroundBusy = false;
+  private backgroundRunning = false;
+
+  private pageStatus(index: number, status: string) {
+    const label = this.pagesRail.children[index]?.querySelector("span");
+    if (label) label.textContent = `Page ${index + 1} - ${status}`;
+  }
+
+  private preparation(fig: Figure, domain: DomainId) {
+    if (!fig.prepare_url) return undefined;
+    const url = new URL(fig.prepare_url, location.origin);
+    url.searchParams.set("domain", domain);
+    url.searchParams.set("lang", (localStorage.getItem("circuit-language") || navigator.language).startsWith("bn") ? "bn" : "en");
+    return url.pathname + url.search;
+  }
+
+  private async prepare(url: string) {
+    const response = await fetch(url + "&summary=true", { method: "POST" });
+    if (!response.ok) throw new Error("Could not prepare this figure.");
+    return await response.json() as {state: string; reason?: string; analysis_seconds?: number; needs_values?: boolean};
+  }
+
+  private async background() {
+    if (this.backgroundRunning || this.foregroundBusy || !this.doc) return;
+    this.backgroundRunning = true;
+    const doc = this.doc;
+    try {
+      for (const p of doc.pages) {
+        if (this.doc !== doc || this.foregroundBusy) break;
+        if (p.index === this.page || this.finishedPages.has(p.index)) continue;
+        this.pageStatus(p.index, "Preparing");
+        let ready = 0;
+        try {
+          const { figures } = await findFigures(doc.doc_id, p.index);
+          for (const fig of figures) {
+            if (this.doc !== doc || this.foregroundBusy || p.index === this.page) break;
+            const url = this.preparation(fig, fig.domain);
+            if (url && fig.domain !== "unknown" && (await this.prepare(url)).state === "ready") ready++;
+          }
+          if (this.doc !== doc || this.foregroundBusy || p.index === this.page) break;
+          this.pageStatus(p.index, ready ? "Ready" : figures.length ? "Needs review" : "No supported diagram");
+        } catch {
+          if (this.doc !== doc || p.index === this.page) break;
+          this.pageStatus(p.index, "Open to retry");
+        }
+        this.finishedPages.add(p.index);
+      }
+    } finally {
+      this.backgroundRunning = false;
+      if (this.doc && !this.foregroundBusy && this.doc.pages.some(p => p.index !== this.page && !this.finishedPages.has(p.index))) void this.background();
+    }
+  }
+
   private sims: Sim[] = [];
   private view = { scale: 1, x: 0, y: 0 };
   /** The page is shown fitted until the student zooms or pans it themselves. */
@@ -216,16 +279,17 @@ export class Explorer {
   // ------------------------------------------------------------ open / close
   async open(doc: DocSummary) {
     this.reset();
+    this.finishedPages.clear();
     this.doc = doc;
     this.root.hidden = false;
     document.body.style.overflow = "hidden";
     (this.title.querySelector("strong") as HTMLElement).textContent = doc.name;
     (this.title.querySelector("span") as HTMLElement).textContent =
-      `${doc.page_count} page${doc.page_count === 1 ? "" : "s"} · ${doc.source === "phone" ? "from your phone" : "uploaded"}`;
+      `${doc.total_pages && doc.total_pages > doc.page_count ? `First ${doc.page_count} of ${doc.total_pages}` : doc.page_count} page${doc.page_count === 1 ? "" : "s"} · ${doc.source === "phone" ? "from your phone" : "uploaded"}`;
     this.pagesRail.replaceChildren(
       ...doc.pages.map((p) => {
         const b = h("button", "thumb");
-        b.innerHTML = `<img alt="" loading="lazy" src="${p.url}"><span>Page ${p.index + 1}</span>`;
+        b.innerHTML = `<img alt="" loading="lazy" src="${p.thumbnail || p.url}"><span>Page ${p.index + 1}</span>`;
         b.onclick = () => this.loadPage(p.index);
         return b;
       }),
@@ -236,6 +300,7 @@ export class Explorer {
 
   close() {
     this.reset();
+    this.doc = undefined;
     this.root.hidden = true;
     document.body.style.overflow = "";
     this.onClose();
@@ -244,7 +309,10 @@ export class Explorer {
   private reset() {
     this.generation++;
     this.closeSlot(true);
-    for (const s of this.sims) s.frame?.remove();
+    for (const s of this.sims) {
+      s.cancelFrameWait?.();
+      s.frame?.remove();
+    }
     this.sims = [];
     this.layer.replaceChildren();
     this.paper.querySelectorAll(".fig,.scan").forEach((e) => e.remove());
@@ -256,6 +324,8 @@ export class Explorer {
     if (!this.doc) return;
     this.reset();
     const generation = this.generation;
+    this.foregroundBusy = true;
+    this.pageStatus(index, "Preparing");
     this.page = index;
     this.pagesRail
       .querySelectorAll(".thumb")
@@ -264,8 +334,20 @@ export class Explorer {
     this.paper.style.width = info.width + "px";
     this.paper.style.height = info.height + "px";
     this.paper.style.setProperty("--paper-h", info.height + "px");
+    this.note.hidden = false;
+    this.note.textContent = `Opening page ${index + 1}...`;
     this.paperImg.src = info.url;
-    await this.paperImg.decode().catch(() => {});
+    try {
+      await this.paperImg.decode();
+    } catch {
+      if (generation !== this.generation) return;
+      this.note.textContent = "This page could not be opened. Select it to retry.";
+      this.pageStatus(index, "Open to retry");
+      this.foregroundBusy = false;
+      void this.background();
+      return;
+    }
+    if (generation !== this.generation) return;
     this.fitted = true;
     this.fit();
     for (const [key] of STEPS) this.stepState[key] = { state: "todo" };
@@ -273,11 +355,15 @@ export class Explorer {
     this.note.hidden = true;
     const scan = h("div", "scan");
     this.paper.append(scan);
-    const started = performance.now();
+    let detectionSeconds: number | undefined;
     let figures: Figure[];
     try {
-      figures = await findFigures(this.doc.doc_id, index);
+      ({ figures, detectionSeconds } = await findFigures(this.doc.doc_id, index));
     } catch (error) {
+      if (generation !== this.generation) return;
+      this.foregroundBusy = false;
+      this.pageStatus(index, "Open to retry");
+      void this.background();
       scan.remove();
       this.step("find", "todo");
       toast(`Figures could not be found: ${(error as Error).message}`, true);
@@ -285,11 +371,14 @@ export class Explorer {
     }
     if (generation !== this.generation) return;
     scan.remove();
-    const secs = ((performance.now() - started) / 1000).toFixed(1) + " s";
-    this.step("find", "done", secs);
+    this.step("find", "done", duration(detectionSeconds));
     if (!figures.length) {
       this.note.hidden = false;
-      this.note.textContent = "No diagram detected on this page.";
+      this.note.textContent = "No supported diagram detected on this page.";
+      this.pageStatus(index, "No supported diagram");
+      this.finishedPages.add(index);
+      this.foregroundBusy = false;
+      void this.background();
       return;
     }
     this.step(
@@ -310,7 +399,12 @@ export class Explorer {
       this.note.textContent =
         "No circuit, lens, mirror or mechanics figure was recognised. Pick a domain on a figure to try anyway.";
     }
-    void this.simulateAll(false);
+    await this.simulateAll(false);
+    if (generation !== this.generation) return;
+    this.pageStatus(index, this.sims.some(s => s.state === "live") ? "Ready" : "Needs review");
+    this.finishedPages.add(index);
+    this.foregroundBusy = false;
+    void this.background();
   }
 
   // ------------------------------------------------------------ figures
@@ -353,13 +447,16 @@ export class Explorer {
   private renderSim(sim: Sim) {
     queueMicrotask(() => this.lessons.refreshOffers());
     const d = sim.domain;
-    const label = DOMAIN_LABEL[d];
+    let label = DOMAIN_LABEL[d];
+    if (sim.fig.prepare_url && d !== "unknown" && sim.state !== "live") {
+      label = sim.state === "failed" ? "Possible " + label.toLowerCase() : "Checking diagram";
+    }
     const stateText: Record<SimState, string> = {
-      idle: d === "unknown" ? "choose a domain" : "ready",
+      idle: sim.fig.review_reason ? "needs review" : d === "unknown" ? "choose a domain" : "ready",
       queued: "queued",
       analysing: "reading figure",
       live: "live",
-      failed: "not simulated",
+      failed: "needs review",
     };
     sim.box.style.setProperty("--d", domainVar(d));
     sim.box.classList.toggle("live", sim.state === "live");
@@ -434,13 +531,22 @@ export class Explorer {
       .slice(0, 3)
       .join(", ");
     const pct = Math.round((sim.fig.confidence || 0) * 100);
-    sim.row.innerHTML = `<i class="dot"></i><div><strong>${sim.fig.id.toUpperCase()} · ${label}</strong><span>${objects || "no core objects found"}</span><div class="meter" title="Routing confidence ${pct}%"><i style="transform:scaleX(${(sim.fig.confidence || 0).toFixed(3)})"></i></div></div><span class="state ${sim.state}">${sim.state === "live" && sim.seconds ? sim.seconds.toFixed(0) + " s" : stateText[sim.state]}</span>`;
+    sim.row.innerHTML = `<i class="dot"></i><div><strong>${sim.fig.id.toUpperCase()} · ${label}</strong><span class="figure-detail"></span><div class="meter" title="Routing confidence ${pct}%"><i style="transform:scaleX(${(sim.fig.confidence || 0).toFixed(3)})"></i></div></div><span class="state ${sim.state}">${stateText[sim.state]}</span>`;
+    const elapsed = duration(sim.seconds);
+    if (sim.state === "live" && elapsed) {
+      const badge = sim.row.querySelector<HTMLElement>(".state")!;
+      badge.textContent = elapsed;
+      badge.title = "Original figure analysis time";
+      badge.setAttribute("aria-label", "Original figure analysis time: " + elapsed);
+    }
+    sim.row.querySelector(".figure-detail")!.textContent = sim.message || sim.fig.review_reason || (sim.needsValues ? "Check assumed values in Parameters" : objects) || "no core objects found";
     this.updatePipeline();
   }
 
   private switchDomain(sim: Sim, domain: DomainId) {
     if (domain === sim.domain) return;
     if (this.slot?.sim === sim) this.closeSlot(true);
+    sim.cancelFrameWait?.();
     sim.frame?.remove();
     sim.frame = undefined;
     sim.geometry = undefined;
@@ -505,10 +611,31 @@ export class Explorer {
     }
   }
 
-  private analyse(sim: Sim): Promise<void> {
+  private async analyse(sim: Sim): Promise<void> {
     sim.state = "analysing";
-    sim.started = performance.now();
+    sim.seconds = undefined;
     this.renderSim(sim);
+    const prepared = this.preparation(sim.fig, sim.domain);
+    const domain = sim.domain;
+    if (prepared) {
+      let reason: string | undefined;
+      try {
+        const report = await this.prepare(prepared);
+        if (!this.sims.includes(sim) || sim.domain !== domain) return;
+        sim.seconds = report.analysis_seconds;
+        sim.needsValues = report.needs_values;
+        if (report.state !== "ready") reason = report.reason || "Needs review";
+      } catch {
+        reason = "Could not prepare this figure. Try again.";
+      }
+      if (!this.sims.includes(sim) || sim.domain !== domain) return;
+      if (reason) {
+        sim.state = "failed";
+        sim.message = reason;
+        this.renderSim(sim);
+        return;
+      }
+    }
     const frame = h("iframe", "sim-frame");
     frame.title = `${DOMAIN_LABEL[sim.domain]} simulation of ${sim.fig.id}`;
     frame.width = String(sim.frameSize.width);
@@ -519,7 +646,7 @@ export class Explorer {
       sim.domain === "circuit" && sim.fig.analysis_url
         ? sim.fig.analysis_url
         : sim.fig.crop_url;
-    frame.src = domainUrl(sim.domain, source, `${sim.fig.id}.png`);
+    frame.src = domainUrl(sim.domain, source, `${sim.fig.id}.png`) + (prepared ? "&prepared=" + encodeURIComponent(prepared) : "");
     sim.frame = frame;
     this.layer.prepend(frame);
     this.layout();
@@ -530,16 +657,21 @@ export class Explorer {
       );
       const finish = (state: SimState, message?: string) => {
         clearTimeout(timeout);
+        sim.cancelFrameWait = undefined;
         if (sim.state !== "analysing") return resolve();
         sim.state = state;
         sim.message = message;
-        sim.seconds = (performance.now() - (sim.started || 0)) / 1000;
         if (state === "failed") {
           frame.remove();
           sim.frame = undefined;
         }
         this.renderSim(sim);
         this.layout();
+        resolve();
+      };
+      sim.cancelFrameWait = () => {
+        clearTimeout(timeout);
+        sim.cancelFrameWait = undefined;
         resolve();
       };
       (frame as unknown as { finish: typeof finish }).finish = finish;
@@ -559,6 +691,7 @@ export class Explorer {
     ).finish;
     switch (event.data.type) {
       case "ready":
+        sim.seconds ??= event.data.analysis_seconds;
         finish?.("live");
         break;
       case "failed":

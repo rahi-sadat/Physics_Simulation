@@ -1,3 +1,4 @@
+import { preparedPageResult } from "./prepared-page";
 import type {
   Component,
   Netlist,
@@ -74,6 +75,27 @@ export class UploadWorkspace {
   private image = new Image();
   private previewImages = new ImageStore();
   private partialImage = false;
+  private finishAnalysis(result: AnalysisResult, file: File) {
+    this.result = result;
+    this.apply(result, file);
+    this.previewImages.clear();
+    this.image.src = result.source_image || this.url;
+    this.preview.src = result.source_image || this.url;
+    this.boxes.width = this.boxes.height = 1;
+    this.renderResult();
+    document.dispatchEvent(
+      new CustomEvent("workspace:imported", {
+        detail: {
+          name: file.name,
+          parts: result.netlist.components.length,
+          original:
+            file.type === "application/pdf"
+              ? result.source_image
+              : this.url,
+        },
+      }),
+    );
+  }
   private releasePreview() {
     this.previewImages.clear();
     if (this.url) URL.revokeObjectURL(this.url);
@@ -253,6 +275,17 @@ export class UploadWorkspace {
       180000,
     );
     try {
+      const prepared = preparedPageResult(file);
+      if (prepared) {
+        const response = await fetch(prepared, { method: "POST", signal: controller.signal });
+        if (!response.ok) throw new Error("analysis_failed");
+        const result = await response.json();
+        if (generation !== this.generation) return;
+        if (!result.netlist) throw new Error("analysis_failed");
+        this.finishAnalysis(result, file);
+        document.dispatchEvent(new CustomEvent("page:circuit-result", { detail: result }));
+        return;
+      }
       const data = new FormData();
       data.append("image", file);
       data.append("page", String(page));
@@ -309,25 +342,7 @@ export class UploadWorkspace {
         }
         if (job.error) throw Error(job.error.code);
         if (job.result) {
-          this.result = job.result;
-          this.apply(job.result, file);
-          this.previewImages.clear();
-          this.image.src = job.result.source_image || this.url;
-          this.preview.src = job.result.source_image || this.url;
-          this.boxes.width = this.boxes.height = 1;
-          this.renderResult();
-          document.dispatchEvent(
-            new CustomEvent("workspace:imported", {
-              detail: {
-                name: file.name,
-                parts: job.result.netlist.components.length,
-                original:
-                  file.type === "application/pdf"
-                    ? job.result.source_image
-                    : this.url,
-              },
-            }),
-          );
+          this.finishAnalysis(job.result, file);
           break;
         }
         await new Promise((resolve) => setTimeout(resolve, 400));

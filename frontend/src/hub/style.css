@@ -1556,3 +1556,18 @@ a.brand {
   color: var(--text-2);
   font-size: 13px;
 }
+
+.upload-status {
+  position: fixed;
+  inset: auto 1rem 1rem;
+  z-index: 100;
+  margin-inline: auto;
+  width: fit-content;
+  max-width: 90vw;
+  overflow-wrap: anywhere;
+  padding: .85rem 1.25rem;
+  border-radius: .75rem;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--accent);
+}

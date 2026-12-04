@@ -19,7 +19,7 @@ from ..core.config import load_config, resolve_path
 from ..core.inference import thread_count
 
 log = logging.getLogger(__name__)
-DETECTOR_API_VERSION = 2
+DETECTOR_API_VERSION = 3
 FIGURE_KINDS = {"image", "chart", "figure"}
 TEXT_KINDS = {
     "text",
@@ -41,7 +41,7 @@ def layout_cache_key():
     cfg = load_config()
     settings = cfg.get("page_layout", {})
     signature = {
-        "version": 2,
+        "version": DETECTOR_API_VERSION,
         "layout": settings,
         "detector": cfg.get("detector"),
         "mechanics": cfg.get("mechanics"),

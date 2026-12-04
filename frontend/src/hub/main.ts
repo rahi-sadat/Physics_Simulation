@@ -178,12 +178,18 @@ async function upload(file: Blob, name: string) {
   uploading = true;
   const drop = app.querySelector(".drop") as HTMLElement;
   drop.setAttribute("aria-busy", "true");
+  const status = document.createElement("div");
+  status.setAttribute("role", "status");
+  status.className = "upload-status";
+  status.textContent = `Uploading ${name}...`;
+  document.body.append(status);
   try {
-    showDoc(await uploadDoc(file, name));
+    showDoc(await uploadDoc(file, name, (message) => { status.textContent = message; }));
   } catch (error) {
     const code = (error as Error).message;
     toast(ERRORS[code] || `Upload failed (${code}).`, true);
   } finally {
+    status.remove();
     uploading = false;
     drop.removeAttribute("aria-busy");
   }

@@ -1,6 +1,7 @@
 export type DomainId = "circuit" | "optics" | "mechanics" | "unknown";
 
 export interface PageInfo {
+  thumbnail?: string;
   index: number;
   width: number;
   height: number;
@@ -10,6 +11,7 @@ export interface DocSummary {
   doc_id: string;
   name: string;
   source: "upload" | "phone";
+  total_pages?: number;
   page_count: number;
   pages: PageInfo[];
 }
@@ -19,11 +21,14 @@ export interface Figure {
   domain: DomainId;
   label: string;
   confidence: number;
+  seconds?: number; // Page detection time on earlier servers.
   figure_confidence?: number | null;
   layout_source?: string;
   layout_warning?: string;
   scores: Record<string, number>;
   objects: Record<string, number>;
+  prepare_url?: string;
+  review_reason?: string;
   crop_url: string;
   analysis_url?: string;
 }
@@ -37,27 +42,42 @@ async function json<T>(response: Response): Promise<T> {
   return body as T;
 }
 
-export async function uploadDoc(file: Blob, name: string): Promise<DocSummary> {
+export async function uploadDoc(file: Blob, name: string, progress?: (message: string) => void): Promise<DocSummary> {
   const form = new FormData();
   form.append("image", file, name);
-  return json(await fetch("/api/doc", { method: "POST", body: form }));
+  if (!progress) return json(await fetch("/api/doc", { method: "POST", body: form }));
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("POST", "/api/doc");
+    request.responseType = "json";
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable) progress(`Uploading ${name} - ${Math.round(100 * event.loaded / event.total)}%`);
+    };
+    request.upload.onload = () => progress(`Opening ${name}...`);
+    request.onerror = () => reject(new Error("network"));
+    request.onload = () => {
+      if (request.status >= 200 && request.status < 300 && request.response?.doc_id) resolve(request.response);
+      else reject(new Error(request.response?.detail?.code || "undecodable"));
+    };
+    request.send(form);
+  });
 }
 
 export async function getDoc(id: string): Promise<DocSummary> {
   return json(await fetch(`/api/doc/${id}`));
 }
 
-export async function findFigures(id: string, page: number): Promise<Figure[]> {
+export async function findFigures(id: string, page: number) {
   const restartMessage = "Restart the app to load its update, then reopen this page.";
   const response = await fetch("/api/page-detector", { cache: "no-store" });
   if (!response.ok) throw new Error(restartMessage);
   const detector = await json<{ detector_version?: number }>(response);
-  if (detector.detector_version !== 2) throw new Error(restartMessage);
-  const body = await json<{ figures: Figure[]; detector_version?: number }>(
+  if (detector.detector_version !== 3) throw new Error(restartMessage);
+  const body = await json<{ figures: Figure[]; detection_seconds?: number; detector_version?: number }>(
     await fetch(`/api/doc/${id}/page/${page}/figures`, { method: "POST" }),
   );
   if (body.detector_version !== detector.detector_version) throw new Error(restartMessage);
-  return body.figures;
+  return { figures: body.figures, detectionSeconds: body.detection_seconds ?? body.figures[0]?.seconds };
 }
 
 export async function phoneSession(): Promise<{

@@ -1116,13 +1116,29 @@ $('file').addEventListener('change', () => {
   analyzeFile(file);
 });
 
-async function analyzeFile(file) {
+async function analyzeFile(file, prepared) {
   const id = ++uploadId;
   const url = URL.createObjectURL(file);
   try {
     const img = await loadImage(url);
     S = null; canvas.width = img.naturalWidth; canvas.height = img.naturalHeight; ctx.drawImage(img, 0, 0);
     $('busy').hidden = false; $('progress').value = 0;
+    const displayResult = async (r) => {
+      let entry = $('figure').querySelector('option[value=upload]');
+      if (!entry) { entry = new Option('', 'upload'); $('figure').prepend(entry); }
+      entry.textContent = `Uploaded: ${file.name}`;
+      $('figure').value = 'upload';
+      const masks = await decodeMasks(r.augment?.masks);
+      start(img, {scene: r.scene, detections: r.detections, readings: r.readings, augment: r.augment},
+        {title: file.name, origin: 'upload', masks, segmenter: r.augment?.segmenter});
+    };
+    if (prepared && /^\/api\/doc\/[a-f0-9]+\/page\/\d+\/figure\/f\d+\/prepare\?/.test(prepared)) {
+      const response = await fetch(prepared, {method: 'POST'});
+      if (!response.ok) throw Error('Could not load the prepared diagram.');
+      const result = await response.json();
+      if (id === uploadId) await displayResult(result);
+      return;
+    }
     const form = new FormData();
     form.append('image', file);
     const post = await fetch('/api/optics/analyze', {method: 'POST', body: form});
@@ -1137,13 +1153,7 @@ async function analyzeFile(file) {
       if (state.error) throw Error(state.error.code.replaceAll('_', ' '));
       if (state.result) {
         const r = state.result;
-        let entry = $('figure').querySelector('option[value=upload]');
-        if (!entry) { entry = new Option('', 'upload'); $('figure').prepend(entry); }
-        entry.textContent = `Uploaded: ${file.name}`;
-        $('figure').value = 'upload';
-        const masks = await decodeMasks(r.augment?.masks);
-        start(img, {scene: r.scene, detections: r.detections, readings: r.readings, augment: r.augment},
-          {title: file.name, origin: 'upload', masks, segmenter: r.augment?.segmenter});
+        await displayResult(r);
         break;
       }
       await new Promise(resolve => setTimeout(resolve, 250));
@@ -1211,7 +1221,7 @@ if (embedSrc) {
     tellParent('busy');
     try {
       const blob = await (await fetch(embedSrc)).blob();
-      await analyzeFile(new File([blob], embedParams.get('name') || 'figure.png', {type: blob.type || 'image/png'}));
+      await analyzeFile(new File([blob], embedParams.get('name') || 'figure.png', {type: blob.type || 'image/png'}), embedParams.get('prepared'));
       if (S) { tellParent('ready', {summary: describe()}); setTimeout(reportGeometry, 60); }
       else tellParent('failed', {message: $('hint').textContent});
     } catch (error) { tellParent('failed', {message: String(error.message || error)}); }
