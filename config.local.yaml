@@ -1,5 +1,5 @@
 detector:
-  weights: models/circuit-cvat-2740033-20261124.pt
+  weights: models/circuit-photos-960-20261204.pt # 960 px fine-tune on phone photos, 4 Dec (was circuit-cvat-2740033-20261124.pt)
   input_size: 960
 mechanics:
   weights: models/mechanics.pt
