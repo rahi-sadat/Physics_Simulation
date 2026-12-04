@@ -48,6 +48,12 @@ html[data-embed="overlay"][data-domain="circuit"] .canvas-shell {
   box-shadow: none !important;
   border-radius: 0 !important;
 }
+/* The lab caps its viewport at a share of the window; the frame here is sized to the
+   canvas, so that cap would cut off the bottom of every figure that fills it. */
+html[data-embed="overlay"][data-domain="circuit"] .canvas-viewport {
+  max-height: none !important;
+  overflow: hidden !important;
+}
 
 /* ---------------------------------------------------------------- overlay: mechanics */
 html[data-embed="overlay"][data-domain="mechanics"] .mechanics-workspace {

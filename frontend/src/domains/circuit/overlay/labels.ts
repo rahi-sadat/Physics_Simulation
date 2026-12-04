@@ -32,7 +32,7 @@ export function placeBadge(
   return best;
 }
 
-/** Try all four sides before accepting overlap; reserve a small paper margin. */
+/** Try all four sides before accepting overlap; keep the badge inside the figure. */
 export function placePartBadge(
   body: Rect,
   sizes: [number, number][],
@@ -60,8 +60,9 @@ export function placePartBadge(
       ];
       if (!horizontal) sides.push(sides.shift()!);
       for (const [side, [rawX, rawY]] of sides.entries()) {
-        const x = Math.max(-12, Math.min(width + 12 - w, rawX)),
-          y = Math.max(-12, Math.min(height + 12 - h, rawY));
+        // Stay on the figure: the page explorer clips the live figure at its edges.
+        const x = Math.max(1, Math.min(width - 1 - w, rawX)),
+          y = Math.max(1, Math.min(height - 1 - h, rawY));
         const rect: Rect = [x, y, x + w, y + h],
           hits = obstacles.filter((o) => overlap(rect, o)).length;
         const cost = hits * 10000 + index * 200 + gap + side;

@@ -46,3 +46,25 @@ test("titles discard opaque hashes and keep useful filenames", () => {
   assert.equal(friendlyFilename("a".repeat(90) + ".png"), "Uploaded diagram");
   assert.equal(friendlyFilename("3.0 V circuit.png"), "3.0 V circuit");
 });
+test("part readings stay on the figure, which the page explorer clips at its edges", () => {
+  // A part at the top edge with printed text below it: the reading must not hang above.
+  for (const body of [
+    [40, 2, 90, 20],
+    [40, 346, 90, 364],
+    [2, 150, 20, 200],
+    [586, 150, 604, 200],
+  ] as Rect[]) {
+    const { rect } = placePartBadge(body, [[90, 20], [40, 20]], [body], 606, 366);
+    assert.ok(rect[0] >= 0 && rect[1] >= 0, `${rect} leaves the figure`);
+    assert.ok(rect[2] <= 606 && rect[3] <= 366, `${rect} leaves the figure`);
+  }
+});
+test("a live circuit on the page is not cut to the lab's viewport height", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../src/shell/embed.css", import.meta.url), "utf8");
+  const rule = css.match(
+    /html\[data-embed="overlay"\]\[data-domain="circuit"\] \.canvas-viewport \{([^}]*)\}/,
+  );
+  assert.ok(rule, "overlay embed must override .canvas-viewport");
+  assert.match(rule[1], /max-height:\s*none\s*!important/);
+});
