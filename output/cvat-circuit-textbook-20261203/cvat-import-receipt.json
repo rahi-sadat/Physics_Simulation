@@ -1,0 +1,38 @@
+{
+  "account": "torikul",
+  "task_id": 2811310,
+  "task_url": "https://app.cvat.ai/tasks/2811310",
+  "job_id": 4794994,
+  "job_url": "https://app.cvat.ai/tasks/2811310/jobs/4794994",
+  "date": "2026-12-03",
+  "images": 119,
+  "boxes": 975,
+  "classes": [
+    "resistor",
+    "voltage_source",
+    "capacitor",
+    "switch",
+    "ammeter",
+    "voltmeter",
+    "galvanometer"
+  ],
+  "verified_class_counts": {
+    "resistor": 647,
+    "voltage_source": 254,
+    "capacitor": 0,
+    "switch": 40,
+    "ammeter": 14,
+    "voltmeter": 2,
+    "galvanometer": 18
+  },
+  "verification": [
+    "CVAT reported annotations import finished",
+    "Job overview reported frames 0-118 and 119 total frames",
+    "Job annotation statistics matched all 975 rectangle boxes and all per-class counts",
+    "Frame 0 displayed seven imported boxes on their circuit symbols",
+    "Saved task guide contains draft provenance, class mapping and review notes"
+  ],
+  "review_status": "draft; exhaustive annotation review still pending",
+  "trained_model": false,
+  "modified_application_code": false
+}

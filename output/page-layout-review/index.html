@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>Figure detection comparison</title><style>body{font:16px system-ui;background:#eef1f4;margin:30px;color:#17212d}.pair{display:flex;gap:20px}.pair>div{flex:1}img{max-width:100%;max-height:850px}section{background:white;padding:20px;margin:20px 0;border-radius:12px}pre{white-space:pre-wrap}</style><h1>Figure detection comparison</h1><p>Green: agent-reviewed reference box. Red: detector result. Sources and coarse annotations are fixed in the manifest; this is a local diagnostic, not an independent accuracy claim.</p><pre>{
+  &quot;legacy&quot;: {
+    &quot;true_positive&quot;: 6,
+    &quot;false_positive&quot;: 16,
+    &quot;missed&quot;: 4,
+    &quot;figures&quot;: 10,
+    &quot;labels_covered&quot;: 16,
+    &quot;labels&quot;: 20,
+    &quot;precision&quot;: 0.2727272727272727,
+    &quot;recall&quot;: 0.6,
+    &quot;mean_best_iou&quot;: 0.559805013665436,
+    &quot;text_only_cases&quot;: 5,
+    &quot;text_only_with_false_box&quot;: 3
+  },
+  &quot;model&quot;: {
+    &quot;true_positive&quot;: 10,
+    &quot;false_positive&quot;: 0,
+    &quot;missed&quot;: 0,
+    &quot;figures&quot;: 10,
+    &quot;labels_covered&quot;: 20,
+    &quot;labels&quot;: 20,
+    &quot;precision&quot;: 1.0,
+    &quot;recall&quot;: 1.0,
+    &quot;mean_best_iou&quot;: 0.8127574968395983,
+    &quot;text_only_cases&quot;: 5,
+    &quot;text_only_with_false_box&quot;: 0
+  }
+}</pre><section><h2>photo-002</h2><div class="pair"><div><h3>legacy · 25.8s</h3><img src="photo-002-legacy.jpg"></div><div><h3>model · 21.4s</h3><img src="photo-002-model.jpg"></div></div></section><section><h2>photo-011</h2><div class="pair"><div><h3>legacy · 9.2s</h3><img src="photo-011-legacy.jpg"></div><div><h3>model · 6.1s</h3><img src="photo-011-model.jpg"></div></div></section><section><h2>photo-018</h2><div class="pair"><div><h3>legacy · 7.6s</h3><img src="photo-018-legacy.jpg"></div><div><h3>model · 10.7s</h3><img src="photo-018-model.jpg"></div></div></section><section><h2>photo-025</h2><div class="pair"><div><h3>legacy · 10.1s</h3><img src="photo-025-legacy.jpg"></div><div><h3>model · 7.5s</h3><img src="photo-025-model.jpg"></div></div></section><section><h2>photo-033</h2><div class="pair"><div><h3>legacy · 7.5s</h3><img src="photo-033-legacy.jpg"></div><div><h3>model · 6.6s</h3><img src="photo-033-model.jpg"></div></div></section><section><h2>photo-046</h2><div class="pair"><div><h3>legacy · 8.3s</h3><img src="photo-046-legacy.jpg"></div><div><h3>model · 5.7s</h3><img src="photo-046-model.jpg"></div></div></section><section><h2>photo-058</h2><div class="pair"><div><h3>legacy · 8.2s</h3><img src="photo-058-legacy.jpg"></div><div><h3>model · 6.4s</h3><img src="photo-058-model.jpg"></div></div></section><section><h2>photo-070</h2><div class="pair"><div><h3>legacy · 15.0s</h3><img src="photo-070-legacy.jpg"></div><div><h3>model · 7.7s</h3><img src="photo-070-model.jpg"></div></div></section><section><h2>photo-081</h2><div class="pair"><div><h3>legacy · 6.5s</h3><img src="photo-081-legacy.jpg"></div><div><h3>model · 7.0s</h3><img src="photo-081-model.jpg"></div></div></section><section><h2>photo-095</h2><div class="pair"><div><h3>legacy · 8.3s</h3><img src="photo-095-legacy.jpg"></div><div><h3>model · 15.7s</h3><img src="photo-095-model.jpg"></div></div></section><section><h2>negative-011</h2><div class="pair"><div><h3>legacy · 1.2s</h3><img src="negative-011-legacy.jpg"></div><div><h3>model · 4.1s</h3><img src="negative-011-model.jpg"></div></div></section><section><h2>negative-070</h2><div class="pair"><div><h3>legacy · 10.6s</h3><img src="negative-070-legacy.jpg"></div><div><h3>model · 7.7s</h3><img src="negative-070-model.jpg"></div></div></section><section><h2>negative-033</h2><div class="pair"><div><h3>legacy · 3.2s</h3><img src="negative-033-legacy.jpg"></div><div><h3>model · 7.8s</h3><img src="negative-033-model.jpg"></div></div></section><section><h2>negative-081</h2><div class="pair"><div><h3>legacy · 3.9s</h3><img src="negative-081-legacy.jpg"></div><div><h3>model · 7.6s</h3><img src="negative-081-model.jpg"></div></div></section><section><h2>english-text-only</h2><div class="pair"><div><h3>legacy · 1.4s</h3><img src="english-text-only-legacy.jpg"></div><div><h3>model · 7.7s</h3><img src="english-text-only-model.jpg"></div></div></section>
