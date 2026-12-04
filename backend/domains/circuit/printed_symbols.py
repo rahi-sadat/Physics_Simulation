@@ -183,7 +183,7 @@ def outlined_symbols(image):
             if ink[y + inset : y + h - inset, x + inset : x + w - inset].any():
                 continue
             kind = "resistor"
-        elif ratio <= 1.18 and 0.70 < fraction < 0.86:
+        elif ratio <= 1.25 and 0.70 < fraction < 0.86:  # scans flatten circles slightly
             horizontal, vertical = (_lead_pair(ink, (x, y, w, h), v) for v in (False, True))
             if horizontal == vertical:
                 continue
@@ -328,6 +328,30 @@ def refine_from_labels(image, components, texts):
     from ...core.matching import center
     from .label_assignment import parse_item
     from .netlist import Component, Terminal, Value
+
+    # A low-confidence part lying inside a value label ("10Ω", "15 V") is a glyph
+    # of that label: an Ω read as a switch, a 4 read as a cell.
+    labels = []
+    for item in texts:
+        value = parse_item(item) if "bbox" in item else None
+        if value and value.get("number") is not None and value.get("unit"):
+            labels.append(item["bbox"])
+
+    def inside_label(part):
+        x, y, r, b = part.bbox
+        area = max(1e-9, (r - x) * (b - y))
+        return any(
+            max(0, min(r, t[2]) - max(x, t[0])) * max(0, min(b, t[3]) - max(y, t[1])) > 0.6 * area
+            for t in labels
+        )
+
+    components[:] = [
+        c for c in components
+        # A switch is named K or S, never "20 Ω": inside a value label it is a glyph.
+        if not ((c.type == "switch" or (c.confidence < 0.5 and c.type in {
+                    "dc_source", "voltage_source", "battery", "capacitor", "resistor"}))
+                and inside_label(c))
+    ]
 
     letters = []
     for item in texts:
@@ -547,7 +571,7 @@ def direction_arrow(image, bbox):
     if not 6 <= size <= min(image.shape[:2]) * 0.18:
         return False
     pad = max(1, round(0.08 * size))
-    return _arrow_fins(
+    if _arrow_fins(
         image,
         (
             max(0, x - pad),
@@ -555,7 +579,18 @@ def direction_arrow(image, bbox):
             min(image.shape[1] - 1, r + pad),
             min(image.shape[0] - 1, b + pad),
         ),
-    )
+    ):
+        return True
+    # A box can hold the arrowhead off-centre together with a bend in the wire
+    # beside it; the bend then interrupts the shaft. Check each half on its own.
+    w, h = r - x, b - y
+    if max(w, h) < 1.5 * min(w, h):
+        return False
+    if w >= h:
+        halves = ((x, y, x + w / 2, b), (x + w / 2, y, r, b))
+    else:
+        halves = ((x, y, r, y + h / 2), (x, y + h / 2, r, b))
+    return any(_arrow_fins(image, half) for half in halves)
 
 
 def _arrow_fins(image, bbox):
