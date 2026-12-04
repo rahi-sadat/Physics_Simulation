@@ -191,7 +191,10 @@ def prepare_figure(
         raise HTTPException(404)
     lang = "bn" if lang == "bn" else "en"
     key = (index, figure_id, domain, lang, v)
-    lock = doc.setdefault("prepare_lock", threading.Lock())
+    # One lock per figure: different figures of a PDF are analysed side by side,
+    # while a repeated request for the same figure waits for the first result.
+    with doc.setdefault("prepare_lock", threading.Lock()):
+        lock = doc.setdefault("prepare_locks", {}).setdefault(key, threading.Lock())
     with lock:
         cache = doc.setdefault("prepared", {})
         if key not in cache:
@@ -212,18 +215,23 @@ def prepare_figure(
                 if not reason
                 else b""
             )
-            while (
-                cache
-                and sum(len(value[1]) for value in cache.values()) + len(payload) > 32 * 1024 * 1024
-            ):
-                del cache[next(iter(cache))]
             needs_values = domain == "circuit" and any(
                 part.get("value", {}).get("status") == "assumed"
                 for part in result.get("netlist", {}).get("components", [])
                 if part.get("type") in {"resistor", "voltage_source", "capacitor"}
             )
-            cache[key] = (reason, payload, needs_values, analysis_seconds)
-        reason, payload, needs_values, analysis_seconds = cache[key]
+            entry = (reason, payload, needs_values, analysis_seconds)
+            with doc["prepare_lock"]:  # other figures may be writing the cache now
+                while (
+                    cache
+                    and sum(len(value[1]) for value in cache.values()) + len(payload)
+                    > 32 * 1024 * 1024
+                ):
+                    del cache[next(iter(cache))]
+                cache[key] = entry
+        else:
+            entry = cache[key]
+        reason, payload, needs_values, analysis_seconds = entry
     if summary or reason:
         return {
             "state": "review" if reason else "ready",

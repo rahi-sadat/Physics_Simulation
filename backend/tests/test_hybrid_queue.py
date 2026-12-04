@@ -7,6 +7,20 @@ from circuit_sim.backend.app import analysis, warmup
 from circuit_sim.backend.app.jobs import JobStore
 
 
+@pytest.fixture(autouse=True)
+def one_analysis_slot(monkeypatch):
+    monkeypatch.setenv("CIRCUIT_OCR_WORKERS", "1")
+    monkeypatch.setattr(analysis, "_slots", None)
+
+
+def slot_free():
+    slots = analysis.analysis_slots()
+    if not slots.acquire(blocking=False):
+        return False
+    slots.release()
+    return True
+
+
 def test_startup_waits_for_real_warmup_thread_before_entering_pipeline(monkeypatch):
     monkeypatch.setenv("CIRCUIT_OCR_BACKEND", "hybrid")
     gate = threading.Event()
@@ -25,7 +39,7 @@ def test_startup_waits_for_real_warmup_thread_before_entering_pipeline(monkeypat
     try:
         analysis.run_analysis(None, None, "en", "auto", progress=lambda stage: stages.append(stage))
         assert "queued" in stages
-        assert not analysis.HYBRID_ANALYSIS_LOCK.locked()
+        assert slot_free()
     finally:
         gate.set()
         thread.join()
@@ -39,7 +53,7 @@ def test_waiting_hybrid_upload_is_cancellable_without_starting_another_pipeline(
         analysis, "analyze_page", lambda *a, **k: pytest.fail("Cancelled queued upload ran")
     )
     store = JobStore(limit=1)
-    analysis.HYBRID_ANALYSIS_LOCK.acquire()
+    analysis.analysis_slots().acquire()
     try:
         id_ = store.start(
             lambda progress: analysis.run_analysis(None, None, "en", "auto", progress=progress)
@@ -52,5 +66,5 @@ def test_waiting_hybrid_upload_is_cancellable_without_starting_another_pipeline(
         store.jobs[id_]["future"].result(timeout=2)
         assert store.get(id_)["error"]["code"] == "cancelled"
     finally:
-        analysis.HYBRID_ANALYSIS_LOCK.release()
+        analysis.analysis_slots().release()
         store.executor.shutdown(wait=True)

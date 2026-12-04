@@ -9,7 +9,20 @@ from ..domains.circuit.adapter import CircuitDomain
 from ..core.models import model_lease
 
 log = logging.getLogger("circuit_sim.analysis")
-HYBRID_ANALYSIS_LOCK = threading.Lock()
+_slots = None
+_slots_lock = threading.Lock()
+
+
+def analysis_slots():
+    """As many simultaneous analyses as there are OCR processes to serve them."""
+    global _slots
+    with _slots_lock:
+        if _slots is None:
+            from ..core.config import load_config
+            from ..core.ocr_hybrid.worker import pool_size
+
+            _slots = threading.BoundedSemaphore(pool_size(load_config().get("ocr", {})))
+        return _slots
 
 
 def _run_analysis(
@@ -43,7 +56,8 @@ def _run_analysis(
         if str(load_config()["ocr"]["backend"]).strip().lower() == "hybrid":
             # Two admitted uploads must not spend their OCR deadlines waiting
             # on each other. Queue CPU analyses before starting the page clock.
-            while not HYBRID_ANALYSIS_LOCK.acquire(timeout=0.05):
+            slots = analysis_slots()
+            while not slots.acquire(timeout=0.05):
                 queued()
             acquired = True
         result = (domain or CircuitDomain(analyze_page)).analyze(decoded, options, progress)
@@ -63,7 +77,7 @@ def _run_analysis(
         }
     finally:
         if acquired:
-            HYBRID_ANALYSIS_LOCK.release()
+            analysis_slots().release()
     for record in [result, *result.get("regions", [])]:
         if "netlist" in record:
             record["netlist"]["warnings"] = ordered(record["netlist"]["warnings"])

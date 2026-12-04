@@ -213,23 +213,40 @@ class OCRWorker:
 
 _registry = {}
 _registry_lock = threading.Lock()
+_next = {}
+
+
+def pool_size(config):
+    """OCR processes per engine. Several students' figures are read side by side."""
+    value = os.getenv("CIRCUIT_OCR_WORKERS") or config.get("workers")
+    if value is not None:
+        return max(1, int(value))
+    return max(1, min(3, (os.cpu_count() or 1) // 4))
 
 
 def worker_for(name, config):
     from ..inference import thread_count
 
-    config = {**config, "threads": thread_count()}
+    size = pool_size(config)
+    # The CPU is shared: each process gets its part of the thread budget.
+    config = {**config, "threads": max(1, thread_count() // size)}
     serialized = json.dumps(config, sort_keys=True)
     with _registry_lock:
         previous = _registry.get(name)
         if previous is None or previous[0] != serialized:
             if previous:
-                previous[1].stopping.set()
-                with previous[1].lock:
-                    previous[1].close()
-            worker = OCRWorker(name, config)
-            _registry[name] = (serialized, worker)
-        return _registry[name][1]
+                for old in previous[1]:
+                    old.stopping.set()
+                    with old.lock:
+                        old.close()
+            _registry[name] = (serialized, [OCRWorker(name, config) for _ in range(size)])
+        pool = _registry[name][1]
+        # Prefer an idle process; otherwise queue on the least recently chosen one.
+        idle = next((w for w in pool if not w.lock.locked()), None)
+        if idle is None:
+            idle = pool[_next.setdefault(name, 0) % len(pool)]
+            _next[name] += 1
+        return idle
 
 
 def selected_engine_names(config):
@@ -242,22 +259,30 @@ def selected_engine_names(config):
 def warm_hybrid(config):
     for name in selected_engine_names(config):
         worker_for(name, config).warmup()
+        with _registry_lock:
+            pool = list(_registry.get(name, (None, []))[1])
+        for worker in pool:
+            if not worker.ready:
+                worker.warmup()
 
 
 def close_workers():
     with _registry_lock:
-        for _, worker in _registry.values():
-            worker.stopping.set()
-        for _, worker in _registry.values():
-            with worker.lock:
-                worker.close()
+        for _, pool in _registry.values():
+            for worker in pool:
+                worker.stopping.set()
+        for _, pool in _registry.values():
+            for worker in pool:
+                with worker.lock:
+                    worker.close()
         _registry.clear()
 
 
 def worker_states():
     with _registry_lock:
         states = {}
-        for name, (_, worker) in _registry.items():
+        for name, (_, pool) in _registry.items():
+            worker = pool[0]
             process = worker.process
             try:
                 alive = bool(process and process.is_alive())
