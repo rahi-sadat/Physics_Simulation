@@ -4,10 +4,18 @@
   "inference_threads": 2,
   "models": [
     {
+      "path": "models/circuit-photos-960-20261204.pt",
+      "bytes": 5491077,
+      "sha256": "4807cd7fb954b72e225c6729bd42f2b2cdaec27c97e802f5cab49ea6db139051",
+      "role": "Active circuit detector (YOLO26 nano, seven classes, 960 px training and inference)",
+      "source": "Fine-tuned from circuit-cvat-2740033-20261124.pt on phone photos and textbook crops; see circuit-photos-960-20261204.MODEL_CARD.md",
+      "license": "Ultralytics AGPL-3.0 / applicable Enterprise terms"
+    },
+    {
       "path": "models/circuit-textbook-hard-negatives.pt",
       "bytes": 5454661,
       "sha256": "645347bdb60d0d2a29b1c6504fc3c6923385e80255359c3517a7fc11210d6fa8",
-      "role": "Active circuit detector (YOLO26 nano, seven classes, 960 px inference)",
+      "role": "Seven-class textbook detector with hard negatives, retained for comparison",
       "source": "Fine-tuned from circuit-textbook-reviewed.pt with reviewed textbook background examples and historical replay. See data/textbook-circuits/README.md.",
       "license": "Ultralytics AGPL-3.0 / applicable Enterprise terms"
     },
