@@ -139,6 +139,7 @@ export class Explorer {
     back.onclick = () => this.close();
     this.title.innerHTML = "<strong></strong><span></span>";
     this.lifeButton.innerHTML = `${icon.play}<span class="nav-label">Bring all to life</span>`;
+    this.lifeButton.setAttribute("aria-label", "Bring all to life");
     this.lifeButton.onclick = () => this.simulateAll(true);
     this.lessons.source = {
       offers: () =>
