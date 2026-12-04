@@ -21,7 +21,7 @@ def _render(pdf, index, side):
         page = pdf[index]
         try:
             w, h = page.get_size()
-            bitmap = page.render(scale=min(250 / 72, side / max(w, h)))
+            bitmap = page.render(scale=min(PDF_DPI / 72, side / max(w, h)))
             try:
                 return cv2.cvtColor(np.asarray(bitmap.to_pil().convert("RGB")), cv2.COLOR_RGB2BGR)
             finally:
@@ -95,7 +95,7 @@ class DocStore:
                 pages = []
                 for index in range(min(total, MAX_PDF_PAGES)):
                     width, height = pdf.get_page_size(index)
-                    scale = min(250 / 72, FULL_SIDE / max(width, height))
+                    scale = min(PDF_DPI / 72, FULL_SIDE / max(width, height))
                     if min(width, height) * scale < 8:
                         raise ValueError("too_small")
                     pages.append(
@@ -155,7 +155,9 @@ class DocStore:
 store = DocStore()
 
 
-FULL_SIDE = 3200  # figure crops keep small labels readable; layout runs on a 1800 px copy
+FULL_SIDE = 4200  # figure crops keep small labels readable; layout runs on a 1800 px copy
+# Book figures are small on the page; 350 dpi gives OCR printed labels about 30 px tall.
+PDF_DPI = 350
 
 
 def _decode_full(data: bytes, page: int = 0):

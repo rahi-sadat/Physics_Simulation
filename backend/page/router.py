@@ -47,6 +47,12 @@ def _doc(doc_id):
         raise HTTPException(404, detail={"code": "expired"}) from exc
 
 
+def _needs_print_sample(doc, figure):
+    # The print-scale sample suppresses paper texture in camera photos. A rendered PDF page is
+    # already clean, and shrinking it to that scale would erase thin wires and small labels.
+    return bool(figure.get("printed_circuit_crop")) and "pdf" not in doc
+
+
 def _page_image(doc, index):
     if not 0 <= index < len(doc["pages"]):
         raise HTTPException(404, detail={"code": "invalid_page"})
@@ -150,7 +156,7 @@ def figure_png(doc_id: str, index: int, figure_id: str, analysis: bool = False):
     x0, y0, x1, y1 = figure["bbox"]
     page = _page_image(doc, index)
     crop = page[y0:y1, x0:x1]
-    if analysis and figure.get("printed_circuit_crop"):
+    if analysis and _needs_print_sample(doc, figure):
         crop = printed_circuit_sample(crop, page.shape[0])
     ok, png = cv2.imencode(".png", crop)
     if not ok:
@@ -192,7 +198,7 @@ def prepare_figure(
             x, y, r, b = figure["bbox"]
             page = _page_image(doc, index)
             crop = page[y:b, x:r]
-            if domain == "circuit" and figure.get("printed_circuit_crop"):
+            if domain == "circuit" and _needs_print_sample(doc, figure):
                 crop = printed_circuit_sample(crop, page.shape[0])
             if domain != "optics" and max(crop.shape[:2]) > 1800:
                 scale = 1800 / max(crop.shape[:2])

@@ -1,5 +1,6 @@
 """Page pipeline: multi-figure layout, domain routing, figure crops, phone hand-off."""
 
+import io
 import json
 from pathlib import Path
 
@@ -206,6 +207,33 @@ def test_camera_circuit_keeps_native_crop_and_serves_aligned_analysis_copy(clien
     sx, sy = sample.shape[1] / original.shape[1], sample.shape[0] / original.shape[0]
     assert abs(sx - sy) < 0.005
     assert sample[round((420 - y) * sy), round((380 - x) * sx)] < 40
+
+
+def test_pdf_circuit_analysis_copy_keeps_rendered_resolution(client, monkeypatch):
+    from PIL import Image
+
+    image = np.full((1400, 990, 3), 255, np.uint8)
+    cv2.line(image, (200, 420), (500, 420), (10, 10, 10), 2)
+    buffer = io.BytesIO()
+    Image.fromarray(image).save(buffer, "PDF", resolution=120)
+    captured = {}
+
+    def fake_find(page):
+        h, w = page.shape[:2]
+        captured["box"] = [w // 8, h // 5, w // 2, h // 2]
+        return [{"id": "f1", "bbox": captured["box"], "domain": "circuit", "printed_circuit_crop": True}]
+
+    monkeypatch.setattr("backend.page.router.find_figures", fake_find)
+    files = {"image": ("page.pdf", buffer.getvalue(), "application/pdf")}
+    doc = client.post("/api/doc", files=files).json()
+    figure = client.post(f"/api/doc/{doc['doc_id']}/page/0/figures").json()["figures"][0]
+
+    def fetch(url):
+        return cv2.imdecode(np.frombuffer(client.get(url).content, np.uint8), cv2.IMREAD_GRAYSCALE)
+
+    original, sample = fetch(figure["crop_url"]), fetch(figure["analysis_url"])
+    x, y, r, b = captured["box"]
+    assert original.shape == sample.shape == (b - y, r - x)
 
 
 def test_phone_session_upload_and_inbox(client):
