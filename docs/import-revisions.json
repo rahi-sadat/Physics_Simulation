@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "import_commit": "97702f2bbfd42f15f434b0acffdc1fc4bc678400",
+  "note": "Explicit revisions to imported tests, fixture and configuration. Historical import hashes remain unchanged in import-manifest.json; every revised current file is still byte-pinned. Entries were taken from committed Git blobs, not uncommitted source.",
+  "revisions": [
+    {
+      "path": "backend/tests/test_ocr_backend_config.py",
+      "source_sha256": "80519e5927c3588ad9f0cfbe9f434e675fd8a5c88064368389925b317c8a4581",
+      "text_sha256_lf": "ce2cfb562c6c80788acbebea7f98013b752f7c92468be9f2460b99372c4e3747",
+      "commit": "2bc68c68a51aa22c49ba892d7d7670158519209b",
+      "reason": "Already committed change: perf(ocr): default to warmed RapidOCR-only inference"
+    },
+    {
+      "path": "backend/tests/test_resolve.py",
+      "source_sha256": "e946bedd905603900624973ca18dde79bfd8a2e2c204e801ef9bfa656e32e317",
+      "text_sha256_lf": "7b0c158275bb7b8ee83af834b6d2ec86b2820154c90bbc755ab0324072b58eff",
+      "commit": "131cf51384063f132c56d2a8a0928d3c594349a5",
+      "reason": "Already committed change: feat(circuit): add passive resistance analysis and live parameter binding"
+    },
+    {
+      "path": "backend/tests/test_solver.py",
+      "source_sha256": "40c5a9df3dc7631344e56750d1566eab3c7fc75bd5d486e4c079a7f7eab304c9",
+      "text_sha256_lf": "49ec9482f41b06db3a4a9fddc5a552b0a9c4087ad84ef9738ba46e07d1a74168",
+      "commit": "ce62cc433cdb2002d33bf500a9acc0881f7f6ee7",
+      "reason": "Already committed change: fix(circuit): enforce open switches and meter coil resistance"
+    },
+    {
+      "path": "backend/tests/test_wires.py",
+      "source_sha256": "7b437a0bd460ae0dcb0ca9b95ad684d55bf835b081dc6c77f3c9d6ed45f87ceb",
+      "text_sha256_lf": "8578e5195d5d58b12e6b8e91ac99f2515ee304da5c8b33ac644456d0876ca6e4",
+      "commit": "8eae5878f0fc2f75617cfef460922e8874ec80b4",
+      "reason": "Already committed change: fix(circuit): recover printed symbols values and wire topology"
+    },
+    {
+      "path": "fixtures/switch_open.json",
+      "source_sha256": "110b35574d8473e23fd7e01fdcfef8e1f301903cf240c66b826cf5c0d596271c",
+      "text_sha256_lf": "4a75048a9115d9f0bc328522d6e19b6529ddbb52489e7cc22f3902d3fc149810",
+      "commit": "ce62cc433cdb2002d33bf500a9acc0881f7f6ee7",
+      "reason": "Already committed change: fix(circuit): enforce open switches and meter coil resistance"
+    },
+    {
+      "path": "frontend/tests/solver.test.ts",
+      "source_sha256": "600f0871f7aa92a6f8e597dc52688d6c237b6c2dc398ad0736be994664f5f087",
+      "text_sha256_lf": "a30eac09d0de931505a90a8f53580a42f7c94cdb852c8a36f768d09a6c149723",
+      "commit": "131cf51384063f132c56d2a8a0928d3c594349a5",
+      "reason": "Already committed change: feat(circuit): add passive resistance analysis and live parameter binding"
+    },
+    {
+      "path": "config.example.yaml",
+      "source_sha256": "8714f5aeacfafefecb9393bbfa72df603a8f6f6dbdd6daed1f8b5b7ffc42169f",
+      "text_sha256_lf": "a1515bb8778a6969e0fbc97a51da581fc81f2acc3f3f5a6e64c469ab83e407f9",
+      "commit": "23b758843b28d12c28786c88529111d55a7da391",
+      "reason": "Already committed change: feat(pages): improve figure detection and reject stale runtimes"
+    },
+    {
+      "path": "frontend/tests/layout.test.ts",
+      "source_sha256": "9ab8f80f03c7ef694ecb04d984c2871141d086f3f903b0943cda30aa8e5477f9",
+      "text_sha256_lf": "3dfa9e9e0ec927e726da43f27c7c6a25d629d8288194143f50e344e9c1e33350",
+      "commit": "5d3cf0f988ca9f257ca83d470597f682f4820114",
+      "reason": "Newly pulled committed change: fix(circuit): show the whole live figure on the page"
+    }
+  ]
+}

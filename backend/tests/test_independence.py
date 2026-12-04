@@ -13,6 +13,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 UPSTREAM = "THE-FOOL-T/" + "circuit-sim"
+MODEL_FORMATS = {".pt", ".pth", ".onnx", ".npz", ".ckpt", ".safetensors"}
 # M1 explicitly authorizes these shared boundaries (plan-M1.md). M7 follows
 # exact move mappings and checks algorithm structure; tests/assets stay hashed.
 M1_SHARED_FILES = {
@@ -75,10 +76,9 @@ def test_no_upstream_remote_submodule_or_linked_source():
 
 
 def test_runtime_bundle_has_no_machine_state_or_external_source_dependency():
-    model_formats = {".pt", ".pth", ".onnx", ".npz", ".ckpt", ".safetensors"}
     for path in tracked_files():
         relative = path.relative_to(ROOT)
-        if path.suffix.lower() in model_formats:
+        if path.suffix.lower() in MODEL_FORMATS:
             assert relative.parts[0] == "models", relative
         assert not {".venv", "node_modules", ".cache", "dist"}.intersection(relative.parts)
         assert path.name != ".env", relative
@@ -145,6 +145,25 @@ def test_circuit_implementation_fixtures_and_original_tests_match_import():
         for row in move_manifest["moves"] + move_manifest.get("rewrites", [])
     }
     manifest = json.loads((ROOT / "docs/import-manifest.json").read_text(encoding="utf-8"))
+    ledger = json.loads((ROOT / "docs/import-revisions.json").read_text(encoding="utf-8"))
+    assert ledger["import_commit"] == manifest["commit"]
+    revisions = {row["path"]: row for row in ledger["revisions"]}
+    assert len(revisions) == len(ledger["revisions"])
+    assert set(revisions) <= {row["path"] for row in manifest["files"]}
+
+    def check_file(item):
+        data = (ROOT / item["path"]).read_bytes()
+        expected = item.get("text_sha256_lf", item["sha256"])
+        revision = revisions.get(item["path"])
+        if revision:
+            # Only explicitly recorded changes may replace a historical pin.
+            # Both its original hash and exact revised bytes remain checked.
+            assert revision["source_sha256"] == expected, item["path"]
+            assert re.fullmatch(r"[0-9a-f]{40}", revision["commit"]), item["path"]
+            expected = revision["text_sha256_lf"]
+        if "text_sha256_lf" in item or revision:
+            data = data.replace(b"\r\n", b"\n")
+        assert hashlib.sha256(data).hexdigest() == expected, item["path"]
     prefixes = (
         "backend/",
         "frontend/src/",
@@ -166,36 +185,11 @@ def test_circuit_implementation_fixtures_and_original_tests_match_import():
                 # The before-move bytes must still be the protected import.
                 assert origins[item["path"]] == item.get("text_sha256_lf", item["sha256"])
                 continue
-            path = ROOT / item["path"]
-            data = path.read_bytes()
-            if "text_sha256_lf" in item:
-                # Git's declared LF policy must also pass after a fresh checkout.
-                data = data.replace(b"\r\n", b"\n")
-            expected = item.get("text_sha256_lf", item["sha256"])
-            assert hashlib.sha256(data).hexdigest() == expected, item["path"]
+            check_file(item)
     original = next(item for item in manifest["files"] if item["path"] == "config.example.yaml")
-    config = (ROOT / original["path"]).read_bytes()
-    marker = b"\n# Mechanics M4: independent model; no runtime downloads.\n"
-    prefix, separator, addition = config.partition(marker)
-    # The owner selected the seven-class textbook checkpoint at 960 px. Restore only
-    # those two approved settings before checking every other imported byte.
-    selected = b"  weights: models/circuit-textbook-hard-negatives.pt\n"
-    assert prefix.count(selected) == 1 and prefix.count(b"  input_size: 960\n") == 1
-    imported_prefix = prefix.replace(selected, b"  weights: models/v2_original.pt\n", 1)
-    imported_prefix = imported_prefix.replace(b"  input_size: 960\n", b"  input_size: 640\n", 1)
-    assert separator and hashlib.sha256(imported_prefix).hexdigest() == original["sha256"]
-    import yaml
-
-    assert yaml.safe_load(addition) == {
-        "mechanics": {
-            "weights": "models/mechanics.pt",
-            "confidence": 0.25,
-            # yolo26s-20261121 detector is trained at 960; OCR needs ~40 s on CPU.
-            "input_size": 960,
-            "ocr_seconds": 40,
-            "device": "cpu",
-        }
-    }
+    # The full current configuration is pinned, including independent page layout
+    # and OCR settings; the historical import hash is retained by the ledger.
+    check_file(original)
 
 
 def test_circuit_analysis_transport_is_local_except_the_opt_in_label_reader():
@@ -249,10 +243,14 @@ def test_runtime_models_and_configuration_are_shareable_but_generated_state_is_i
     assert set(result.stdout.splitlines()) == set(ignored)
 
 
-def test_bundled_models_are_tracked_with_git_lfs():
+def test_bundled_model_weights_are_tracked_with_git_lfs():
     manifest = json.loads((ROOT / "models/manifest.json").read_text(encoding="utf-8"))
     paths = [model["path"] for model in manifest["models"]]
     tracked = {path.relative_to(ROOT).as_posix() for path in tracked_files()}
     assert set(paths) <= tracked
-    attributes = subprocess.check_output(["git", "check-attr", "filter", "--", *paths], cwd=ROOT)
+    # The bundle also includes a small, byte-verified layout YAML specification.
+    # Config sidecars stay in normal Git; all binary weights must use Git LFS.
+    weights = [path for path in paths if Path(path).suffix.lower() in MODEL_FORMATS]
+    assert weights
+    attributes = subprocess.check_output(["git", "check-attr", "filter", "--", *weights], cwd=ROOT)
     assert all(line.endswith(": filter: lfs") for line in attributes.decode().splitlines())

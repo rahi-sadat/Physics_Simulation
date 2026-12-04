@@ -73,6 +73,13 @@ The independence suite follows these mappings; original tests and assets retain
 their exact hash checks. Fingerprints tolerate imports, formatting and the
 recorded resource depth adjustments, not changed algorithm statements.
 
+Deliberate later changes are recorded with their commit and exact fingerprints
+in `mechanics/m7-moves.json` under `post_m7_updates`. Revised imported tests,
+fixtures and configuration are listed in `import-revisions.json`, retaining both
+their historical import hashes and their exact current hashes. Unlisted files
+and extracted helper bodies continue to use their original pins. Model weight
+files must use Git LFS; small checksum-verified YAML sidecars use normal Git.
+
 M7's [plan](mechanics/plan-M7.md) and [status](mechanics/status.md) distinguish
 executed gates from queued checks. File organization does not establish real
 mechanics accuracy, HUMAN review or model promotion.
