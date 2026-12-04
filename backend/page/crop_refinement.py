@@ -44,6 +44,26 @@ def clip(box, shape, pad=0):
 
 def suppress_duplicates(regions):
     """Class-agnostic containment NMS; preserve adjacent, disjoint diagrams."""
+    regions = list(regions)
+
+    def contains(outer, inner):
+        return (
+            outer is not inner
+            and area(inner.bbox) < 0.7 * area(outer.bbox)
+            and intersection(inner.bbox, outer.bbox) > 0.85 * area(inner.bbox)
+        )
+
+    # An exercise frame proposed as one image yields to the separate diagrams
+    # inside it; otherwise two figures would be read as one circuit.
+    def holds_separate(outer):
+        inner = [r for r in regions if contains(outer, r)]
+        return any(
+            intersection(a.bbox, b.bbox) < 0.15 * min(area(a.bbox), area(b.bbox))
+            for i, a in enumerate(inner)
+            for b in inner[i + 1 :]
+        )
+
+    regions = [r for r in regions if not holds_separate(r)]
     kept = []
     for region in sorted(regions, key=lambda r: r.confidence, reverse=True):
         if any(
@@ -53,6 +73,19 @@ def suppress_duplicates(regions):
             continue
         kept.append(region)
     return kept
+
+
+def _closed_frame(mask, inset):
+    """A frame runs along all four sides; an L- or U-shaped wire run does not."""
+    rows, cols = mask.any(axis=1), mask.any(axis=0)
+    sides = (
+        mask[:inset].any(axis=0),
+        mask[-inset:].any(axis=0),
+        mask[:, :inset].any(axis=1),
+        mask[:, -inset:].any(axis=1),
+    )
+    spans = (cols, cols, rows, rows)
+    return all(side.sum() >= 0.6 * max(1, span.sum()) for side, span in zip(sides, spans))
 
 
 class CropRefiner:
@@ -73,6 +106,7 @@ class CropRefiner:
         self.captions = [
             r.bbox for r in regions if r.kind == "figure_title" and r.confidence >= 0.35
         ]
+        self.figure_titles = list(self.captions)
         # OCR often returns a full line even when the layout model misses prose.
         self.paragraphs += [b for b in texts if b[2] - b[0] > 8.5 * max(1, b[3] - b[1])]
         ink = _ink(cv2.cvtColor(image, cv2.COLOR_BGR2GRAY))
@@ -95,6 +129,17 @@ class CropRefiner:
             ),
         )
         _, _, heading_stats, _ = cv2.connectedComponentsWithStats(opened)
+        # Thin printed rules (under an exercise heading, between sections) are
+        # too slight to count as bars but still separate a label from a figure.
+        thin = cv2.morphologyEx(
+            ink, cv2.MORPH_OPEN, np.ones((1, max(15, round(6 * self.font))), np.uint8)
+        )
+        _, _, rule_stats, _ = cv2.connectedComponentsWithStats(thin)
+        self.rules = [
+            list(map(int, (x, y, x + w, y + h)))
+            for x, y, w, h, _ in rule_stats[1:]
+            if w > max(6 * self.font, 0.15 * image.shape[1]) and h < 0.5 * self.font
+        ]
         self.bars += [
             list(map(int, (x, y, x + w, y + h)))
             for x, y, w, h, count in heading_stats[1:]
@@ -121,11 +166,18 @@ class CropRefiner:
             # Exercise frames surround content but are not part of the drawing.
             inset = max(2, round(min(w, h) * 0.07))
             interior = labels[y + inset : y + h - inset, x + inset : x + w - inset]
-            if np.count_nonzero(interior == index) < 0.14 * count:
+            if np.count_nonzero(interior == index) < 0.14 * count and _closed_frame(
+                labels[y : y + h, x : x + w] == index, inset
+            ):
                 continue
             self.structures.append([int(x), int(y), int(x + w), int(y + h)])
 
     def is_paragraph(self, text, figure, *, layout_only=False):
+        # OCR boxes a caption line taller than the layout model does; its centre
+        # still falls inside the caption region.
+        cx, cy = (text[0] + text[2]) / 2, (text[1] + text[3]) / 2
+        if any(c[0] <= cx <= c[2] and c[1] <= cy <= c[3] for c in self.captions):
+            return True
         if any(
             intersection(text, caption) / max(1, area(text)) > 0.5
             for caption in self.captions + self.bars
@@ -217,6 +269,17 @@ class CropRefiner:
                 continue
             corridor = union([text, box])
             if not overlaps and any(
+                min(text[2], rule[2]) - max(text[0], rule[0]) > 0.5 * tw
+                # The figure's own edge wire is not a separating rule.
+                and not intersection(rule, box)
+                and (
+                    text[3] <= rule[1] + 1 and rule[3] < box[1] - 0.25 * self.font
+                    or rule[1] > box[3] + 0.25 * self.font and rule[3] - 1 <= text[1]
+                )
+                for rule in self.rules
+            ):
+                continue
+            if not overlaps and any(
                 intersection(bar, corridor) > 0
                 and distance(text, bar) < gap
                 and distance(box, bar) < gap
@@ -240,4 +303,25 @@ class CropRefiner:
             ):
                 continue
             attached.append(text)
-        return clip(union(attached), self.shape, pad=max(3, 0.15 * self.font))
+        result = clip(union(attached), self.shape, pad=max(3, 0.15 * self.font))
+        return self._without_edge_captions(result)
+
+    def _without_edge_captions(self, box):
+        """A figure caption printed inside the image box is not part of the drawing."""
+        x, y, r, b = box
+        height = b - y
+        for c in self.figure_titles:
+            if min(r, c[2]) - max(x, c[0]) < 0.5 * (c[2] - c[0]):
+                continue
+            # The layout model's caption box can reach up into the figure's
+            # lowest labels; never cut through a text line above the caption.
+            mid = (c[1] + c[3]) / 2
+            above = [t[3] for t in self.texts if t[3] < mid and t[1] < c[1] and t[3] > c[1] - self.font
+                     and min(r, t[2]) > max(x, t[0])]
+            below = [t[1] for t in self.texts if t[1] > mid and t[3] > c[3] and t[1] < c[3] + self.font
+                     and min(r, t[2]) > max(x, t[0])]
+            if y + 0.7 * height < c[1] < b:
+                b = min(b, int(max([c[1] - 1] + [v + 2 for v in above])))
+            elif y < c[3] < y + 0.3 * height:
+                y = max(y, int(min([c[3] + 1] + [v - 2 for v in below])))
+        return [x, y, r, b] if b - y > 0.5 * height else box
