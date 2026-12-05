@@ -1,8 +1,9 @@
 # Ask panel (tutor)
 
-The circuit lab has an optional **Ask** button. A student types a question and gets a short
-answer that uses the circuit on screen: the components and values read from their figure
-(or edited by hand) and the solver's voltages, currents and powers. The model never reads
+The circuit, mechanics and optics labs have an optional **Ask** button. A student types a
+question and gets a short answer that uses the scene on screen: the values read from their
+figure (or edited by hand) and the solver's results (currents and powers; forces, energies
+and periods; image distance and magnification). The model never reads
 the image itself; it gets the solved numbers, so answers match the simulation.
 
 The button only appears when a model can answer. Without one, the lab works as before.
@@ -16,7 +17,7 @@ The button only appears when a model can answer. Without one, the lab works as b
    ollama pull qwen2.5:3b
    ```
 
-3. Start the app as usual. The **Ask** button appears in the circuit lab within 30 seconds.
+3. Start the app as usual. The **Ask** button appears in each lab within 30 seconds.
 
 `qwen2.5:3b` is the default because it fits beside the figure reader on a 6 GB laptop GPU.
 `qwen2.5:7b` gives better answers if the machine has room; `gemma3:4b` is worth comparing
@@ -54,8 +55,17 @@ Keep the key in the environment, never in a tracked file.
 
 ## How it works
 
-- `frontend/src/tutor/circuit-context.ts` turns the live circuit into short facts.
-- `frontend/src/tutor/ask-panel.ts` is the panel; `lab.html` loads it as its own script.
+- `frontend/src/tutor/ask-panel.ts` is the shared panel. Each lab gives it an `AskSource`:
+  its domain, whether a scene is loaded, and a facts builder.
+- Facts: `circuit-context.ts` (through the read-only getter `main.ts` registers in
+  `lab-bridge.ts`), `mechanics-context.ts` (the workspace's `window.mechanicsWorkspace`
+  inspector) and `optics-context.ts` (the optics page's readout, sliders and worked formula).
+- Entries: `lab-entry.ts` is loaded by `lab.html` and follows the circuit/mechanics switch;
+  `optics-entry.ts` is built to the fixed name `/assets/tutor-optics.js`, which the static
+  `public/optics/index.html` loads. (Under `npm run dev` the optics panel is absent; it is
+  there in the built app.)
+- `answer-format.ts` shows the model's math as fractions, powers and symbols when it
+  answers in LaTeX anyway.
 - `POST /api/ask` (`backend/tutor/router.py`) queues the question, applies per-device
   limits, reuses cached answers for repeated first questions, and streams the reply as
   newline-delimited JSON.
@@ -64,6 +74,7 @@ Keep the key in the environment, never in a tracked file.
 
 ## Adding another lab
 
-The backend is domain-neutral. A lab needs a getter registered in
-`frontend/src/tutor/lab-bridge.ts` and a facts builder like `circuit-context.ts`, then the
-panel sends `domain: "mechanics"` (or `"optics"`) with those facts.
+Write a facts builder for the lab, wrap it in an `AskSource`, and mount the panel with
+`mountAskPanel` from that lab's entry script. Add the domain's title, placeholder and
+suggested questions to `DOMAIN` in `ask-panel.ts`, and its name to `DOMAIN_NAMES` in
+`backend/tutor/prompt.py`.
