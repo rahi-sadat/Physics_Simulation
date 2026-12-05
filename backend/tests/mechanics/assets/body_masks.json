@@ -1,0 +1,1011 @@
+{
+ "kind": "mechanics-body-mask-gold",
+ "version": 1,
+ "note": "Masks of the body that moves, measured from each body's fill and outline (circle or rotated rectangle including its printed outline) and checked by eye on overlays. Arrows, strings, support lines and labels outside the body are not part of it. Measured by Claude for the SAM 2 cut-out evaluation; not human-reviewed gold. Detections are the output of models/mechanics.pt on 2026-12-05.",
+ "images": [
+  {
+   "image": "fixtures/mechanics/textbook/incline_block.png",
+   "detections": [
+    {
+     "type": "text_label",
+     "bbox": [
+      0.11,
+      0.0,
+      38.45,
+      31.06
+     ],
+     "confidence": 0.86
+    },
+    {
+     "type": "block",
+     "bbox": [
+      283.43,
+      58.82,
+      513.0,
+      222.08
+     ],
+     "confidence": 0.92
+    },
+    {
+     "type": "incline",
+     "bbox": [
+      103.64,
+      65.77,
+      833.93,
+      435.99
+     ],
+     "confidence": 0.9
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      321.32,
+      111.67,
+      470.29,
+      198.37
+     ],
+     "confidence": 0.85
+    },
+    {
+     "type": "angle_mark",
+     "bbox": [
+      628.95,
+      331.62,
+      665.2,
+      421.04
+     ],
+     "confidence": 0.85
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      554.74,
+      344.05,
+      627.81,
+      387.39
+     ],
+     "confidence": 0.9
+    },
+    {
+     "type": "floor",
+     "bbox": [
+      47.16,
+      403.53,
+      877.62,
+      435.74
+     ],
+     "confidence": 0.64
+    },
+    {
+     "type": "ground_hatch",
+     "bbox": [
+      46.67,
+      415.63,
+      885.4,
+      455.19
+     ],
+     "confidence": 0.86
+    }
+   ],
+   "bodies": [
+    {
+     "id": "block",
+     "type": "block",
+     "mask": {
+      "shape": "polygon",
+      "points": [
+       [
+        285.97,
+        160.65
+       ],
+       [
+        334.79,
+        56.04
+       ],
+       [
+        506.24,
+        136.05
+       ],
+       [
+        457.42,
+        240.66
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "image": "fixtures/mechanics/textbook/pendulum.png",
+   "detections": [
+    {
+     "type": "ground_hatch",
+     "bbox": [
+      164.64,
+      98.46,
+      971.11,
+      180.55
+     ],
+     "confidence": 0.85
+    },
+    {
+     "type": "ceiling",
+     "bbox": [
+      162.91,
+      100.7,
+      969.57,
+      184.37
+     ],
+     "confidence": 0.75
+    },
+    {
+     "type": "pivot",
+     "bbox": [
+      491.45,
+      160.71,
+      527.16,
+      196.74
+     ],
+     "confidence": 0.85
+    },
+    {
+     "type": "rope",
+     "bbox": [
+      503.48,
+      182.11,
+      827.39,
+      769.37
+     ],
+     "confidence": 0.91
+    },
+    {
+     "type": "axis",
+     "bbox": [
+      500.22,
+      199.53,
+      548.36,
+      865.7
+     ],
+     "confidence": 0.74
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      1007.1,
+      212.89,
+      1341.96,
+      357.59
+     ],
+     "confidence": 0.89
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      241.26,
+      225.0,
+      388.87,
+      295.37
+     ],
+     "confidence": 0.93
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      627.4,
+      255.54,
+      925.24,
+      323.17
+     ],
+     "confidence": 0.91
+    },
+    {
+     "type": "angle_mark",
+     "bbox": [
+      511.62,
+      309.34,
+      588.76,
+      347.07
+     ],
+     "confidence": 0.88
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      822.63,
+      441.14,
+      933.7,
+      517.64
+     ],
+     "confidence": 0.91
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      980.49,
+      728.16,
+      1068.99,
+      786.97
+     ],
+     "confidence": 0.92
+    },
+    {
+     "type": "bob",
+     "bbox": [
+      772.64,
+      745.55,
+      891.55,
+      858.37
+     ],
+     "confidence": 0.93
+    }
+   ],
+   "bodies": [
+    {
+     "id": "bob",
+     "type": "bob",
+     "mask": {
+      "shape": "circle",
+      "center": [
+       829.5,
+       798.5
+      ],
+      "radius": 50.6
+     }
+    }
+   ]
+  },
+  {
+   "image": "backend/tests/mechanics/assets/ncert-pendulum.png",
+   "detections": [
+    {
+     "type": "ground_hatch",
+     "bbox": [
+      13.6,
+      14.79,
+      492.86,
+      49.18
+     ],
+     "confidence": 0.88
+    },
+    {
+     "type": "pivot",
+     "bbox": [
+      249.52,
+      41.37,
+      270.61,
+      61.93
+     ],
+     "confidence": 0.89
+    },
+    {
+     "type": "axis",
+     "bbox": [
+      252.71,
+      55.97,
+      263.12,
+      350.23
+     ],
+     "confidence": 0.7
+    },
+    {
+     "type": "rope",
+     "bbox": [
+      254.85,
+      57.16,
+      371.81,
+      320.52
+     ],
+     "confidence": 0.88
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      30.06,
+      94.7,
+      220.14,
+      131.78
+     ],
+     "confidence": 0.84
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      311.47,
+      142.11,
+      340.28,
+      173.66
+     ],
+     "confidence": 0.92
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      383.42,
+      308.18,
+      420.17,
+      334.63
+     ],
+     "confidence": 0.92
+    },
+    {
+     "type": "bob",
+     "bbox": [
+      353.92,
+      313.36,
+      380.88,
+      338.08
+     ],
+     "confidence": 0.84
+    },
+    {
+     "type": "trajectory_arc",
+     "bbox": [
+      179.23,
+      339.54,
+      331.42,
+      364.66
+     ],
+     "confidence": 0.69
+    },
+    {
+     "type": "bob",
+     "bbox": [
+      246.47,
+      349.5,
+      273.1,
+      374.35
+     ],
+     "confidence": 0.85
+    },
+    {
+     "type": "bob",
+     "bbox": [
+      398.72,
+      370.49,
+      466.04,
+      429.89
+     ],
+     "confidence": 0.67
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      239.23,
+      392.66,
+      279.56,
+      423.06
+     ],
+     "confidence": 0.74
+    }
+   ],
+   "bodies": [
+    {
+     "id": "bob",
+     "type": "bob",
+     "mask": {
+      "shape": "circle",
+      "center": [
+       367.3,
+       325.3
+      ],
+      "radius": 10.8
+     }
+    }
+   ]
+  },
+  {
+   "image": "backend/tests/mechanics/assets/user-pendulum.png",
+   "detections": [
+    {
+     "type": "ground_hatch",
+     "bbox": [
+      310.81,
+      40.45,
+      717.16,
+      69.14
+     ],
+     "confidence": 0.78
+    },
+    {
+     "type": "ceiling",
+     "bbox": [
+      310.77,
+      63.03,
+      720.43,
+      76.94
+     ],
+     "confidence": 0.7
+    },
+    {
+     "type": "pivot",
+     "bbox": [
+      500.21,
+      65.07,
+      521.9,
+      84.77
+     ],
+     "confidence": 0.81
+    },
+    {
+     "type": "rope",
+     "bbox": [
+      508.04,
+      77.97,
+      722.26,
+      486.3
+     ],
+     "confidence": 0.93
+    },
+    {
+     "type": "rope",
+     "bbox": [
+      289.69,
+      84.91,
+      513.87,
+      481.41
+     ],
+     "confidence": 0.89
+    },
+    {
+     "type": "axis",
+     "bbox": [
+      503.85,
+      88.59,
+      520.13,
+      545.22
+     ],
+     "confidence": 0.7
+    },
+    {
+     "type": "angle_mark",
+     "bbox": [
+      508.71,
+      157.79,
+      561.79,
+      182.0
+     ],
+     "confidence": 0.85
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      525.88,
+      182.8,
+      558.4,
+      224.55
+     ],
+     "confidence": 0.87
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      521.9,
+      236.41,
+      585.75,
+      280.64
+     ],
+     "confidence": 0.88
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      632.5,
+      250.01,
+      804.03,
+      289.08
+     ],
+     "confidence": 0.93
+    },
+    {
+     "type": "bob",
+     "bbox": [
+      263.62,
+      472.0,
+      329.16,
+      536.19
+     ],
+     "confidence": 0.86
+    },
+    {
+     "type": "bob",
+     "bbox": [
+      696.76,
+      473.81,
+      760.55,
+      536.08
+     ],
+     "confidence": 0.91
+    },
+    {
+     "type": "trajectory_arc",
+     "bbox": [
+      278.62,
+      492.12,
+      726.59,
+      574.0
+     ],
+     "confidence": 0.85
+    },
+    {
+     "type": "bob",
+     "bbox": [
+      480.0,
+      537.95,
+      545.81,
+      600.1
+     ],
+     "confidence": 0.93
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      410.88,
+      606.23,
+      596.82,
+      652.71
+     ],
+     "confidence": 0.92
+    }
+   ],
+   "bodies": [
+    {
+     "id": "bob",
+     "type": "bob",
+     "mask": {
+      "shape": "circle",
+      "center": [
+       511.7,
+       568.4
+      ],
+      "radius": 28.5
+     }
+    }
+   ]
+  },
+  {
+   "image": "backend/tests/mechanics/assets/user-projectile-dashed.png",
+   "detections": [
+    {
+     "type": "text_label",
+     "bbox": [
+      713.72,
+      249.03,
+      786.68,
+      308.01
+     ],
+     "confidence": 0.91
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      1309.35,
+      276.97,
+      1354.06,
+      331.17
+     ],
+     "confidence": 0.86
+    },
+    {
+     "type": "dimension_line",
+     "bbox": [
+      736.33,
+      317.13,
+      756.86,
+      374.73
+     ],
+     "confidence": 0.92
+    },
+    {
+     "type": "trajectory_arc",
+     "bbox": [
+      128.57,
+      334.56,
+      1298.99,
+      757.35
+     ],
+     "confidence": 0.94
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      143.23,
+      390.37,
+      424.72,
+      448.03
+     ],
+     "confidence": 0.91
+    },
+    {
+     "type": "arrow_velocity",
+     "bbox": [
+      135.48,
+      455.85,
+      362.57,
+      748.43
+     ],
+     "confidence": 0.9
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      262.05,
+      659.04,
+      359.85,
+      713.36
+     ],
+     "confidence": 0.91
+    },
+    {
+     "type": "angle_mark",
+     "bbox": [
+      207.76,
+      663.07,
+      263.95,
+      756.01
+     ],
+     "confidence": 0.89
+    },
+    {
+     "type": "ball",
+     "bbox": [
+      126.7,
+      731.03,
+      166.21,
+      768.26
+     ],
+     "confidence": 0.89
+    },
+    {
+     "type": "floor",
+     "bbox": [
+      74.86,
+      745.17,
+      1402.86,
+      762.35
+     ],
+     "confidence": 0.66
+    },
+    {
+     "type": "ground_hatch",
+     "bbox": [
+      57.9,
+      748.83,
+      1384.56,
+      783.11
+     ],
+     "confidence": 0.41
+    },
+    {
+     "type": "ground_hatch",
+     "bbox": [
+      51.31,
+      756.59,
+      1408.16,
+      787.31
+     ],
+     "confidence": 0.64
+    }
+   ],
+   "bodies": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "mask": {
+      "shape": "circle",
+      "center": [
+       149.0,
+       750.0
+      ],
+      "radius": 16.6
+     }
+    }
+   ]
+  },
+  {
+   "image": "frontend/public/samples/incline.png",
+   "detections": [
+    {
+     "type": "text_label",
+     "bbox": [
+      552.34,
+      359.8,
+      595.58,
+      396.53
+     ],
+     "confidence": 0.84
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      552.13,
+      359.82,
+      582.29,
+      396.75
+     ],
+     "confidence": 0.55
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      736.67,
+      370.23,
+      778.77,
+      408.0
+     ],
+     "confidence": 0.85
+    },
+    {
+     "type": "incline",
+     "bbox": [
+      138.62,
+      372.32,
+      1147.76,
+      795.52
+     ],
+     "confidence": 0.91
+    },
+    {
+     "type": "arrow_force",
+     "bbox": [
+      579.0,
+      379.42,
+      637.17,
+      519.05
+     ],
+     "confidence": 0.75
+    },
+    {
+     "type": "arrow_velocity",
+     "bbox": [
+      657.53,
+      388.31,
+      736.7,
+      441.0
+     ],
+     "confidence": 0.89
+    },
+    {
+     "type": "ball",
+     "bbox": [
+      567.34,
+      448.72,
+      702.5,
+      584.92
+     ],
+     "confidence": 0.93
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      728.94,
+      460.18,
+      758.21,
+      489.4
+     ],
+     "confidence": 0.84
+    },
+    {
+     "type": "arrow_force",
+     "bbox": [
+      634.01,
+      479.05,
+      761.39,
+      528.63
+     ],
+     "confidence": 0.89
+    },
+    {
+     "type": "arrow_force",
+     "bbox": [
+      623.61,
+      517.94,
+      651.78,
+      675.64
+     ],
+     "confidence": 0.9
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      655.96,
+      630.88,
+      721.71,
+      671.4
+     ],
+     "confidence": 0.88
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      249.47,
+      724.41,
+      317.56,
+      763.1
+     ],
+     "confidence": 0.9
+    },
+    {
+     "type": "angle_mark",
+     "bbox": [
+      215.12,
+      747.15,
+      237.83,
+      792.69
+     ],
+     "confidence": 0.83
+    }
+   ],
+   "bodies": [
+    {
+     "id": "cylinder",
+     "type": "ball",
+     "mask": {
+      "shape": "circle",
+      "center": [
+       637.5,
+       515.5
+      ],
+      "radius": 66.2
+     }
+    }
+   ]
+  },
+  {
+   "image": "frontend/public/samples/pulley.png",
+   "detections": [
+    {
+     "type": "text_label",
+     "bbox": [
+      387.33,
+      476.99,
+      419.44,
+      509.83
+     ],
+     "confidence": 0.8
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      555.74,
+      488.5,
+      593.06,
+      525.93
+     ],
+     "confidence": 0.88
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      288.38,
+      503.78,
+      341.56,
+      557.17
+     ],
+     "confidence": 0.54
+    },
+    {
+     "type": "ball",
+     "bbox": [
+      783.88,
+      511.31,
+      864.68,
+      572.47
+     ],
+     "confidence": 0.36
+    },
+    {
+     "type": "pulley",
+     "bbox": [
+      787.33,
+      511.52,
+      868.51,
+      594.65
+     ],
+     "confidence": 0.73
+    },
+    {
+     "type": "rope",
+     "bbox": [
+      855.19,
+      562.54,
+      875.64,
+      740.1
+     ],
+     "confidence": 0.28
+    },
+    {
+     "type": "block",
+     "bbox": [
+      820.58,
+      734.74,
+      907.53,
+      824.42
+     ],
+     "confidence": 0.95
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      838.5,
+      752.6,
+      894.11,
+      797.23
+     ],
+     "confidence": 0.88
+    },
+    {
+     "type": "arrow_force",
+     "bbox": [
+      851.44,
+      829.33,
+      880.73,
+      886.12
+     ],
+     "confidence": 0.81
+    },
+    {
+     "type": "text_label",
+     "bbox": [
+      889.7,
+      847.11,
+      950.2,
+      884.03
+     ],
+     "confidence": 0.88
+    }
+   ],
+   "bodies": [
+    {
+     "id": "m1",
+     "type": "block",
+     "mask": {
+      "shape": "polygon",
+      "points": [
+       [
+        264.5,
+        487.5
+       ],
+       [
+        365.5,
+        487.5
+       ],
+       [
+        365.5,
+        579.5
+       ],
+       [
+        264.5,
+        579.5
+       ]
+      ]
+     }
+    },
+    {
+     "id": "m2",
+     "type": "block",
+     "mask": {
+      "shape": "polygon",
+      "points": [
+       [
+        825.5,
+        736.5
+       ],
+       [
+        903.5,
+        736.5
+       ],
+       [
+        903.5,
+        822.5
+       ],
+       [
+        825.5,
+        822.5
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

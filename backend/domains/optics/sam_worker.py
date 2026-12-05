@@ -65,6 +65,16 @@ def choose(masks, scores, ink, box):
     return best
 
 
+def encode(mask, score):
+    """A mask cropped to its bounding box as a 1-bit PNG."""
+    ys, xs = np.nonzero(mask)
+    bx0, by0, bx1, by1 = int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())
+    crop = mask[by0:by1 + 1, bx0:bx1 + 1].astype(np.uint8) * 255
+    ok, png = cv2.imencode(".png", crop)
+    return {"bbox": [bx0, by0, bx1, by1], "score": score,
+            "png": base64.b64encode(png.tobytes()).decode()}
+
+
 def watch_parent():
     """Exit when the server that started us is gone (a killed server must not leave a GPU process)."""
     import threading
@@ -126,16 +136,16 @@ def main():
                     kwargs["point_coords"] = np.array(prompt["points"], dtype=np.float32)
                     kwargs["point_labels"] = np.array(prompt.get("labels") or [1] * len(prompt["points"]), dtype=np.int32)
                 masks, scores, _ = predictor.predict(**kwargs)
+                if prompt.get("all"):
+                    # The caller chooses (mechanics wants the compact body, not the
+                    # candidate that best covers all ink in the box).
+                    out[prompt["id"]] = {"candidates": [encode(m.astype(bool), float(s))
+                                                        for m, s in zip(masks, scores) if m.any()]}
+                    continue
                 picked = choose(masks, scores, ink, box)
                 if not picked:
                     continue
-                mask, score = picked
-                ys, xs = np.nonzero(mask)
-                bx0, by0, bx1, by1 = int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())
-                crop = (mask[by0:by1 + 1, bx0:bx1 + 1].astype(np.uint8) * 255)
-                ok, png = cv2.imencode(".png", crop)
-                out[prompt["id"]] = {"bbox": [bx0, by0, bx1, by1], "score": score,
-                                     "png": base64.b64encode(png.tobytes()).decode()}
+                out[prompt["id"]] = encode(*picked)
             print(json.dumps({"ok": True, "masks": out}), flush=True)
         except Exception as exc:
             print(json.dumps({"ok": False, "error": str(exc), "trace": traceback.format_exc(limit=3)}), flush=True)

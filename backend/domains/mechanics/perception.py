@@ -6,7 +6,7 @@ import re
 
 import numpy as np
 
-from . import geometry, sprites, outlines
+from . import geometry, sprites, outlines, segment
 from .defaults import assumed
 from .validate import warning, is_assumed_surface, incline_of
 from .parameters import compile_parameters, pendulum_speed
@@ -57,6 +57,35 @@ def blank(image, lang="en", style="unknown"):
         warnings=[],
         meta=dict(language=lang, style=style, provenance="unsupported", region=None),
     )
+
+
+def classical_cutout(image, d, lines, incline, style):
+    """The ink-based cut-out: (fit, whole) where whole is (bbox, polygon) or None."""
+    # A pendulum weight can be a cylinder or ring with a round feature
+    # *inside* its silhouette. Its complete connected outline takes priority.
+    whole = sprites.round_body(image, d.bbox, lines, style=style) if d.type == "bob" else None
+    if whole is None:
+        whole = outlines.outline(image, d.bbox, d.type, incline)
+    if whole is None and d.type in {"ball", "bob"}:
+        whole = sprites.round_body(image, d.bbox, lines, style=style)
+    if whole:
+        return {"polygon": whole[1], "confidence": 0.85, "warning": None}, whole
+    return sprites.body_mask(image, d.bbox, lines, style=style), None
+
+
+def body_cutout(image, d, lines, incline, style, sam=None):
+    """What moves for one body detection: SAM's cleaned outline when it has one,
+    else the classical cut-out. Updates d.bbox to the body's own outline."""
+    if sam:
+        fit = {"polygon": sam["polygon"], "confidence": 0.9, "warning": None, "segmenter": "sam2"}
+        whole = (sam["bbox"], sam["polygon"])
+    else:
+        fit, whole = classical_cutout(image, d, lines, incline, style)
+    if whole:
+        # The body's own outline, not the detector's possibly clipped box, is
+        # what moves: the whole ring/disk, with nothing left printed behind.
+        d.bbox = whole[0]
+    return fit, whole
 
 
 def measure(image, detections, lang, style, check, *, trace_min_pixels=8):
@@ -142,25 +171,14 @@ def measure(image, detections, lang, style, check, *, trace_min_pixels=8):
         if surface["type"] == "incline" and surface["angle_deg"]["number"] < 0:
             surface["polyline"] = surface["polyline"][::-1]
             surface["angle_deg"]["number"] = -surface["angle_deg"]["number"]
+    incline = next((s["polyline"] for s in scene["surfaces"] if s["type"] == "incline"), None)
+    # SAM 2 cut-outs for every body in one call; bodies it misses use classical ones.
+    sam = segment.body_outlines(image, detections)
     for d in detections:
         check()
         if d.type not in {"block", "ball", "bob", "cart"}:
             continue
-        incline = next((s["polyline"] for s in scene["surfaces"] if s["type"] == "incline"), None)
-        # A pendulum weight can be a cylinder or ring with a round feature
-        # *inside* its silhouette. Its complete connected outline takes priority.
-        whole = sprites.round_body(image, d.bbox, lines, style=style) if d.type == "bob" else None
-        if whole is None:
-            whole = outlines.outline(image, d.bbox, d.type, incline)
-        if whole is None and d.type in {"ball", "bob"}:
-            whole = sprites.round_body(image, d.bbox, lines, style=style)
-        if whole:
-            # The body's own outline, not the detector's possibly clipped box, is
-            # what moves: the whole ring/disk, with nothing left printed behind.
-            d.bbox = whole[0]
-            fit = {"polygon": whole[1], "confidence": 0.85, "warning": None}
-        else:
-            fit = sprites.body_mask(image, d.bbox, lines, style=style)
+        fit, whole = body_cutout(image, d, lines, incline, style, sam.get(d.id))
         # An uncertain body inside a detected label is retained as rejected
         # evidence, not silently counted as a second physical mass.
         a, b, c, e = d.bbox

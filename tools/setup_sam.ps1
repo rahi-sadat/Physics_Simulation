@@ -27,5 +27,6 @@ Invoke-Checked $python @('-m', 'pip', 'install', 'opencv-python-headless', 'nump
 # The optional CUDA extension is skipped; SAM 2 runs without it.
 $env:SAM2_BUILD_CUDA = '0'
 Invoke-Checked $python @('-m', 'pip', 'install', 'git+https://github.com/facebookresearch/sam2.git')
-Invoke-Checked $python @('-c', 'import torch, sam2; print("SAM 2 ready on", "cuda" if torch.cuda.is_available() else "cpu")')
+# Single quotes inside: Windows PowerShell 5.1 strips double quotes from native arguments.
+Invoke-Checked $python @('-c', 'import torch, sam2; print(''SAM 2 ready on'', ''cuda'' if torch.cuda.is_available() else ''cpu'')')
 Write-Host 'Done. Restart run.ps1; /api/optics/health should report "SAM 2.1 on cuda" (or cpu).'
