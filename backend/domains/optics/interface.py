@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import math
 import re
+from difflib import get_close_matches
 
 import cv2
 import numpy as np
@@ -117,6 +118,19 @@ def _side_indices(readings, y_surface):
             if re.search(rf"(?<![a-z]){re.escape(name)}(?![a-z])", low):
                 found.setdefault(side, []).append((1, value, f'standard index of "{name}" (not printed)'))
                 break
+        else:
+            # Short medium labels can contain a spelling/OCR insertion (e.g.
+            # "Watter"). Prefer a close named medium to fitting an arbitrary
+            # index from rays in a schematic drawing that is not to scale.
+            words = re.findall(r"\b[a-z]{4,}\b", low)
+            names = [name for name in NAMED if name.isascii() and " " not in name]
+            for word in words:
+                matches = get_close_matches(word, names, n=1, cutoff=.87)
+                if matches:
+                    name = matches[0]
+                    found.setdefault(side, []).append((1, NAMED[name],
+                        f'standard index of "{name}" (label "{text}"; not printed)'))
+                    break
     return {side: min(values)[1:] for side, values in found.items()}
 
 
@@ -146,7 +160,8 @@ def fit_interface(image, readings, segments):
     for s in segments:
         if s is surface or s["dashed"]:
             continue
-        a = np.array([s["a"]["x"], s["a"]["y"]]); b = np.array([s["b"]["x"], s["b"]["y"]])
+        a = np.array([s["a"]["x"], s["a"]["y"]])
+        b = np.array([s["b"]["x"], s["b"]["y"]])
         if np.linalg.norm(b - a) < diag * .04 or abs(b[1] - a[1]) < 1e-6:
             continue
         if abs(b[1] - a[1]) <= abs(b[0] - a[0]) * .05:
@@ -167,19 +182,19 @@ def fit_interface(image, readings, segments):
     xs = np.array([hf["O"][0] for hf in halves])
     best_x = max(xs, key=lambda x: np.sum(np.abs(xs - x) < tol))
     halves = [hf for hf in halves if abs(hf["O"][0] - best_x) < tol]
-    O = np.array([float(np.median([hf["O"][0] for hf in halves])), y_s])
+    crossing = np.array([float(np.median([hf["O"][0] for hf in halves])), y_s])
     ink = _ink(image, readings)
     for hf in halves:
         a, b = hf["seg"]
-        direction = arrow_direction(ink, a, b, skip=[O])
+        direction = arrow_direction(ink, a, b, skip=[crossing])
         towards_far = 1 if np.allclose(hf["far"], b) else -1
         # +1: light travels towards O on this half (incident); -1: away from O (outgoing)
         hf["arrow"] = -direction * towards_far if direction else 0
-        v = hf["far"] - O
+        v = hf["far"] - crossing
         hf["angle"] = math.degrees(math.atan2(abs(v[0]), abs(v[1])))  # from the normal
     # a grazing refracted ray lies along the surface (critical angle): look for an arrowed line from O
     grazing = any(abs(s["a"]["y"] - y_s) < tol and abs(s["b"]["y"] - y_s) < tol and s is not surface
-                  and min(abs(s["a"]["x"] - O[0]), abs(s["b"]["x"] - O[0])) < tol * 2 for s in segments)
+                  and min(abs(s["a"]["x"] - crossing[0]), abs(s["b"]["x"] - crossing[0])) < tol * 2 for s in segments)
     indices = _side_indices(readings, y_s)
     incoming = [hf for hf in halves if hf["arrow"] > 0]
     if incoming:

@@ -19,7 +19,7 @@ from ..core.config import load_config, resolve_path
 from ..core.inference import thread_count
 
 log = logging.getLogger(__name__)
-DETECTOR_API_VERSION = 3
+DETECTOR_API_VERSION = 5
 FIGURE_KINDS = {"image", "chart", "figure"}
 TEXT_KINDS = {
     "text",

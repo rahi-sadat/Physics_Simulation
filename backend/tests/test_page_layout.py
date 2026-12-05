@@ -283,14 +283,14 @@ def test_page_api_refreshes_model_cache_and_keeps_native_crop(monkeypatch):
         doc = client.post("/api/doc", files={"image": ("page.png", data)}).json()
         url = f"/api/doc/{doc['doc_id']}/page/0/figures"
         first = client.post(url).json()
-        assert client.get("/api/page-detector").json()["detector_version"] == 3
-        assert first["detector_version"] == 3
+        assert client.get("/api/page-detector").json()["detector_version"] == 5
+        assert first["detector_version"] == 5
         assert first["figures"][0]["figure_confidence"] == 0.92
         assert first["figures"][0]["confidence"] == 0.7
         reopened = client.post(url).json()
         assert reopened["cached"]
         assert reopened["detection_seconds"] == first["detection_seconds"] > 0
-        assert client.post(url).json()["detector_version"] == 3
+        assert client.post(url).json()["detector_version"] == 5
         assert len(calls) == 1
         version[0] = "second"
         second = client.post(url).json()

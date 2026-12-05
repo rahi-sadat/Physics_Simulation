@@ -33,6 +33,8 @@ def reconstruction_issue(domain, result):
         ):
             return "Check the printed symbols and wire connections."
     elif domain == "optics":
+        if result.get("scene", {}).get("review_reason"):
+            return result["scene"]["review_reason"]
         elements = result.get("scene", {}).get("elements", [])
         if not any(
             e.get("object_arrow")

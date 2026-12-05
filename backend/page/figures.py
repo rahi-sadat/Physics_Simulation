@@ -42,6 +42,7 @@ WEIGHTS = {
         "object_arrow": 0.45,
         "image_arrow": 0.45,
         "light_source": 0.5,
+        "interface": 1.4,
     },
     "mechanics": {
         "block": 1.0,
@@ -412,6 +413,7 @@ def _text_cues(crop):
 
         rows = read_text(crop)
     except Exception:
+        log.exception("Figure routing OCR failed; using detector and geometry evidence")
         return {}, ""
     text = " ".join(r["text"] for r in rows if r.get("confidence", 1) >= 0.5).lower()
     cues = {}
@@ -423,10 +425,16 @@ def _text_cues(crop):
 def _score(domain, dets):
     weights = WEIGHTS[domain]
     total, core = 0.0, 0
+    by_kind = {}
     for d in dets:
-        weight = weights.get(d["kind"], 0.2)
-        total += weight * d["confidence"]
-        core += weight >= 0.9 and d["confidence"] >= 0.4
+        by_kind.setdefault(d["kind"], []).append(d["confidence"])
+    for kind, confidences in by_kind.items():
+        weight = weights.get(kind, 0.2)
+        confidences.sort(reverse=True)
+        # This is domain evidence, not a census. Repeated false positives at
+        # focal dots or graph-paper intersections cannot vote a real lens out.
+        total += weight * sum(c*k for c, k in zip(confidences, (1., .25, .1)))
+        core += weight >= 0.9 and confidences[0] >= 0.4
     if domain == "circuit" and len([d for d in dets if d["confidence"] >= 0.4]) < 2:
         total *= 0.45  # a lone zig-zag is usually a spring, not a circuit
     if core == 0:
@@ -434,12 +442,14 @@ def _score(domain, dets):
     return total
 
 
-def route(crop, use_text=True):
+def route(crop, use_text=True, *, context=""):
     """Score a figure crop against every domain detector (and its printed words)."""
     from ..domains.circuit.printed_symbols import outlined_symbols, wired_dot
     from ..domains.circuit.detect import resolve_boxes
+    from ..domains.optics.recognition import interface_detection, recover_optics
 
     raw = {domain: _detect(domain, crop) for domain in WEIGHTS}
+    raw["optics"] = recover_optics(crop, raw["optics"])
     found = _explain_away(raw)
     # An empty rectangle with two opposed, continuous leads is an IEC resistor.
     # Preserve this evidence even when the mechanics detector also calls it a block.
@@ -458,13 +468,37 @@ def route(crop, use_text=True):
             d for d in found["mechanics"] if d["kind"] != "ball" or not wired_dot(crop, d["bbox"])
         ]
     scores = {domain: _score(domain, found[domain]) for domain in WEIGHTS}
-    ranked = sorted(scores.values(), reverse=True)
-    # Detectors alone are trusted only when one domain clearly dominates.
+    # Object confidences from separately trained models are not calibrated domain
+    # probabilities. Even a high false score must be checked against the print.
     cues, text = {}, ""
-    if use_text and (rectangles or ranked[0] < 1.6 or ranked[1] > 0.45 * ranked[0]):
+    if use_text:
         cues, text = _text_cues(crop)
+        if context:
+            import re
+
+            text = context + " " + text
+            cues = {domain: round(min(3., sum(weight for pattern, weight in patterns
+                                             if re.search(pattern, text))), 2)
+                    for domain, patterns in _KEYWORDS.items()}
         for domain, cue in cues.items():
             scores[domain] += 0.8 * cue
+    optical_bodies = [d for d in found["optics"] if d["kind"] in _EXPLAINS["optics"]]
+    if not optical_bodies and max(cues.get("circuit", 0), cues.get("mechanics", 0)) < 1.0:
+        interface = interface_detection(crop, text)
+        if interface:
+            found["optics"].append(interface)
+            scores["optics"] += WEIGHTS["optics"]["interface"] * interface["confidence"]
+            optical_bodies.append(interface)
+    # Focal dots and light-ray arrowheads can be reported as balls, switches or
+    # resistors. Corroborated optical structure explains those rival detections;
+    # repeated guesses must not outweigh an actual lens and optical labels.
+    corroborated_optics = optical_bodies and (
+        cues.get("optics", 0) >= 1.2 or any(d.get("source") for d in optical_bodies)
+    )
+    if corroborated_optics or cues.get("optics", 0) >= 2.0:
+        for rival in ("circuit", "mechanics"):
+            if cues.get(rival, 0) < .6:
+                scores[rival] *= .3
     scores = {k: round(v, 3) for k, v in scores.items()}
     best = max(scores, key=scores.get)
     ranked = sorted(scores.values(), reverse=True)
@@ -481,6 +515,7 @@ def route(crop, use_text=True):
         "confidence": round(confidence, 3),
         "scores": scores,
         "text_cues": cues,
+        "text_evidence": text,
         "objects": kinds,
         "detections": found.get(domain, []),
     }
@@ -700,13 +735,15 @@ def _page_furniture(image, box, texts):
 def _locate_figures(page, check=lambda: None, *, layout_backend=None):
     """Locate complete figures first; classify physics domains only after that.
 
-    A successful layout pass returning no figures is authoritative. Geometric
-    fallback is used only when the model is unavailable, never to force a box.
+    An empty layout pass does not force a whole-page box. A verified optical
+    body and its printed object can establish a single uploaded diagram even
+    when the document model mistakes all of its artwork for background.
     ``layout_backend='legacy'`` retains a reproducible before/after comparison.
     """
     from ..core.config import load_config
     from .crop_refinement import CropRefiner, area, clip, distance, intersection, suppress_duplicates, union
     from .layout_detector import detect_page_layout
+    from ..domains.optics.recognition import complete_optics_box
 
     settings = load_config().get("page_layout", {})
     backend = layout_backend or settings.get("backend", "auto")
@@ -729,8 +766,17 @@ def _locate_figures(page, check=lambda: None, *, layout_backend=None):
                        layout_warning=analysis.warning)
         return result
     candidates = suppress_duplicates(analysis.figures(float(settings.get("confidence", .40))))
+    optical_layout_recovery = False
     if not candidates:
-        return []
+        from ..domains.optics.recognition import recover_optics
+        from .layout_detector import Region
+
+        observed = recover_optics(image, [])
+        if not (any(d["kind"] in {"convex_lens", "concave_lens"} for d in observed)
+                and any(d["kind"] == "object_arrow" for d in observed)):
+            return []
+        candidates = [Region("figure", .82, (0, 0, image.shape[1], image.shape[0]))]
+        optical_layout_recovery = True
     with _lock:
         check()
         texts = text_boxes(image)
@@ -745,9 +791,14 @@ def _locate_figures(page, check=lambda: None, *, layout_backend=None):
             routed = route(image[cy:cb, cx:cr])
             anchors = [[v + offset for v, offset in zip(d["bbox"], (cx, cy, cx, cy))]
                        for d in routed["detections"]
-                       if d["confidence"] >= .45 and WEIGHTS.get(routed["domain"], {}).get(d["kind"], 0) >= .9]
+                       if d["confidence"] >= .45 and (
+                           WEIGHTS.get(routed["domain"], {}).get(d["kind"], 0) >= .9
+                           or routed["domain"] == "optics" and d["kind"] in {"object_arrow", "image_arrow"}
+                       )]
             anchors = [a for a in anchors if not refiner.is_paragraph(a, candidate.bbox, layout_only=True)]
             base = refiner.initial_box(candidate, anchors=anchors)
+            if routed["domain"] == "optics":
+                base = complete_optics_box(image, base, anchors=anchors, competitors=others)
             if routed["domain"] == "circuit":
                 # Shaded exercise frames can be proposed as one image. The
                 # existing wire-network isolator supplies a tighter boundary;
@@ -774,7 +825,8 @@ def _locate_figures(page, check=lambda: None, *, layout_backend=None):
             if routed["domain"] == "unknown" and candidate.confidence < .65:
                 continue
             if intersection(box, context) < .90 * area(context):
-                routed = route(image[y:b, x:r])
+                evidence = routed.get("text_evidence", "")
+                routed = route(image[y:b, x:r], context=evidence) if evidence else route(image[y:b, x:r])
             else:
                 for det in routed["detections"]:
                     det["bbox"] = [v + off for v, off in zip(det["bbox"], (cx-x, cy-y, cx-x, cy-y))]
@@ -796,7 +848,7 @@ def _locate_figures(page, check=lambda: None, *, layout_backend=None):
                 continue
             figures.append({"bbox": [x, y, r, b], **routed,
                             "figure_confidence": round(candidate.confidence, 3),
-                            "layout_source": analysis.source})
+                            "layout_source": "optical_geometry" if optical_layout_recovery else analysis.source})
     figures.sort(key=lambda f: (round(f["bbox"][1] / max(1, .05 * image.shape[0])), f["bbox"][0]))
     for index, figure in enumerate(figures, 1):
         figure["id"] = f"f{index}"

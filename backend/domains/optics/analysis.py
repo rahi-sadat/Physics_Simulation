@@ -14,6 +14,7 @@ from .optics_geometry import OpticalAxis, detect_optical_axis, extract_prism_geo
 from .interface import _ink as ink_mask, fit_interface
 from .rays import fit_prism, prism_from_segments, vectorize
 from .segmentation import SAM
+from .recognition import interface_detection, recover_optics
 
 ROOT = Path(__file__).resolve().parents[3]  # repository root (backend/domains/optics -> root)
 MODEL = Path(os.environ.get("OPTICS_MODEL", ROOT / "models/optics.pt"))
@@ -41,12 +42,13 @@ def detector():
 
 def detect(image):
     result = detector().predict(image, imgsz=960, conf=0.22, device="cpu", verbose=False)[0]
-    return [
+    rows = [
         {"id": f"d{i}", "kind": result.names[int(cls)], "bbox": box, "confidence": score}
         for i, (box, cls, score) in enumerate(zip(
             result.boxes.xyxy.tolist(), result.boxes.cls.tolist(), result.boxes.conf.tolist()
         ))
     ]
+    return recover_optics(image, rows)
 
 
 @lru_cache(maxsize=1)
@@ -230,7 +232,10 @@ def geometry(image, detections):
             return min(abs(ay - d["bbox"][1]), abs(ay - d["bbox"][3])) + (1-d["confidence"]) * height * .1
 
         for role in ("object_arrow", "image_arrow"):
-            arrows = [d for d in detections if d["kind"] == role]
+            arrows = [d for d in detections if d["kind"] == role
+                      and not x1 <= midpoint(d["bbox"])[0] <= x2
+                      and min(abs(y+slope*(midpoint(d["bbox"])[0]-x)-edge)
+                              for edge in (d["bbox"][1], d["bbox"][3])) < max(8, (y2-y1)*.025)]
             if arrows:
                 arrow = min(arrows, key=arrow_cost)
                 ax, _ = midpoint(arrow["bbox"])
@@ -296,6 +301,17 @@ def associate(elements, readings, width):
         row.update(outcome="assigned", assigned_to=element["id"], role=role)
         if role == "marker":
             point = dict(zip(("x", "y"), midpoint(row["bbox"])))
+            # A label below an object/image base describes that very point.
+            # Its text-box centre (especially with a subscript) is offset from
+            # the printed dot and must not shift F or 2F away from the arrow.
+            for arrow_role in ("object_arrow", "image_arrow"):
+                arrow = element.get(arrow_role)
+                if arrow and abs(point["x"]-arrow["x"]) < max(3, (row["bbox"][2]-row["bbox"][0])*.5):
+                    point["x"] = arrow["x"]
+                    point["y"] = element["y"] + element["slope"]*(arrow["x"]-element["x"])
+                    if arrow_role == "object_arrow" and value == 1:
+                        element["object_at_focus"] = True
+                    break
             distance = project_distance_on_axis(
                 point, element, float(np.degrees(np.arctan(element["slope"])))
             )
@@ -314,11 +330,14 @@ def compile_scene(elements, width, height):
         if e["kind"] in {"plane_mirror", "prism_body", "interface", "slab"}:
             continue
         markers = [m["value"] for m in e.get("focal_markers", [])]
+        if e.get("object_at_focus") and e.get("object_arrow"):
+            e["focal"] = float(abs(e["object_arrow"]["x"]-e["x"])*np.hypot(1, e["slope"]))
+            e["provenance"]["focal"] = "object base at the printed focal point"
+            continue
         if markers and max(markers) <= min(markers)*1.32:
             e["focal"] = float(np.median(markers))
             e["provenance"]["focal"] = "OCR focal markers"
-            continue
-        if markers:
+        elif markers:
             e["focal_conflict"] = True
         obj, img = e.get("object_arrow"), e.get("image_arrow")
         if not obj or not img:
@@ -331,11 +350,20 @@ def compile_scene(elements, width, height):
             continue
         f = u*v/(u+v)
         converging = e["kind"] in {"convex_lens", "concave_mirror"}
-        if (f > 0) == converging and (v > 0) == (obj["height"]*img["height"] < 0):
+        consistent = not markers or all(abs(abs(f)-m) <= .12*m for m in markers)
+        if consistent and (f > 0) == converging and (v > 0) == (obj["height"]*img["height"] < 0):
             e["focal"] = float(abs(f))
             e["provenance"]["focal"] = "Estimated from detected object and image arrows"
-    return {"version": 1, "width": width, "height": height, "units": "diagram pixels",
-            "elements": elements}
+    scene = {"version": 1, "width": width, "height": height, "units": "diagram pixels",
+             "elements": elements}
+    # The augmented canvas currently controls one element. Silently picking the
+    # first lens changes a compound optical system into a different problem.
+    if len(elements) > 1:
+        scene["review_reason"] = (
+            "This drawing contains multiple optical elements. "
+            "A combined simulation is not supported yet; use a single-element diagram."
+        )
+    return scene
 
 
 def interface_scene(image, axis, readings):
@@ -418,7 +446,8 @@ def analyze(image, progress, bengali=False):
     if not geo["elements"]:
         # plane surface: rays, arrowheads and side labels (either direction, TIR, normal incidence)
         try:
-            interface = fit_interface(image, readings, segments)
+            text = " ".join(row["text"] for row in readings)
+            interface = fit_interface(image, readings, segments) if interface_detection(image, text, segments) else None
             if not interface:
                 interface = interface_scene(image, geo.get("axis"), readings)
             if interface:

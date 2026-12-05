@@ -72,7 +72,7 @@ export async function findFigures(id: string, page: number) {
   const response = await fetch("/api/page-detector", { cache: "no-store" });
   if (!response.ok) throw new Error(restartMessage);
   const detector = await json<{ detector_version?: number }>(response);
-  if (detector.detector_version !== 3) throw new Error(restartMessage);
+  if (detector.detector_version !== 5) throw new Error(restartMessage);
   const body = await json<{ figures: Figure[]; detection_seconds?: number; detector_version?: number }>(
     await fetch(`/api/doc/${id}/page/${page}/figures`, { method: "POST" }),
   );

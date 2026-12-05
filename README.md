@@ -60,9 +60,11 @@ page or PDF ─▶ find figures ─▶ route to domain ─▶ detect parts ─�
    Drawing structure and component evidence refine the box; nearby values are kept
    whole while paragraph boundaries limit expansion. See [page detection](docs/page-layout.md)
    for the comparison, configuration and offline model installation.
-2. **Route.** Each figure is scored by three detectors (circuit, optics, mechanics);
-   the domain whose own objects are found with the most confidence wins. The student
-   can switch it.
+2. **Route.** Compare circuit, optics and mechanics evidence with bounded scores per
+   object type, so repeated false detections at focal dots or grid intersections
+   cannot dominate. Read the printed labels, preserve heading evidence when crops
+   change, and check lens and refracting-boundary geometry. The student can switch
+   the domain.
 3. **Detect parts.** YOLO detectors trained for each domain locate resistors, sources,
    lenses, mirrors, prisms, object and image arrows, blocks, pulleys, bobs and more.
 4. **Read labels.** Cached RapidOCR models read English labels, numbers and units.
@@ -74,6 +76,9 @@ page or PDF ─▶ find figures ─▶ route to domain ─▶ detect parts ─�
 6. **Segment.** SAM 2.1 cuts out the parts a student can move (optics), so the
    printed drawing itself moves instead of a cartoon replacement.
 7. **Simulate.** The domain engine solves and animates the scene and shows its formulas.
+
+The augmented optics canvas currently controls one optical element. Drawings of
+coupled lenses remain available for review rather than being simulated as a single lens.
 
 ## Requirements
 

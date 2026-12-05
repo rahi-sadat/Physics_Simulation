@@ -397,7 +397,7 @@ export class Explorer {
     if (!figures.some((f) => f.domain !== "unknown")) {
       this.note.hidden = false;
       this.note.textContent =
-        "No circuit, lens, mirror or mechanics figure was recognised. Pick a domain on a figure to try anyway.";
+        "No supported physics diagram was recognised. Pick a domain on a figure to try anyway.";
     }
     await this.simulateAll(false);
     if (generation !== this.generation) return;
