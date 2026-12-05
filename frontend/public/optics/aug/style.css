@@ -108,3 +108,63 @@ html[data-embed=overlay][data-slot=open] .formulas { margin: 12px; display: bloc
 /* focus: full workspace without the standalone header */
 html[data-embed=focus] .top { display: none; }
 html[data-embed=focus] .layout { max-width: none; padding: 16px; }
+/* Shared Living Physics theme (see /shared/theme.css). */
+:root, :root[data-theme] {
+  --bg: var(--lp-bg); --surface: var(--lp-surface); --surface-2: var(--lp-surface-2); --line: var(--lp-line);
+  --text: var(--lp-text); --muted: var(--lp-text-2); --accent: var(--lp-accent); --accent-soft: var(--lp-accent-soft);
+  font-family: var(--lp-font);
+}
+:root[data-theme="dark"] {
+  --q-u: #4fd19c; --q-v: #c19af0; --q-f: #7fb0ff; --q-m: #f0a061; --q-h: #f08cc0;
+}
+:root[data-theme="light"] {
+  --q-u: #12805c; --q-v: #7b3fb5; --q-f: #1f5fbf; --q-m: #b4561b; --q-h: #a1306b;
+}
+body { font-family: var(--lp-font); color: var(--lp-text); }
+.top { position: static; background: transparent; border: 0; padding: 18px var(--lp-pad) 4px; max-width: 1680px; margin: 0 auto; }
+.brand strong { font-size: 22px; font-weight: 800; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; }
+.brand strong::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--lp-optics); box-shadow: 0 0 14px var(--lp-optics); }
+.upload { background: var(--lp-grad) !important; border-color: transparent !important; color: #fff !important; font-weight: 700; border-radius: 10px !important; }
+select, input[type=number], button, .upload { border-radius: 10px; }
+.layout { max-width: 1680px; padding: 12px var(--lp-pad) 40px; }
+.stage, .panel > section, .formulas { border-radius: 16px; border-color: var(--lp-line); }
+.panel > section, .formulas { background: var(--lp-surface); }
+.seg button[aria-pressed=true] { background: var(--lp-accent); }
+/* Standalone: the figure beside its worked formula, the controls below. */
+html:not([data-embed]) .layout { grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); grid-template-areas: "page formulas" "panel panel"; align-items: start; }
+html:not([data-embed]) .formulas { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow: auto; }
+html:not([data-embed]) .panel { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
+html:not([data-embed]) .panel > .explore { grid-column: span 2; }
+@media (max-width: 980px) {
+  html:not([data-embed]) .layout { grid-template-columns: 1fr; grid-template-areas: "page" "formulas" "panel"; }
+  html:not([data-embed]) .formulas { position: static; max-height: none; }
+  html:not([data-embed]) .panel > .explore { grid-column: auto; }
+}
+html:not([data-embed]) .formulas .step { grid-template-columns: 1fr; gap: 2px; }
+.classic { display: none; }
+body { background: var(--lp-paper-grid), var(--lp-bg); background-attachment: fixed; }
+.lab-title { display: flex; align-items: baseline; gap: 14px; margin: 0; font: 400 clamp(34px, 3.4vw, 52px)/1 var(--lp-serif); letter-spacing: -.02em; white-space: nowrap; }
+.lab-title em { font-style: italic; color: var(--lp-accent); }
+.lab-title small { font: 500 11.5px/1 var(--lp-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--lp-accent); }
+.brand strong::before { display: none; }
+.brand > span { font-size: 14px; margin-top: 6px; }
+.stage, .panel > section, .formulas { border: 1px solid var(--lp-line-strong); }
+h3 { font: 500 11.5px/1 var(--lp-mono); letter-spacing: .1em; color: var(--lp-text-2); }
+h2, .formulas-head h2 { font: 400 26px/1.1 var(--lp-serif); text-transform: none; }
+.upload { background: var(--lp-btn) !important; color: var(--lp-btn-ink) !important; border-radius: 999px !important; padding: 8px 18px !important; }
+.seg button[aria-pressed=true] { background: var(--lp-btn); color: var(--lp-btn-ink); }
+button { border-radius: 999px; }
+canvas { background: #fff; }
+.sources { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+.pick { min-width: 0; max-width: 100%; }
+.pick select { min-width: 0; max-width: 100%; width: 100%; }
+@media (max-width: 600px) { .lab-title { font-size: 34px; } .sources { width: 100%; } }
+header .brand h1.lab-title > span { font: 400 clamp(34px, 3.4vw, 52px)/1 var(--lp-serif); letter-spacing: -.02em; color: var(--lp-text); }
+header .brand h1.lab-title > span em { font: italic 400 1em/1 var(--lp-serif); color: var(--lp-accent); }
+/* the formula card stays in its row: sticky inside the grid slid it over the graph below */
+html:not([data-embed]) .formulas { position: static; max-height: none; overflow: visible; }
+/* Focus canvas in the explorer: the formulas fill the space under the figure and the
+   controls run down the side, instead of leaving a gap below the figure. */
+html[data-embed=focus] .layout { grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: "page panel" "formulas panel"; grid-template-rows: auto 1fr; align-items: start; }
+html[data-embed=focus] .formulas { position: static; max-height: none; }
+@media (max-width: 900px) { html[data-embed=focus] .layout { grid-template-columns: 1fr; grid-template-areas: "page" "formulas" "panel"; } }

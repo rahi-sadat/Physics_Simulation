@@ -119,8 +119,7 @@ function start(img, fig, meta) {
   sizeCanvas();
   buildControls();
   render();
-  const how = meta.origin === 'upload'
-    ? ` [Segmented with ${state.segmenter === 'SAM 2' ? 'SAM 2' : 'classical CV'}; ${state.erasedSegments ?? 0} printed construction lines vectorized and replaced.]` : '';
+  const how = ''; // how the figure was segmented is not something students need to read
   hint((IMAGING.has(e.kind)
     ? `Drag the object (its tip changes the height), the ${MIRRORS.has(e.kind) ? 'mirror' : 'lens'}, ${e.kind === 'plane_mirror' ? '' : 'a focal point F, '}or the image itself.`
       + (assumed.length ? ` Assumed: ${assumed.join(', ')}.` : '')
@@ -129,12 +128,12 @@ function start(img, fig, meta) {
 }
 
 function scaleFor(e) {
-  if (e.px_per_cm > 0) return {px: e.px_per_cm, unit: 'cm', note: 'Scale from the printed figure.'};
+  if (e.px_per_cm > 0) return {px: e.px_per_cm, unit: 'cm', note: 'Scale from the original figure.'};
   const pf = e.physical_focal;
   if (pf?.value > 0 && e.focal > 0) {
-    return {px: e.focal / pf.value, unit: pf.unit || 'cm', note: `Scale from the printed f = ${pf.value} ${pf.unit} and its drawn length.`};
+    return {px: e.focal / pf.value, unit: pf.unit || 'cm', note: `Scale from the f = ${pf.value} ${pf.unit} and its drawn length.`};
   }
-  return {px: 1, unit: 'px', note: 'No printed length was found, so distances are in diagram pixels. Enter a scale to use cm.'};
+  return {px: 1, unit: 'px', note: 'No length was found on the figure, so distances are in diagram pixels. Enter a scale to use cm.'};
 }
 
 function fontsFrom(readings, H) {
@@ -572,6 +571,17 @@ function drawImaging() {
     if (!S.layers.sprites.element) drawElementSymbol(e, ink);
   } else drawElementSymbol(e, ink);
   if (!sol) return null;
+  // A ray never passes outside the lens or mirror: when the object moves so far that a ray
+  // meets the element's plane beyond its drawn rim, the element is drawn tall enough.
+  {
+    const drawn = opts.augmented && S.layers.sprites.element
+      ? (elementBox()[3] - elementBox()[1]) / 2
+      : (e.aperture || H * .5) / 2;
+    let need = 0;
+    for (const r of sol.rays) for (const p of r.points)
+      if (Math.abs(p.x - e.x) < 3) need = Math.max(need, Math.abs(p.y - axisAt(e, p.x)));
+    if (need + U(6) > drawn) drawElementSymbol({...e, aperture: 2 * (need + U(14))}, ink);
+  }
   const avoid = sol.foci.map(f => f.point);
   // focal points
   for (const f of sol.foci) {
