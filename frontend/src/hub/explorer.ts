@@ -216,10 +216,10 @@ export class Explorer {
           })),
       bringToLife: () => void this.simulateAll(true),
     };
-    this.originalButton.innerHTML = `${icon.eye}<span class="nav-label">Printed page</span>`;
+    this.originalButton.innerHTML = `${icon.eye}<span class="nav-label">Original page</span>`;
     this.originalButton.setAttribute("aria-pressed", "false");
     this.originalButton.title =
-      "Hide the simulations and look at the printed page";
+      "Hide the simulations and look at the original page";
     this.originalButton.onclick = () => {
       this.showOriginal = !this.showOriginal;
       this.originalButton.setAttribute(
@@ -487,7 +487,7 @@ export class Explorer {
         sim.playing === false ? "Play the motion" : "Pause the motion",
         () => this.transport(sim, sim.playing === false ? "play" : "pause"),
       );
-      action(icon.reset, "Back to the printed position", () =>
+      action(icon.reset, "Back to the original position", () =>
         this.transport(sim, "reset"),
       );
     }
