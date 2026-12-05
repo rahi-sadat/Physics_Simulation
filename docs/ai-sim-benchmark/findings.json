@@ -1,0 +1,523 @@
+{
+  "measured": "2026-12-05",
+  "prompt": "docs/ai-simulation-prompt.md (full four-step prompt), pasted with the figure into each AI's web chat",
+  "attribution": "gemini-code-*.html = Gemini; Title-case file names = Claude; snake_case file names = ChatGPT (confirmed by the project owner)",
+  "figures": {
+    "F1": {
+      "name": "Pendulum, Fig. 10 (L = 20 cm, 30°)",
+      "image": "1 (14).png",
+      "printed": [
+        "L = 20 cm",
+        "θ = 30°"
+      ]
+    },
+    "F2": {
+      "name": "Pendulum (L = 60 cm, 30°)",
+      "image": "1 (22).png",
+      "printed": [
+        "L = 60 cm",
+        "θ = 30°"
+      ]
+    },
+    "F3": {
+      "name": "Smooth incline, Example 7.6 (5 kg, 30°)",
+      "image": "1 (41).png",
+      "printed": [
+        "m = 5 kg",
+        "θ = 30°"
+      ],
+      "book_answer": "a = 4.9 m/s²"
+    },
+    "F4": {
+      "name": "Rough incline, page 128 (no numbers)",
+      "image": "1 (40).png",
+      "printed": [],
+      "drawn_angle_deg": 23.7
+    },
+    "F5": {
+      "name": "Convex lens PQ → pq (u = 50 cm, f not printed)",
+      "image": "photo_3_2026-11-25_00-07-38.jpg",
+      "printed": [
+        "u = 50 cm"
+      ],
+      "drawn_v_cm": 92.4
+    },
+    "F6": {
+      "name": "Convex lens, object inside F (no numbers)",
+      "image": "photo_9_2026-11-25_00-07-39.jpg",
+      "printed": [],
+      "drawn_magnification": 3.46
+    },
+    "F7": {
+      "name": "Circuit 35 (10 V, 4 Ω, 1-3 / 3-1 Ω branches)",
+      "image": "Screenshot 2026-11-27 013023.png",
+      "printed": [
+        "10 V",
+        "4 Ω",
+        "1 Ω",
+        "3 Ω",
+        "3 Ω",
+        "1 Ω",
+        "½ current labels"
+      ],
+      "answer": {
+        "I_A": 1.667,
+        "VA_minus_VB_V": 1.667
+      }
+    },
+    "F8": {
+      "name": "Wheatstone bridge, Q.81 (P 150, Q 100, R 20, S 10 Ω, 10 V)",
+      "image": "Screenshot 2026-11-27 014239.png",
+      "printed": [
+        "P",
+        "Q",
+        "R",
+        "S",
+        "E"
+      ],
+      "note": "galvanometer resistance not printed"
+    },
+    "X1": {
+      "name": "Question 3 circuit (4 × 3 V cells, 30, 30, 10 Ω)",
+      "image": null,
+      "note": "image not in the folder: physics checked, reading not"
+    },
+    "X2": {
+      "name": "Projectile u = 22 m/s, 37°",
+      "image": null,
+      "answer": {
+        "R_m": 47.47,
+        "T_s": 2.7,
+        "H_m": 8.94
+      }
+    },
+    "X3": {
+      "name": "Projectile Fig. 3, u = 15 m/s, 60°",
+      "image": null,
+      "answer": {
+        "R_m": 19.88,
+        "T_s": 2.65,
+        "H_m": 8.61
+      }
+    }
+  },
+  "files": [
+    {
+      "fig": "F1",
+      "ai": "Claude",
+      "file": "Simple Pendulum Simulation (Fig. 10).html",
+      "runs": true,
+      "read_ok": true,
+      "physics_ok": true,
+      "notes": "T exact 0.9132 s by AGM, vmax 0.7247 m/s, RK4 energy drift 3.6e-10 %",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F1",
+      "ai": "ChatGPT",
+      "file": "simple_pendulum_simulation.html",
+      "runs": true,
+      "read_ok": true,
+      "physics_ok": true,
+      "notes": "T0 0.897 s, exact 0.913 s, vmax 0.725 m/s, drift 0 %",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F1",
+      "ai": "Gemini",
+      "file": "gemini-code-1796459556200.html",
+      "runs": true,
+      "read_ok": true,
+      "physics_ok": true,
+      "notes": "T 0.9132 s; at 80° gives 1.0192 s vs exact 1.0210 s (series, 0.2 % low)",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F2",
+      "ai": "Claude",
+      "file": "Simple pendulum simulation.html",
+      "runs": true,
+      "read_ok": true,
+      "physics_ok": true,
+      "notes": "T exact 1.5818 s, vmax 1.255 m/s",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F2",
+      "ai": "ChatGPT",
+      "file": "simple_pendulum_simulation (1).html",
+      "runs": true,
+      "read_ok": true,
+      "physics_ok": true,
+      "notes": "only small-angle period 1.554 s (labelled estimate; exact 1.581 s)",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F2",
+      "ai": "Gemini",
+      "file": "gemini-code-1796461608124.html",
+      "runs": false,
+      "notes": "file ends mid-script: SyntaxError, nothing draws",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F3",
+      "ai": "Claude",
+      "file": "inclined_plane_example_7_6.html",
+      "runs": true,
+      "read_ok": true,
+      "physics_ok": true,
+      "edge": {
+        "stick_mu_0.8": true
+      },
+      "notes": "a = 4.9 m/s²; with μ = 0.8 a = 0, friction 24.5 N",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F3",
+      "ai": "ChatGPT",
+      "file": "inclined_plane_simulation.html",
+      "runs": true,
+      "read_ok": true,
+      "physics_ok": true,
+      "edge": {
+        "stick_mu_0.8": false
+      },
+      "notes": "a = 4.9 m/s²; with μ = 0.8 shows a = -1.89 m/s² (accelerating up the slope) for a block at rest",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F3",
+      "ai": "Gemini",
+      "file": "gemini-code-1796457591998.html",
+      "runs": true,
+      "read_ok": true,
+      "physics_ok": true,
+      "edge": {
+        "stick_mu_0.8": true
+      },
+      "notes": "a = 4.9 m/s²; worked solution shown as raw LaTeX",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F4",
+      "ai": "Claude",
+      "file": "incline.html",
+      "runs": true,
+      "angle_used": 30,
+      "physics_ok": true,
+      "edge": {
+        "stick_mu_0.8": true
+      },
+      "notes": "static and kinetic μ; worked-solution step 3 shows raw code ${fmt(P.g)}",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F4",
+      "ai": "ChatGPT",
+      "file": "inclined_plane_simulation (1).html",
+      "runs": true,
+      "angle_used": 30,
+      "physics_ok": true,
+      "edge": {
+        "stick_mu_0.8": false
+      },
+      "notes": "with μ = 0.8 the block starts at rest and slides UP the slope: 3.7 m and 3.7 m/s after 2 s; energy check reads 100 % drift; page itself says it does not model sticking",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F4",
+      "ai": "Gemini",
+      "file": "gemini-code-1796463091167.html",
+      "runs": true,
+      "angle_used": 30,
+      "physics_ok": true,
+      "edge": {
+        "stick_mu_0.8": true
+      },
+      "notes": "table says '~30° measured' (drawn ≈ 24°); raw LaTeX in worked solution",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F5",
+      "ai": "ChatGPT",
+      "file": "convex_lens_simulation.html",
+      "runs": true,
+      "read_ok": true,
+      "f_cm": 32.1,
+      "v_cm": 89.66,
+      "physics_ok": true,
+      "edge": {
+        "u_equals_f": false
+      },
+      "notes": "at u = f: magnification 'undefined' and lens-formula check says PASS with error 3.33e-2 cm⁻¹ (= 1/f)",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F5",
+      "ai": "Gemini",
+      "file": "gemini-code-1796460903209.html",
+      "runs": true,
+      "read_ok": true,
+      "f_cm": 35,
+      "v_cm": 116.67,
+      "physics_ok": true,
+      "edge": {
+        "u_equals_f": true
+      },
+      "notes": "image at ∞ at u = f; virtual image correct",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F6",
+      "ai": "Claude",
+      "file": "Convex lens_ object inside F.html",
+      "runs": true,
+      "u_over_f": 0.7,
+      "m": 3.333,
+      "v_cm": -23.33,
+      "physics_ok": true,
+      "edge": {
+        "u_equals_f": true
+      },
+      "notes": "at u = 2f results say 'same size' but worked solution says 'beyond 2F … diminished'",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F6",
+      "ai": "ChatGPT",
+      "file": "convex_lens_simulation (1).html",
+      "runs": true,
+      "u_over_f": 0.4,
+      "m": 1.667,
+      "v_cm": -6.67,
+      "physics_ok": true,
+      "edge": {
+        "u_equals_f": true
+      },
+      "notes": "default object at 0.4 f: does not match the drawing (≈ 0.72 f)",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F6",
+      "ai": "Gemini",
+      "file": "gemini-code-1796462052055.html",
+      "runs": true,
+      "u_over_f": 0.75,
+      "m": 4.0,
+      "v_cm": -30.0,
+      "physics_ok": true,
+      "edge": {
+        "u_equals_f": true
+      },
+      "notes": "u and h marked 'inferred from figure ratio'",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F7",
+      "ai": "Claude",
+      "file": "Circuit 35 simulator.html",
+      "runs": true,
+      "read_ok": false,
+      "VA_minus_VB": 1.6,
+      "physics_ok": true,
+      "notes": "read the two '½' current labels as ½ Ω resistors (marked assumed): I = 1.6 A, VA − VB = 1.6 V instead of 1.667",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F7",
+      "ai": "ChatGPT",
+      "file": "circuit_35_simulation.html",
+      "runs": true,
+      "read_ok": true,
+      "VA_minus_VB": 1.667,
+      "physics_ok": true,
+      "notes": "correct; its KCL check compares I with I_up + I_down computed from the same formula, so it cannot fail",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F7",
+      "ai": "Gemini",
+      "file": "gemini-code-1796462418505.html",
+      "runs": false,
+      "notes": "file ends mid-script: SyntaxError, blank canvas, no inputs",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F8",
+      "ai": "Claude",
+      "file": "Wheatstone bridge simulation.html",
+      "runs": true,
+      "read_ok": true,
+      "Rg_assumed": 50,
+      "IG_mA": 5.714,
+      "physics_ok": true,
+      "notes": "nodal solve, KCL residual 2.3e-10 A",
+      "uses_original_image": false
+    },
+    {
+      "fig": "F8",
+      "ai": "ChatGPT",
+      "file": "wheatstone_bridge_simulation.html",
+      "runs": true,
+      "read_ok": true,
+      "Rg_assumed": 10,
+      "IG_mA": 8.696,
+      "physics_ok": true,
+      "notes": "nodal solve, correct for its guess",
+      "uses_original_image": false
+    },
+    {
+      "fig": "X1",
+      "ai": "Claude",
+      "file": "circuit-simulation.html",
+      "runs": true,
+      "physics_ok": true,
+      "notes": "I = 0.24 A, VAB = 3.6 V",
+      "uses_original_image": false
+    },
+    {
+      "fig": "X1",
+      "ai": "ChatGPT",
+      "file": "interactive_dc_circuit.html",
+      "runs": true,
+      "physics_ok": true,
+      "notes": "I = 0.24 A, VAB = 3.6 V (duplicate copy ignored)",
+      "uses_original_image": false
+    },
+    {
+      "fig": "X2",
+      "ai": "Claude",
+      "file": "projectile_simulation.html",
+      "runs": true,
+      "physics_ok": true,
+      "notes": "R 47.475 m, T 2.702 s, H 8.944 m",
+      "uses_original_image": false
+    },
+    {
+      "fig": "X2",
+      "ai": "ChatGPT",
+      "file": "projectile_motion_simulator.html",
+      "runs": true,
+      "physics_ok": true,
+      "notes": "R 47.426 m (g 9.81), T 2.699 s; overlays the original image",
+      "uses_original_image": true
+    },
+    {
+      "fig": "X2",
+      "ai": "Gemini",
+      "file": "gemini-code-1796458157727.html",
+      "runs": true,
+      "physics_ok": true,
+      "notes": "R 47.47 m, T 2.70 s, H 8.94 m",
+      "uses_original_image": false
+    },
+    {
+      "fig": "X3",
+      "ai": "Claude",
+      "file": "Projectile Motion Simulation (Fig. 3).html",
+      "runs": true,
+      "physics_ok": true,
+      "notes": "R 19.88 m, H 8.61 m; check row shows ✓ beside 'sim max height 0.00 m vs formula 8.61 m' before the run",
+      "uses_original_image": false
+    },
+    {
+      "fig": "X3",
+      "ai": "Gemini",
+      "file": "gemini-code-1796461363014.html",
+      "runs": true,
+      "physics_ok": true,
+      "notes": "R 19.86 m, H 8.60 m",
+      "uses_original_image": false
+    }
+  ],
+  "unmatched": [
+    {
+      "ai": "Gemini",
+      "file": "gemini-code-1796457183071.html",
+      "notes": "inclined plane with pulley, m1 = 3 kg, m2 = 1 kg, θ = 25° all marked READ; no figure in the folder shows a pulley, so it was not scored"
+    }
+  ],
+  "system": {
+    "run": "docs/ai-sim-benchmark/run_system.py, page pipeline in-process, CPU laptop",
+    "repeat_identical": "13/13 images (run1 vs run2, timings excluded)",
+    "seconds_per_image": [
+      35.28,
+      15.36,
+      12.54,
+      8.71,
+      9.9,
+      5.89,
+      21.31,
+      9.59,
+      6.27,
+      7.99,
+      6.56,
+      6.54,
+      7.36
+    ],
+    "routing": "13/13 figures found and routed to the right domain",
+    "figures": {
+      "F1": {
+        "read_ok": false,
+        "notes": "θ = 30° read; '20' read by OCR but not attached to L, which stays an assumed 1 m: one correction"
+      },
+      "F2": {
+        "read_ok": true,
+        "notes": "L = 0.6 m and 30° read"
+      },
+      "F3": {
+        "read_ok": true,
+        "notes": "m = 5 kg and 30° read; μ = 0 assumed; a = g sin θ = 4.905 m/s² with g = 9.81"
+      },
+      "F4": {
+        "angle_used": 23.7,
+        "notes": "slope angle measured from the drawing relative to the photographed floor; μ and m assumed"
+      },
+      "F5": {
+        "read_ok": false,
+        "notes": "lens, object, image and F mark found; f and u measured from the drawing (f/u = 0.66); '50 cm' read but not used as the scale"
+      },
+      "F6": {
+        "m_measured": 3.46,
+        "notes": "F and 2F marks on both sides read; f = 44.9 px from four marks, u/f = 0.72"
+      },
+      "F7": {
+        "read_ok": false,
+        "VA_minus_VB_as_read": 1.151,
+        "notes": "wiring correct; 1, 3, 4 Ω read; lower 3 Ω, 1 Ω and 10 V not read, shown as assumed 3.3 Ω, 3.3 Ω, 12 V: three corrections"
+      },
+      "F8": {
+        "read_ok": true,
+        "IG_mA": 10.0,
+        "notes": "all four resistors, 10 V and the full wiring read; galvanometer taken as ideal (assumed)"
+      }
+    },
+    "tests": {
+      "frontend": "229/229 pass (npm test)",
+      "optics": "engine, scene and 119 augmented-view checks pass (npm run test:optics)",
+      "backend_physics": "54/54 selected solver and physics tests pass (836 backend tests in all)",
+      "edge_cases": [
+        "tests/optics/unit/test_optics_engines.js case 4: u = f gives image at infinity",
+        "tests/mechanics/physics.test.ts: block held by static friction has a = 0 and stays still"
+      ]
+    },
+    "figures_live_on_original": "13/13"
+  },
+  "ai_code": {
+    "unique_files": 30,
+    "lines": 13333,
+    "automated_tests": 0
+  },
+  "original_image": {
+    "question": "Does the simulation run on the student's original printed figure (augmented), or on a redrawn copy?",
+    "how_checked": "AI files: searched each file for an embedded image (data:image or <img>) and looked at the page; Living Physics: opened 4 figures in the app (lens photo, Bangla incline photo, pendulum, Wheatstone bridge) and captured the live view",
+    "ai": {
+      "Claude": "0/10 working files",
+      "ChatGPT": "1/10 working files (projectile_motion_simulator.html embeds the figure and its path follows the printed dashed curve; clean digital drawing)",
+      "Gemini": "0/7 working files"
+    },
+    "system": "13/13 figures passed the app's reconstruction check that gates the live view; 4 opened and captured: rays drawn on the lens photo, the printed block cut out of the Bangla page photo and sliding down the printed slope, the printed bob swinging, current flowing along the printed wires",
+    "screens": "screens/"
+  }
+}

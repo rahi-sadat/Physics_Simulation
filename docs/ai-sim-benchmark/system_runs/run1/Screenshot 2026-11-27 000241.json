@@ -1,0 +1,4043 @@
+{
+ "image": "Screenshot 2026-11-27 000241.png",
+ "find_seconds": 3.5017094000359066,
+ "figures": [
+  {
+   "id": "f1",
+   "bbox": [
+    29,
+    12,
+    143,
+    220
+   ],
+   "domain": "circuit",
+   "printed_circuit_crop": null,
+   "analysis_seconds": 2.7652481000404805,
+   "reconstruction_issue": null,
+   "result": {
+    "netlist": {
+     "version": 1,
+     "image": {
+      "path": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHIAAADQCAIAAABUa6LPAAAgAElEQVR4AezBB3SUxR4w7t9s2tBRivDRLAgorgzlOnQkehEkgBQRadI2BSQJ/WKAASbAUgWWEupFOnKR0Ek2AhkgsKIiXHSQphBBkZI+afvufOe85+w57AHvzf2frH75H54Haa3hqdKGtNbwVGlDWmt4qrQhrTU8VdqQ1hqeKm1Iaw1PlTaktYb/RWFh4dmzZ61W67PPPguP8Hg8UsoLFy689NJLLVq0CAoKKioqSk9PLy4uBlO5cuXq16+PEAKAwsLCX375pbi4GCFUtWrVmjVrIoTgv7l8+XJAQEDDhg0RQvAfeTye+/fvFxQUPPPMM5UqVYI/HdJaQ4ldunRp4sSJ586dO3HihNVqhUds3bp1x44dH3300d69e5s3bx4bG1tUVLR27dr4+PisrKw2bdowxt566y2LxQIAOTk5q1atstvttWvXXrVqVYcOHQICAuCPpaenc853795tt9ttNpvFYoE/kJ2dvWrVqvXr19euXbtBgwZSSoRQdHT0Bx98EBISAn8WpLWGksnOzj5+/PiOHTuSk5NTU1OtViuYtNbJycnjx493OBydO3e+du1aVFRUTExMjx493G53fHz8nDlzoqKi5s+fX65cOfD68ccfhw4dumDBgk6dOsF/VFhY+M033xw4cGDFihWLFi2y2WwWiwUe4/F4XC7XpEmTgoKC5s2b17p1awDQWicnJzPGatSosWDBgiZNmiCEwP+Q1hpKzDCMZcuWzZ8/PyUlxWq1gikzM3PIkCGZmZl79+6tXr16Tk7O2LFjf/31171795YvX/7q1auhoaF16tTZvXt3vXr1wKS1/vzzz0+cOLF8+fKgoCAogbS0tJ49e86ZM8dms1ksFnjMlStXhg0bdvv27c8++6xjx44WiwVMhmEkJiZGRUW1atVq7dq1devWBf9DWmsoMcMwHA6H3W53Op1WqxVM58+f79Wr15tvvrl+/frg4ODi4uK5c+cuX748OTm5ZcuWADB+/PiEhISNGzcOGDAATHl5edOmTevates777wDJeNyucLCwuLj4202m8ViAV+GYTgcjk8++eS9997buHEjxhge8eDBg969e58/f37lypVDhgxBCIGfIa01lJhhGA6Hw263O51Oq9UKpi+++GLkyJEjRoxYtGgRQsgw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w2jbtm358uWPHz8OZZyUkhAihKCUgglprcGLc84YU0phjMH/bty4ERQUVK9ePSjjpJSEECEEpRRMSGsNXpxzxphSCmMMT5WYlJIQIoSglIIJaa3Bi3POGFNKYYzhqRKTUhJChBCUUjAhrTV4cc4ZY0opjDE8VWJSSkKIEIJSCiaktQYvzjljTCmFMYanSkxKSQgRQlBKwYS01uDFOWeMKaUwxvBUiUkpCSFCCEopmJDWGrw454wxpRTGGJ4qMSklIUQIQSkFE9JagxfnnDGmlMIYwx8oKChIS0tr1qxZtWrV4BFFRUUul+unn36ilDZq1AghVFRUdPPmzeLiYjCVL1++QYMGCCEAKCwsvHXrVnFxMULomWeeee655xBC8N/88MMPAQEBjRo1QgjBf+TxeO7du5efn//ss89WrlwZ/ExKSQgRQlBKwYS01uDFOWeMKaUwxvAYrfXFixcnT5587ty51NRUq9UKXgUFBVOnTs3Kyuratevq1avHjh373nvv5efnr1+/nnP+8OHDdu3azZw5s3PnzhaLBQBycnLWrFkzZ86cunXrrlixokOHDhaLBf7YrVu3OOe7d++eP3++zWazWCzwBx48eJCQkLBly5Y6derUr1//8uXLhmFERkb279+/YsWK4B9SSkKIEIJSCiaktQYvzjljTCmFMYbH5OTkpKambt++PSkp6cSJE1arFUxFRUULFiw4ePDgrl27GjRo4HQ6586du2LFiqZNm7rd7rlz53LOIyMj58+fX758efC6fPnysGHDFi1a1L59e/iPioqKzp8/f/DgwWXLli1cuNBms1ksFniMx+M5ffr05MmTK1asOGfOnDfeeAMAtNZffvklY6xy5coLFix47bXXEEJQ2qSUhBAhBKUUTEhrDV6cc8aYUgpjDE9iGMayZcvmz5+fkpJitVrB9P333/fp06dbt26LFy8OCAi4c+fO+++/36lTp7lz5wLA9evXO3fuXKtWrT179tSrVw9MHo9n165dp06dWrp0aVBQEJRAWlpaz54958yZY7PZLBYLPOby5csfffTR3bt3t2zZ0q5dO4vFAiaPx7N///7w8HBCyIYNG+rVqwelTUpJCBFCUErBhLTW4MU5Z4wppTDG8CSGYTgcDrvd7nQ6rVYrAGitd+zYERkZuWTJklGjRgFAdnZ2eHi4lPLkyZOVK1cGgIkTJ65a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k5MTHh7+22+/HT9+HPxDSkkIEUJQSsGEtNbgxTlnjCmlMMZQqlJSUj788MO5c+fabDZ4zM8///zuu+86HI633noLANLT04cMGRITE9O7d++9e/euXLly06ZNdevWBdPVq1fPnTtXs2bN5OTk8uXLx8XF5efnf/zxx6+99lr79u2vX7/etWvXGjVqgFdOTk5ERMSdO3dOnDgB/iGlJIQIISilYEJaa/DinDPGlFIYYyhVTqdz4MCBdrt95MiR4Ov+/fuff/45Y+xjU7Vq1TweT3Jy8o4dOzp37pyWljZ48OD27dtbLBYwff3113369AkKCgKA119/fcuWLVlZWW+99Zbb7fZ4PLVr1961a1fdunXBKycnJyIi4vbt26mpqeAfUkpCiBCCUgompLUGL845Y0wphTGGUpWUlDRo0KBFixYNGzYM/pjb7Q4MDARTRkbGtWvXGjduXLFiRYvFAo/xeDxa64CAAPiPcnJyIiMj09PThRDgH1JKQogQglIKJqS1Bi/OOWNMKYUxhlJ19OjRwYMHL1myZOjQofAHfvnll4SEhB49elBKweR2u1evXo0QioyMDAwMhEcYhrFp06bMzMzRo0eXK1cO/lhubm5kZOTNmzdPnjwJ/iGlJIQIISilYEJaa/DinDPGlFIYYyhVhw8fHjJkyPLlywcNGgRPorVetmzZlClT2rVr9+WXXyKEAODSpUvdunUDgMOHD1utVnhEWlra+++/r7VOTEx844034I/l5uZGRUXduHHj9OnT4B9SSkKIEIJSCiaktQYvzjljTCmFMYZSdejQoaFDh65YseLDDz+EJ8nMzBw+fPi+ffvq1avndDobNWqktXY4HFOmTNFaz507d9y4cQghMOXm5o4ZM2bnzp0IoYULF44dOxb+WG5ublRU1LVr186cOQP+IaUkhAghKKVgQlpr8OKcM8aUUhhjKFWHDx8eMmRIQkLC+++/D0/icrnCwsLatWuXkpKyatWqoUOHZmZmDhs27NatWxjjKlWqbN26tVq1amDau3dveHh4XFxcQkJCq1atEhISypcv/9NPP92+fRsek5eXt2DBgqtXr/7yyy/gH1JKQogQglIKJqS1hkdYLBaPxwN+0LBhw2vXrsEfaN68uWEYFy9erFOnTs+ePZcsWVKuXLlnn3324cOHAFClSpWsrCzwatiwYePGjQ8dOgQAjRo1unLlCgD06NHj/PnzWmvw5fF4MjIy3Cbwm4CAAMMwwAtprcFryZIl06dPNwwDTFpr+G+01lACHo/HMIygoKDAwEB4EoRQbGzszJkzJ0yYIIQ4dOjQqlWrdu7ceezYscDAwHffffeNN95Yt26dYRijRo3av3//pk2bevTocfHiRUrpF198UaFChbfffjs6OrpZs2bg68GDBwsWLLh79265cuXApLWGR2it4RFaa/DSWsMjtNbwCK01eCGEzpw506JFCzAhrTV43b17Ny0traCgQHsBgPYCAG0CAP0IANBaA4B+BABorQFAmy5durR169bw8PBu3brBk4SEhLRo0aJSpUpCiB49emzatCk6Orpbt25Lly4NDAyMi4tbv379d999d/HixWHDhvXr18/hcAQHB9+9e7dv377PP/88QujKlSuJiYm1a9cGX7m5uZGRkd98883OnTu11oZheP4bwzA8JWYYhsfjefbZZ3v16lWxYkUwIa01+N/hw4eHDBnicDgGDhwI/9GdO3d69ep17969jIyMNWvWDBgwAACcTufAgQP79u178+bNn376SQhRs2ZNACguLv7HP/6xfv16AIiIiJgzZ05QUBD4ys3NjYqKunHjxunTp+HPgrTW4H9Hjx4dNGjQ0qVLhwwZAv9RYWHhhAkTVq5c+dJLL50+ffq5554DgMLCwg4dOpw7dy4kJCQxMbFr167gtWvXrvDw8MDAwM2bN3fv3h0e83/bg/eQJvs9AODf3zNnrtagIDEMshC6gGESZX8khMNorSUqy6bzMuemwxomiuTSLpaYmpTkBOlm5D9ecuJd5z1N01MYRISKlQ0vpHs2Ezfn8z0wEHx5O2//nD154Hw+S0tLSUlJU1NT/f39wBaCiOB6ra2tUVFRhYWFcXFx8DtPnjy5fPmyVCp9+vQprHv+/LlSqYyKinr48KFAIIB1U1NTZ8+e5fP5ra2tO3fuhL+xWq1JSUlfv37t6+sDthBEBNdra2uTyWT37t1TKBTwOzRNv379+tixY56enrDu58+ftbW1J0+e9PX1hQ0Yhunv7+fz+QEBAfArVqs1KSnp27dvvb29wBaCiOB6HR0dly5dunv3bmJiIrDLarWq1erv37/39PQAWwgigusZjcbIyMjc3Fy1Wg3sslqtKpVqZmamq6sL2EIQEVyvq6vr4sWLN2/eTE5OBnZZrVaVSjU7O9vZ2QlsIYgIrtfd3S2VSrOzs1NSUoBdFotFpVLNz88bjUZgC0FEcL2enh6pVHrt2jWtVgvsslgsiYmJP3786OjoALYQRATX6+vri4iIyMzMTE1NBXZZLJbExMSFhYX29nZgC0FEcL3+/v6IiIj09PS0tDRgl8ViUSqVZrO5ra0N2EIQEVxvYGAgLCzs6tWrGRkZwC6appVKpdVqbWlpAbYQRATXGxwcDAsL02q1mZmZwC6appVK5dLSUnNzM7CFICK43tDQUGhoaEpKSlZWFrCLpumEhITl5eWmpiZgC0FEcL3h4eHQ0NDk5OTr168Du2iaVigUKysrjY2NwBaCiOB6IyMjEolEpVLduHED2EXTtEKhsNlsDQ0NwBaCiOB6o6OjEokkISHh1q1b8DvLy8sxMTH+/v5ZWVmEEHBCxGfPnu3YseP8+fMcDgfWIeLq6iqXyyWEwK+YzWaFQuFwOOrr64EtBBHB9d69eycWi+Pj43Nzc+F3mpubo6OjBQJBV1eXj48POH3+/PnAgQO+vr61tbV+fn6wbnJy8sGDBxKJJDg4GH7FbDbHx8czDGMwGIAtBBHB9d6/fy8Wi+VyeV5eHvwju92u0+mKiop4PN6jR49iY2PBSaPRlJWVubm5SSSSqqoqQggAIGJBQYFOpzty5EhDQ4OXlxf8jdlsjouLA4C6ujpgC0FEcL2xsTGRSBQVFZWfnw//yGQySSSSgwcPGo1GkUhUUlKydevWiYmJ4ODg/fv3h4SE5OTklJeXy+VyQsjCwkJ0dHR3dzcA3LlzR6vVUhQFf7W4uBgXF0dR1KtXr4AtBBHB9T58+CASiY4eParT6TjrKIrirHNzc9u1axePx2tqapLJZHV1dZ2dnZWVle3t7Xv37tXr9RkZGdXV1f7+/lKpdHZ21mAwHDp06M2bN+fOnSsuLq6urp6cnCwrK/Px8SGEUBRFCKEoihBC07RGo+Hz+bW1tcAWgojgeuPj40Kh0GQyeXt7U+sIIdQ6DocjFoszMzNlMtni4mJ1dbXJZBIKhffv3xeLxbGxsfPz8729ve7u7gMDAyEhIUqlMi8vLy0tra+vr7GxcX5+/sKFCx4eHgKBgKwDAIqiHA7H+Pi4UCisqakBthBEBFa0tLSMj4/b7Xabk30Dm802Ojr65cuXsrIyuVyu0+mys7PNZrNcLrdYLMXFxadPny4vL4+MjASn7OzskpKSysrK8PBwtVqdn59PUdQrJ5vNtra25ljHMIzD4SCEaLXasLAwYAtBRNgEZmZmwsPDBwYGPD09q6qqgoKCGIYpLCzMyck5derU3NxcY2Ojt7c3OJlMpoiIiLdv3woEghcvXohEIthkCCLCJsAwzOPHj1NTU/ft2zc8PMzj8QBgaGgoNDR0bm4uPT399u3bXC4XnBiGqaiouHLlyu7du0dGRrZv3w6bDEFE2BxsNpterw8KCgoICACntbW1EydOTE9PV1RUhISEwAarq6t6vf748eOBgYGw+RBEhE3sX05yO4uURQAAAONJREFUuXzLli3wv4MgIvzffxtBRPijGIZZWVnx8PCgKAo2sNlsdrvdzc2Nx+PBf7a2tuZwOBCRoigul0sIgU2AICL8IYg4MTHR3Nzc2dmp1+u9vLzACRE/fvxYU1PD5/Npmj5z5kxgYCBFUfBXdrt9aGhobGyMw+G4u7uvrq5yOJyAgAA/Pz8ulwt/FEFE+EMYhvn06VNpaanBYBgcHNyzZw84TU9Pq9Xq8PBwmUxmNBoLCgpKS0sPHz4MGywtLRUVFRkMBo1GIxQKt23bZjab6+vrX758qdFoYmJi3N3d4c/5N8S0BlAFq0E2AAAAAElFTkSuQmCC",
+      "width": 114,
+      "height": 208
+     },
+     "components": [
+      {
+       "id": "V1",
+       "type": "dc_source",
+       "label": null,
+       "bbox": [
+        39.786808013916016,
+        19.494935989379883,
+        52.104637145996094,
+        40.1285285949707
+       ],
+       "orientation_deg": 0.0,
+       "terminals": [
+        {
+         "id": "V1.a",
+         "xy": [
+          40.0,
+          29.0
+         ],
+         "node": "n1"
+        },
+        {
+         "id": "V1.b",
+         "xy": [
+          52.0,
+          29.0
+         ],
+         "node": "n5"
+        }
+       ],
+       "value": {
+        "number": 10.0,
+        "unit": "V",
+        "status": "given",
+        "source": "ocr",
+        "confidence": 0.85,
+        "unit_inferred": false
+       },
+       "polarity": {
+        "positive_terminal": "V1.a"
+       },
+       "switch_closed": true,
+       "internal_resistance": 1.0,
+       "initial_voltage": 0.0,
+       "initial_current": 0.0,
+       "virtual": false,
+       "confidence": 0.8568097352981567,
+       "disabled": false
+      },
+      {
+       "id": "V2",
+       "type": "dc_source",
+       "label": null,
+       "bbox": [
+        39.857452392578125,
+        63.66828918457031,
+        52.085323333740234,
+        83.94683074951172
+       ],
+       "orientation_deg": 0.0,
+       "terminals": [
+        {
+         "id": "V2.a",
+         "xy": [
+          40.0,
+          73.5
+         ],
+         "node": "n1"
+        },
+        {
+         "id": "V2.b",
+         "xy": [
+          52.0,
+          73.5
+         ],
+         "node": "n5"
+        }
+       ],
+       "value": {
+        "number": 10.0,
+        "unit": "V",
+        "status": "given",
+        "source": "ocr",
+        "confidence": 0.85,
+        "unit_inferred": false
+       },
+       "polarity": {
+        "positive_terminal": "V2.a"
+       },
+       "switch_closed": true,
+       "internal_resistance": 1.0,
+       "initial_voltage": 0.0,
+       "initial_current": 0.0,
+       "virtual": false,
+       "confidence": 0.8541950583457947,
+       "disabled": false
+      },
+      {
+       "id": "V3",
+       "type": "dc_source",
+       "label": null,
+       "bbox": [
+        39.91529846191406,
+        105.15361022949219,
+        51.96552276611328,
+        125.70128631591797
+       ],
+       "orientation_deg": 0.0,
+       "terminals": [
+        {
+         "id": "V3.a",
+         "xy": [
+          40.0,
+          115.5
+         ],
+         "node": "n1"
+        },
+        {
+         "id": "V3.b",
+         "xy": [
+          52.0,
+          115.5
+         ],
+         "node": "n5"
+        }
+       ],
+       "value": {
+        "number": 10.0,
+        "unit": "V",
+        "status": "given",
+        "source": "ocr",
+        "confidence": 0.85,
+        "unit_inferred": false
+       },
+       "polarity": {
+        "positive_terminal": "V3.a"
+       },
+       "switch_closed": true,
+       "internal_resistance": 1.0,
+       "initial_voltage": 0.0,
+       "initial_current": 0.0,
+       "virtual": false,
+       "confidence": 0.8749536275863647,
+       "disabled": false
+      },
+      {
+       "id": "R1",
+       "type": "resistor",
+       "label": null,
+       "bbox": [
+        44.825923919677734,
+        144.92498779296875,
+        69.05089569091797,
+        157.06394958496094
+       ],
+       "orientation_deg": 0.0,
+       "terminals": [
+        {
+         "id": "R1.a",
+         "xy": [
+          44.825923919677734,
+          149.99446868896484
+         ],
+         "node": "n1"
+        },
+        {
+         "id": "R1.b",
+         "xy": [
+          67.82592391967773,
+          149.99446868896484
+         ],
+         "node": "n5"
+        }
+       ],
+       "value": {
+        "number": 10.0,
+        "unit": "ohm",
+        "status": "given",
+        "source": "ocr",
+        "confidence": 0.85,
+        "unit_inferred": false
+       },
+       "polarity": null,
+       "switch_closed": true,
+       "internal_resistance": null,
+       "initial_voltage": 0.0,
+       "initial_current": 0.0,
+       "virtual": false,
+       "confidence": 0.9249557852745056,
+       "disabled": false
+      },
+      {
+       "id": "R2",
+       "type": "resistor",
+       "label": null,
+       "bbox": [
+        44.20199966430664,
+        169.17015075683594,
+        69.29743194580078,
+        181.53041076660156
+       ],
+       "orientation_deg": 0.0,
+       "terminals": [
+        {
+         "id": "R2.a",
+         "xy": [
+          44.20199966430664,
+          175.35028076171875
+         ],
+         "node": "n1"
+        },
+        {
+         "id": "R2.b",
+         "xy": [
+          69.29743194580078,
+          175.35028076171875
+         ],
+         "node": "n5"
+        }
+       ],
+       "value": {
+        "number": 10.0,
+        "unit": "ohm",
+        "status": "assumed",
+        "source": "prior",
+        "confidence": 0.0,
+        "unit_inferred": false
+       },
+       "polarity": null,
+       "switch_closed": true,
+       "internal_resistance": null,
+       "initial_voltage": 0.0,
+       "initial_current": 0.0,
+       "virtual": false,
+       "confidence": 0.9256274700164795,
+       "disabled": false
+      },
+      {
+       "id": "R3",
+       "type": "resistor",
+       "label": null,
+       "bbox": [
+        44.75590515136719,
+        192.01161193847656,
+        68.47867584228516,
+        204.2290496826172
+       ],
+       "orientation_deg": 0.0,
+       "terminals": [
+        {
+         "id": "R3.a",
+         "xy": [
+          47.75590515136719,
+          198.12033081054688
+         ],
+         "node": "n1"
+        },
+        {
+         "id": "R3.b",
+         "xy": [
+          68.47867584228516,
+          198.12033081054688
+         ],
+         "node": "n5"
+        }
+       ],
+       "value": {
+        "number": 10.0,
+        "unit": "ohm",
+        "status": "assumed",
+        "source": "prior",
+        "confidence": 0.0,
+        "unit_inferred": false
+       },
+       "polarity": null,
+       "switch_closed": true,
+       "internal_resistance": null,
+       "initial_voltage": 0.0,
+       "initial_current": 0.0,
+       "virtual": false,
+       "confidence": 0.9048852920532227,
+       "disabled": false
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n1",
+       "is_ground": false,
+       "label": null
+      },
+      {
+       "id": "n5",
+       "is_ground": false,
+       "label": null
+      }
+     ],
+     "wire_graph": {
+      "points": [
+       {
+        "id": "p1",
+        "xy": [
+         4.0,
+         73.0
+        ],
+        "kind": "junction",
+        "node": "n1"
+       },
+       {
+        "id": "p2",
+        "xy": [
+         5.0,
+         115.0
+        ],
+        "kind": "junction",
+        "node": "n1"
+       },
+       {
+        "id": "p3",
+        "xy": [
+         33.0,
+         175.0
+        ],
+        "kind": "junction",
+        "node": "n1"
+       },
+       {
+        "id": "p4",
+        "xy": [
+         35.0,
+         173.0
+        ],
+        "kind": "junction",
+        "node": "n1"
+       },
+       {
+        "id": "p5",
+        "xy": [
+         38.0,
+         29.0
+        ],
+        "kind": "bend",
+        "node": "n1"
+       },
+       {
+        "id": "p6",
+        "xy": [
+         38.0,
+         73.0
+        ],
+        "kind": "bend",
+        "node": "n1"
+       },
+       {
+        "id": "p7",
+        "xy": [
+         38.0,
+         115.0
+        ],
+        "kind": "bend",
+        "node": "n1"
+       },
+       {
+        "id": "p8",
+        "xy": [
+         43.0,
+         175.0
+        ],
+        "kind": "bend",
+        "node": "n1"
+       },
+       {
+        "id": "p9",
+        "xy": [
+         44.0,
+         150.0
+        ],
+        "kind": "bend",
+        "node": "n1"
+       },
+       {
+        "id": "p10",
+        "xy": [
+         45.0,
+         198.0
+        ],
+        "kind": "bend",
+        "node": "n1"
+       },
+       {
+        "id": "p11",
+        "xy": [
+         47.0,
+         201.0
+        ],
+        "kind": "bend",
+        "node": "n1"
+       },
+       {
+        "id": "V1.a",
+        "xy": [
+         40.0,
+         29.0
+        ],
+        "kind": "terminal",
+        "node": "n1"
+       },
+       {
+        "id": "V2.a",
+        "xy": [
+         40.0,
+         73.5
+        ],
+        "kind": "terminal",
+        "node": "n1"
+       },
+       {
+        "id": "V3.a",
+        "xy": [
+         40.0,
+         115.5
+        ],
+        "kind": "terminal",
+        "node": "n1"
+       },
+       {
+        "id": "R1.a",
+        "xy": [
+         44.825923919677734,
+         149.99446868896484
+        ],
+        "kind": "terminal",
+        "node": "n1"
+       },
+       {
+        "id": "R2.a",
+        "xy": [
+         44.20199966430664,
+         175.35028076171875
+        ],
+        "kind": "terminal",
+        "node": "n1"
+       },
+       {
+        "id": "R3.a",
+        "xy": [
+         47.75590515136719,
+         198.12033081054688
+        ],
+        "kind": "terminal",
+        "node": "n1"
+       },
+       {
+        "id": "p18",
+        "xy": [
+         52.0,
+         115.0
+        ],
+        "kind": "bend",
+        "node": "n5"
+       },
+       {
+        "id": "p19",
+        "xy": [
+         53.0,
+         29.0
+        ],
+        "kind": "bend",
+        "node": "n5"
+       },
+       {
+        "id": "p20",
+        "xy": [
+         53.0,
+         73.0
+        ],
+        "kind": "bend",
+        "node": "n5"
+       },
+       {
+        "id": "p21",
+        "xy": [
+         69.0,
+         198.0
+        ],
+        "kind": "bend",
+        "node": "n5"
+       },
+       {
+        "id": "p22",
+        "xy": [
+         70.0,
+         150.0
+        ],
+        "kind": "bend",
+        "node": "n5"
+       },
+       {
+        "id": "p23",
+        "xy": [
+         70.0,
+         174.0
+        ],
+        "kind": "bend",
+        "node": "n5"
+       },
+       {
+        "id": "p24",
+        "xy": [
+         74.0,
+         174.0
+        ],
+        "kind": "junction",
+        "node": "n5"
+       },
+       {
+        "id": "p25",
+        "xy": [
+         76.0,
+         172.0
+        ],
+        "kind": "junction",
+        "node": "n5"
+       },
+       {
+        "id": "p26",
+        "xy": [
+         109.0,
+         73.0
+        ],
+        "kind": "junction",
+        "node": "n5"
+       },
+       {
+        "id": "p27",
+        "xy": [
+         109.0,
+         115.0
+        ],
+        "kind": "junction",
+        "node": "n5"
+       },
+       {
+        "id": "V1.b",
+        "xy": [
+         52.0,
+         29.0
+        ],
+        "kind": "terminal",
+        "node": "n5"
+       },
+       {
+        "id": "V2.b",
+        "xy": [
+         52.0,
+         73.5
+        ],
+        "kind": "terminal",
+        "node": "n5"
+       },
+       {
+        "id": "V3.b",
+        "xy": [
+         52.0,
+         115.5
+        ],
+        "kind": "terminal",
+        "node": "n5"
+       },
+       {
+        "id": "R1.b",
+        "xy": [
+         67.82592391967773,
+         149.99446868896484
+        ],
+        "kind": "terminal",
+        "node": "n5"
+       },
+       {
+        "id": "R2.b",
+        "xy": [
+         69.29743194580078,
+         175.35028076171875
+        ],
+        "kind": "terminal",
+        "node": "n5"
+       },
+       {
+        "id": "R3.b",
+        "xy": [
+         68.47867584228516,
+         198.12033081054688
+        ],
+        "kind": "terminal",
+        "node": "n5"
+       }
+      ],
+      "segments": [
+       {
+        "id": "w1",
+        "from": "p1",
+        "to": "p5",
+        "polyline": [
+         [
+          4.0,
+          73.0
+         ],
+         [
+          5.0,
+          30.0
+         ],
+         [
+          38.0,
+          29.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w2",
+        "from": "p1",
+        "to": "p2",
+        "polyline": [
+         [
+          4.0,
+          73.0
+         ],
+         [
+          5.0,
+          115.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w3",
+        "from": "p1",
+        "to": "p6",
+        "polyline": [
+         [
+          4.0,
+          73.0
+         ],
+         [
+          38.0,
+          73.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w4",
+        "from": "p2",
+        "to": "p3",
+        "polyline": [
+         [
+          5.0,
+          115.0
+         ],
+         [
+          4.0,
+          172.0
+         ],
+         [
+          6.0,
+          175.0
+         ],
+         [
+          33.0,
+          175.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w5",
+        "from": "p2",
+        "to": "p7",
+        "polyline": [
+         [
+          5.0,
+          115.0
+         ],
+         [
+          38.0,
+          115.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w6",
+        "from": "p3",
+        "to": "p4",
+        "polyline": [
+         [
+          33.0,
+          175.0
+         ],
+         [
+          35.0,
+          173.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w7",
+        "from": "p3",
+        "to": "p8",
+        "polyline": [
+         [
+          33.0,
+          175.0
+         ],
+         [
+          43.0,
+          175.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w8",
+        "from": "p4",
+        "to": "p9",
+        "polyline": [
+         [
+          35.0,
+          173.0
+         ],
+         [
+          35.0,
+          151.0
+         ],
+         [
+          44.0,
+          150.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w9",
+        "from": "p4",
+        "to": "p10",
+        "polyline": [
+         [
+          35.0,
+          173.0
+         ],
+         [
+          35.0,
+          197.0
+         ],
+         [
+          45.0,
+          198.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w10",
+        "from": "p10",
+        "to": "p11",
+        "polyline": [
+         [
+          45.0,
+          198.0
+         ],
+         [
+          47.0,
+          201.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w11",
+        "from": "V1.a",
+        "to": "p5",
+        "polyline": [
+         [
+          40.0,
+          29.0
+         ],
+         [
+          38.0,
+          29.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.85
+       },
+       {
+        "id": "w12",
+        "from": "V2.a",
+        "to": "p6",
+        "polyline": [
+         [
+          40.0,
+          73.5
+         ],
+         [
+          38.0,
+          73.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.85
+       },
+       {
+        "id": "w13",
+        "from": "V3.a",
+        "to": "p7",
+        "polyline": [
+         [
+          40.0,
+          115.5
+         ],
+         [
+          38.0,
+          115.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.85
+       },
+       {
+        "id": "w14",
+        "from": "R1.a",
+        "to": "p9",
+        "polyline": [
+         [
+          44.825923919677734,
+          149.99446868896484
+         ],
+         [
+          44.0,
+          150.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.85
+       },
+       {
+        "id": "w15",
+        "from": "R2.a",
+        "to": "p8",
+        "polyline": [
+         [
+          44.20199966430664,
+          175.35028076171875
+         ],
+         [
+          43.0,
+          175.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.85
+       },
+       {
+        "id": "w16",
+        "from": "R3.a",
+        "to": "p10",
+        "polyline": [
+         [
+          47.75590515136719,
+          198.12033081054688
+         ],
+         [
+          45.0,
+          198.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.85
+       },
+       {
+        "id": "w17",
+        "from": "p18",
+        "to": "p27",
+        "polyline": [
+         [
+          52.0,
+          115.0
+         ],
+         [
+          109.0,
+          115.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.8
+       },
+       {
+        "id": "w18",
+        "from": "p19",
+        "to": "p26",
+        "polyline": [
+         [
+          53.0,
+          29.0
+         ],
+         [
+          108.0,
+          29.0
+         ],
+         [
+          109.0,
+          73.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.8
+       },
+       {
+        "id": "w19",
+        "from": "p20",
+        "to": "p26",
+        "polyline": [
+         [
+          53.0,
+          73.0
+         ],
+         [
+          109.0,
+          73.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.8
+       },
+       {
+        "id": "w20",
+        "from": "p21",
+        "to": "p25",
+        "polyline": [
+         [
+          69.0,
+          198.0
+         ],
+         [
+          76.0,
+          197.0
+         ],
+         [
+          76.0,
+          172.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.8
+       },
+       {
+        "id": "w21",
+        "from": "p22",
+        "to": "p25",
+        "polyline": [
+         [
+          70.0,
+          150.0
+         ],
+         [
+          76.0,
+          150.0
+         ],
+         [
+          76.0,
+          172.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.8
+       },
+       {
+        "id": "w22",
+        "from": "p23",
+        "to": "p24",
+        "polyline": [
+         [
+          70.0,
+          174.0
+         ],
+         [
+          74.0,
+          174.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.8
+       },
+       {
+        "id": "w23",
+        "from": "p24",
+        "to": "p25",
+        "polyline": [
+         [
+          74.0,
+          174.0
+         ],
+         [
+          76.0,
+          172.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.8
+       },
+       {
+        "id": "w24",
+        "from": "p24",
+        "to": "p27",
+        "polyline": [
+         [
+          74.0,
+          174.0
+         ],
+         [
+          109.0,
+          174.0
+         ],
+         [
+          109.0,
+          115.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.8
+       },
+       {
+        "id": "w25",
+        "from": "p26",
+        "to": "p27",
+        "polyline": [
+         [
+          109.0,
+          73.0
+         ],
+         [
+          109.0,
+          115.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.8
+       },
+       {
+        "id": "w26",
+        "from": "V1.b",
+        "to": "p19",
+        "polyline": [
+         [
+          52.0,
+          29.0
+         ],
+         [
+          53.0,
+          29.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.85
+       },
+       {
+        "id": "w27",
+        "from": "V2.b",
+        "to": "p20",
+        "polyline": [
+         [
+          52.0,
+          73.5
+         ],
+         [
+          53.0,
+          73.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.85
+       },
+       {
+        "id": "w28",
+        "from": "V3.b",
+        "to": "p18",
+        "polyline": [
+         [
+          52.0,
+          115.5
+         ],
+         [
+          52.0,
+          115.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.85
+       },
+       {
+        "id": "w29",
+        "from": "R1.b",
+        "to": "p22",
+        "polyline": [
+         [
+          67.82592391967773,
+          149.99446868896484
+         ],
+         [
+          70.0,
+          150.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.85
+       },
+       {
+        "id": "w30",
+        "from": "R2.b",
+        "to": "p23",
+        "polyline": [
+         [
+          69.29743194580078,
+          175.35028076171875
+         ],
+         [
+          70.0,
+          174.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.85
+       },
+       {
+        "id": "w31",
+        "from": "R3.b",
+        "to": "p21",
+        "polyline": [
+         [
+          68.47867584228516,
+          198.12033081054688
+         ],
+         [
+          69.0,
+          198.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.85
+       }
+      ]
+     },
+     "constraints": [],
+     "warnings": [
+      {
+       "code": "dangling_wire",
+       "ref": "p11",
+       "message_key": "warn.dangling_wire"
+      },
+      {
+       "code": "value_not_found",
+       "ref": "R2",
+       "message_key": "warn.value_not_found"
+      },
+      {
+       "code": "value_not_found",
+       "ref": "R3",
+       "message_key": "warn.value_not_found"
+      },
+      {
+       "code": "assumed_value",
+       "ref": "R2",
+       "message_key": "warn.assumed_value"
+      },
+      {
+       "code": "assumed_value",
+       "ref": "R3",
+       "message_key": "warn.assumed_value"
+      },
+      {
+       "code": "inferred_junction",
+       "ref": "xy:35,175",
+       "message_key": "warn.inferred_junction"
+      },
+      {
+       "code": "inferred_junction",
+       "ref": "xy:76,174",
+       "message_key": "warn.inferred_junction"
+      },
+      {
+       "code": "low_quality_image",
+       "ref": null,
+       "message_key": "warn.low_quality_image"
+      },
+      {
+       "code": "polarity_uncertain",
+       "ref": "V1",
+       "message_key": "warn.polarity_uncertain"
+      },
+      {
+       "code": "polarity_uncertain",
+       "ref": "V2",
+       "message_key": "warn.polarity_uncertain"
+      },
+      {
+       "code": "polarity_uncertain",
+       "ref": "V3",
+       "message_key": "warn.polarity_uncertain"
+      },
+      {
+       "code": "ruling_removed",
+       "ref": null,
+       "message_key": "warn.ruling_removed"
+      }
+     ],
+     "meta": {
+      "resistance_terminals": null,
+      "problem_text": null,
+      "language": "en",
+      "degraded": false,
+      "style": "printed",
+      "region": [
+       0,
+       0,
+       114,
+       208
+      ],
+      "provenance": "extracted"
+     }
+    },
+    "solution": {
+     "node_voltages": {
+      "n1": 9.09090909090909,
+      "n5": 0.0
+     },
+     "components": {
+      "V1": {
+       "v_drop": 9.09090909090909,
+       "current": -0.9090909090909093,
+       "power": -8.264462809917356,
+       "internal_power": 0.8264462809917359,
+       "internal_resistance": 1.0,
+       "deflection": -1
+      },
+      "V2": {
+       "v_drop": 9.09090909090909,
+       "current": -0.9090909090909092,
+       "power": -8.264462809917354,
+       "internal_power": 0.8264462809917357,
+       "internal_resistance": 1.0,
+       "deflection": -1
+      },
+      "V3": {
+       "v_drop": 9.09090909090909,
+       "current": -0.9090909090909093,
+       "power": -8.264462809917356,
+       "internal_power": 0.8264462809917359,
+       "internal_resistance": 1.0,
+       "deflection": -1
+      },
+      "R1": {
+       "v_drop": 9.09090909090909,
+       "current": 0.9090909090909091,
+       "power": 8.264462809917354,
+       "internal_power": 0.0,
+       "internal_resistance": 0,
+       "deflection": 1
+      },
+      "R2": {
+       "v_drop": 9.09090909090909,
+       "current": 0.9090909090909091,
+       "power": 8.264462809917354,
+       "internal_power": 0.0,
+       "internal_resistance": 0,
+       "deflection": 1
+      },
+      "R3": {
+       "v_drop": 9.09090909090909,
+       "current": 0.9090909090909091,
+       "power": 8.264462809917354,
+       "internal_power": 0.0,
+       "internal_resistance": 0,
+       "deflection": 1
+      }
+     },
+     "segment_currents": {
+      "w1": -0.9090909090909093,
+      "w2": 1.818181818181818,
+      "w3": -0.9090909090909092,
+      "w4": 2.727272727272727,
+      "w5": -0.9090909090909093,
+      "w6": 1.8181818181818181,
+      "w7": 0.9090909090909091,
+      "w8": 0.9090909090909091,
+      "w9": 0.9090909090909091,
+      "w10": -0.0,
+      "w11": 0.9090909090909093,
+      "w12": 0.9090909090909092,
+      "w13": 0.9090909090909093,
+      "w14": -0.9090909090909091,
+      "w15": -0.9090909090909091,
+      "w16": -0.9090909090909091,
+      "w17": -0.9090909090909087,
+      "w18": -0.9090909090909093,
+      "w19": -0.9090909090909092,
+      "w20": 0.9090909090909091,
+      "w21": 0.9090909090909091,
+      "w22": 0.9090909090909091,
+      "w23": -1.8181818181818181,
+      "w24": 2.727272727272727,
+      "w25": -1.8181818181818183,
+      "w26": -0.9090909090909093,
+      "w27": -0.9090909090909092,
+      "w28": -0.9090909090909093,
+      "w29": 0.9090909090909091,
+      "w30": 0.9090909090909091,
+      "w31": 0.9090909090909091
+     },
+     "total_power_supplied": 27.27272727272727,
+     "total_power_consumed": 27.27272727272727,
+     "internal_power": 2.4793388429752072,
+     "equivalent_resistance": 9.999999999999996,
+     "short_circuit": {
+      "detected": false,
+      "sources": [],
+      "bypassed": [],
+      "short_paths": [],
+      "ideal_current_infinite": false
+     },
+     "state": {},
+     "warnings": [
+      {
+       "code": "dangling_wire",
+       "ref": "p11",
+       "message_key": "warn.dangling_wire"
+      },
+      {
+       "code": "value_not_found",
+       "ref": "R2",
+       "message_key": "warn.value_not_found"
+      },
+      {
+       "code": "value_not_found",
+       "ref": "R3",
+       "message_key": "warn.value_not_found"
+      },
+      {
+       "code": "assumed_ground",
+       "ref": "n5",
+       "message_key": "warn.assumed_ground"
+      },
+      {
+       "code": "assumed_value",
+       "ref": "R2",
+       "message_key": "warn.assumed_value"
+      },
+      {
+       "code": "assumed_value",
+       "ref": "R3",
+       "message_key": "warn.assumed_value"
+      },
+      {
+       "code": "inferred_junction",
+       "ref": "xy:35,175",
+       "message_key": "warn.inferred_junction"
+      },
+      {
+       "code": "inferred_junction",
+       "ref": "xy:76,174",
+       "message_key": "warn.inferred_junction"
+      },
+      {
+       "code": "low_quality_image",
+       "ref": null,
+       "message_key": "warn.low_quality_image"
+      },
+      {
+       "code": "polarity_uncertain",
+       "ref": "V1",
+       "message_key": "warn.polarity_uncertain"
+      },
+      {
+       "code": "polarity_uncertain",
+       "ref": "V2",
+       "message_key": "warn.polarity_uncertain"
+      },
+      {
+       "code": "polarity_uncertain",
+       "ref": "V3",
+       "message_key": "warn.polarity_uncertain"
+      },
+      {
+       "code": "ruling_removed",
+       "ref": null,
+       "message_key": "warn.ruling_removed"
+      }
+     ],
+     "invariants": {
+      "kcl": {
+       "n1": -2.220446049250313e-16,
+       "n5": 2.220446049250313e-16
+      },
+      "max_kcl_error": 2.220446049250313e-16,
+      "relative_power_error": 0.0,
+      "regularization_power": 0.0
+     }
+    },
+    "warnings": [
+     {
+      "code": "dangling_wire",
+      "ref": "p11",
+      "message_key": "warn.dangling_wire"
+     },
+     {
+      "code": "value_not_found",
+      "ref": "R2",
+      "message_key": "warn.value_not_found"
+     },
+     {
+      "code": "value_not_found",
+      "ref": "R3",
+      "message_key": "warn.value_not_found"
+     },
+     {
+      "code": "assumed_ground",
+      "ref": "n5",
+      "message_key": "warn.assumed_ground"
+     },
+     {
+      "code": "assumed_value",
+      "ref": "R2",
+      "message_key": "warn.assumed_value"
+     },
+     {
+      "code": "assumed_value",
+      "ref": "R3",
+      "message_key": "warn.assumed_value"
+     },
+     {
+      "code": "inferred_junction",
+      "ref": "xy:35,175",
+      "message_key": "warn.inferred_junction"
+     },
+     {
+      "code": "inferred_junction",
+      "ref": "xy:76,174",
+      "message_key": "warn.inferred_junction"
+     },
+     {
+      "code": "low_quality_image",
+      "ref": null,
+      "message_key": "warn.low_quality_image"
+     },
+     {
+      "code": "polarity_uncertain",
+      "ref": "V1",
+      "message_key": "warn.polarity_uncertain"
+     },
+     {
+      "code": "polarity_uncertain",
+      "ref": "V2",
+      "message_key": "warn.polarity_uncertain"
+     },
+     {
+      "code": "polarity_uncertain",
+      "ref": "V3",
+      "message_key": "warn.polarity_uncertain"
+     },
+     {
+      "code": "ruling_removed",
+      "ref": null,
+      "message_key": "warn.ruling_removed"
+     }
+    ],
+    "timings": {
+     "preprocess": 0.04054369998630136,
+     "detect": 0.31119310000212863,
+     "text": 1.8653951000305824,
+     "wires": 0.235110999958124,
+     "validate": 0.023367499990854412,
+     "resolve": 0.0029372000135481358,
+     "solve": 0.0027344999834895134,
+     "total": 2.481291300035082
+    },
+    "observed_netlist": {
+     "version": 1,
+     "image": {
+      "path": "",
+      "width": 114,
+      "height": 208
+     },
+     "components": [
+      {
+       "id": "V1",
+       "type": "dc_source",
+       "label": null,
+       "bbox": [
+        39.786808013916016,
+        19.494935989379883,
+        52.104637145996094,
+        40.1285285949707
+       ],
+       "orientation_deg": 0.0,
+       "terminals": [
+        {
+         "id": "V1.a",
+         "xy": [
+          40.0,
+          29.0
+         ],
+         "node": "n1"
+        },
+        {
+         "id": "V1.b",
+         "xy": [
+          52.0,
+          29.0
+         ],
+         "node": "n5"
+        }
+       ],
+       "value": {
+        "number": 10.0,
+        "unit": "V",
+        "status": "given",
+        "source": "ocr",
+        "confidence": 0.85,
+        "unit_inferred": false
+       },
+       "polarity": {
+        "positive_terminal": "V1.a"
+       },
+       "switch_closed": true,
+       "internal_resistance": 1.0,
+       "initial_voltage": 0.0,
+       "initial_current": 0.0,
+       "virtual": false,
+       "confidence": 0.8568097352981567,
+       "disabled": false
+      },
+      {
+       "id": "V2",
+       "type": "dc_source",
+       "label": null,
+       "bbox": [
+        39.857452392578125,
+        63.66828918457031,
+        52.085323333740234,
+        83.94683074951172
+       ],
+       "orientation_deg": 0.0,
+       "terminals": [
+        {
+         "id": "V2.a",
+         "xy": [
+          40.0,
+          73.5
+         ],
+         "node": "n1"
+        },
+        {
+         "id": "V2.b",
+         "xy": [
+          52.0,
+          73.5
+         ],
+         "node": "n5"
+        }
+       ],
+       "value": {
+        "number": 10.0,
+        "unit": "V",
+        "status": "given",
+        "source": "ocr",
+        "confidence": 0.85,
+        "unit_inferred": false
+       },
+       "polarity": {
+        "positive_terminal": "V2.a"
+       },
+       "switch_closed": true,
+       "internal_resistance": 1.0,
+       "initial_voltage": 0.0,
+       "initial_current": 0.0,
+       "virtual": false,
+       "confidence": 0.8541950583457947,
+       "disabled": false
+      },
+      {
+       "id": "V3",
+       "type": "dc_source",
+       "label": null,
+       "bbox": [
+        39.91529846191406,
+        105.15361022949219,
+        51.96552276611328,
+        125.70128631591797
+       ],
+       "orientation_deg": 0.0,
+       "terminals": [
+        {
+         "id": "V3.a",
+         "xy": [
+          40.0,
+          115.5
+         ],
+         "node": "n1"
+        },
+        {
+         "id": "V3.b",
+         "xy": [
+          52.0,
+          115.5
+         ],
+         "node": "n5"
+        }
+       ],
+       "value": {
+        "number": 10.0,
+        "unit": "V",
+        "status": "given",
+        "source": "ocr",
+        "confidence": 0.85,
+        "unit_inferred": false
+       },
+       "polarity": {
+        "positive_terminal": "V3.a"
+       },
+       "switch_closed": true,
+       "internal_resistance": 1.0,
+       "initial_voltage": 0.0,
+       "initial_current": 0.0,
+       "virtual": false,
+       "confidence": 0.8749536275863647,
+       "disabled": false
+      },
+      {
+       "id": "R1",
+       "type": "resistor",
+       "label": null,
+       "bbox": [
+        44.825923919677734,
+        144.92498779296875,
+        69.05089569091797,
+        157.06394958496094
+       ],
+       "orientation_deg": 0.0,
+       "terminals": [
+        {
+         "id": "R1.a",
+         "xy": [
+          44.825923919677734,
+          149.99446868896484
+         ],
+         "node": "n1"
+        },
+        {
+         "id": "R1.b",
+         "xy": [
+          67.82592391967773,
+          149.99446868896484
+         ],
+         "node": "n5"
+        }
+       ],
+       "value": {
+        "number": 10.0,
+        "unit": "ohm",
+        "status": "given",
+        "source": "ocr",
+        "confidence": 0.85,
+        "unit_inferred": false
+       },
+       "polarity": null,
+       "switch_closed": true,
+       "internal_resistance": null,
+       "initial_voltage": 0.0,
+       "initial_current": 0.0,
+       "virtual": false,
+       "confidence": 0.9249557852745056,
+       "disabled": false
+      },
+      {
+       "id": "R2",
+       "type": "resistor",
+       "label": null,
+       "bbox": [
+        44.20199966430664,
+        169.17015075683594,
+        69.29743194580078,
+        181.53041076660156
+       ],
+       "orientation_deg": 0.0,
+       "terminals": [
+        {
+         "id": "R2.a",
+         "xy": [
+          44.20199966430664,
+          175.35028076171875
+         ],
+         "node": "n1"
+        },
+        {
+         "id": "R2.b",
+         "xy": [
+          69.29743194580078,
+          175.35028076171875
+         ],
+         "node": "n5"
+        }
+       ],
+       "value": {
+        "number": 10.0,
+        "unit": "ohm",
+        "status": "assumed",
+        "source": "prior",
+        "confidence": 0.0,
+        "unit_inferred": false
+       },
+       "polarity": null,
+       "switch_closed": true,
+       "internal_resistance": null,
+       "initial_voltage": 0.0,
+       "initial_current": 0.0,
+       "virtual": false,
+       "confidence": 0.9256274700164795,
+       "disabled": false
+      },
+      {
+       "id": "R3",
+       "type": "resistor",
+       "label": null,
+       "bbox": [
+        44.75590515136719,
+        192.01161193847656,
+        68.47867584228516,
+        204.2290496826172
+       ],
+       "orientation_deg": 0.0,
+       "terminals": [
+        {
+         "id": "R3.a",
+         "xy": [
+          47.75590515136719,
+          198.12033081054688
+         ],
+         "node": "n1"
+        },
+        {
+         "id": "R3.b",
+         "xy": [
+          68.47867584228516,
+          198.12033081054688
+         ],
+         "node": "n5"
+        }
+       ],
+       "value": {
+        "number": 10.0,
+        "unit": "ohm",
+        "status": "assumed",
+        "source": "prior",
+        "confidence": 0.0,
+        "unit_inferred": false
+       },
+       "polarity": null,
+       "switch_closed": true,
+       "internal_resistance": null,
+       "initial_voltage": 0.0,
+       "initial_current": 0.0,
+       "virtual": false,
+       "confidence": 0.9048852920532227,
+       "disabled": false
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n1",
+       "is_ground": false,
+       "label": null
+      },
+      {
+       "id": "n5",
+       "is_ground": false,
+       "label": null
+      }
+     ],
+     "wire_graph": {
+      "points": [
+       {
+        "id": "p1",
+        "xy": [
+         4.0,
+         73.0
+        ],
+        "kind": "junction",
+        "node": "n1"
+       },
+       {
+        "id": "p2",
+        "xy": [
+         5.0,
+         115.0
+        ],
+        "kind": "junction",
+        "node": "n1"
+       },
+       {
+        "id": "p3",
+        "xy": [
+         33.0,
+         175.0
+        ],
+        "kind": "junction",
+        "node": "n1"
+       },
+       {
+        "id": "p4",
+        "xy": [
+         35.0,
+         173.0
+        ],
+        "kind": "junction",
+        "node": "n1"
+       },
+       {
+        "id": "p5",
+        "xy": [
+         38.0,
+         29.0
+        ],
+        "kind": "bend",
+        "node": "n1"
+       },
+       {
+        "id": "p6",
+        "xy": [
+         38.0,
+         73.0
+        ],
+        "kind": "bend",
+        "node": "n1"
+       },
+       {
+        "id": "p7",
+        "xy": [
+         38.0,
+         115.0
+        ],
+        "kind": "bend",
+        "node": "n1"
+       },
+       {
+        "id": "p8",
+        "xy": [
+         43.0,
+         175.0
+        ],
+        "kind": "bend",
+        "node": "n1"
+       },
+       {
+        "id": "p9",
+        "xy": [
+         44.0,
+         150.0
+        ],
+        "kind": "bend",
+        "node": "n1"
+       },
+       {
+        "id": "p10",
+        "xy": [
+         45.0,
+         198.0
+        ],
+        "kind": "bend",
+        "node": "n1"
+       },
+       {
+        "id": "p11",
+        "xy": [
+         47.0,
+         201.0
+        ],
+        "kind": "bend",
+        "node": "n1"
+       },
+       {
+        "id": "V1.a",
+        "xy": [
+         40.0,
+         29.0
+        ],
+        "kind": "terminal",
+        "node": "n1"
+       },
+       {
+        "id": "V2.a",
+        "xy": [
+         40.0,
+         73.5
+        ],
+        "kind": "terminal",
+        "node": "n1"
+       },
+       {
+        "id": "V3.a",
+        "xy": [
+         40.0,
+         115.5
+        ],
+        "kind": "terminal",
+        "node": "n1"
+       },
+       {
+        "id": "R1.a",
+        "xy": [
+         44.825923919677734,
+         149.99446868896484
+        ],
+        "kind": "terminal",
+        "node": "n1"
+       },
+       {
+        "id": "R2.a",
+        "xy": [
+         44.20199966430664,
+         175.35028076171875
+        ],
+        "kind": "terminal",
+        "node": "n1"
+       },
+       {
+        "id": "R3.a",
+        "xy": [
+         47.75590515136719,
+         198.12033081054688
+        ],
+        "kind": "terminal",
+        "node": "n1"
+       },
+       {
+        "id": "p18",
+        "xy": [
+         52.0,
+         115.0
+        ],
+        "kind": "bend",
+        "node": "n5"
+       },
+       {
+        "id": "p19",
+        "xy": [
+         53.0,
+         29.0
+        ],
+        "kind": "bend",
+        "node": "n5"
+       },
+       {
+        "id": "p20",
+        "xy": [
+         53.0,
+         73.0
+        ],
+        "kind": "bend",
+        "node": "n5"
+       },
+       {
+        "id": "p21",
+        "xy": [
+         69.0,
+         198.0
+        ],
+        "kind": "bend",
+        "node": "n5"
+       },
+       {
+        "id": "p22",
+        "xy": [
+         70.0,
+         150.0
+        ],
+        "kind": "bend",
+        "node": "n5"
+       },
+       {
+        "id": "p23",
+        "xy": [
+         70.0,
+         174.0
+        ],
+        "kind": "bend",
+        "node": "n5"
+       },
+       {
+        "id": "p24",
+        "xy": [
+         74.0,
+         174.0
+        ],
+        "kind": "junction",
+        "node": "n5"
+       },
+       {
+        "id": "p25",
+        "xy": [
+         76.0,
+         172.0
+        ],
+        "kind": "junction",
+        "node": "n5"
+       },
+       {
+        "id": "p26",
+        "xy": [
+         109.0,
+         73.0
+        ],
+        "kind": "junction",
+        "node": "n5"
+       },
+       {
+        "id": "p27",
+        "xy": [
+         109.0,
+         115.0
+        ],
+        "kind": "junction",
+        "node": "n5"
+       },
+       {
+        "id": "V1.b",
+        "xy": [
+         52.0,
+         29.0
+        ],
+        "kind": "terminal",
+        "node": "n5"
+       },
+       {
+        "id": "V2.b",
+        "xy": [
+         52.0,
+         73.5
+        ],
+        "kind": "terminal",
+        "node": "n5"
+       },
+       {
+        "id": "V3.b",
+        "xy": [
+         52.0,
+         115.5
+        ],
+        "kind": "terminal",
+        "node": "n5"
+       },
+       {
+        "id": "R1.b",
+        "xy": [
+         67.82592391967773,
+         149.99446868896484
+        ],
+        "kind": "terminal",
+        "node": "n5"
+       },
+       {
+        "id": "R2.b",
+        "xy": [
+         69.29743194580078,
+         175.35028076171875
+        ],
+        "kind": "terminal",
+        "node": "n5"
+       },
+       {
+        "id": "R3.b",
+        "xy": [
+         68.47867584228516,
+         198.12033081054688
+        ],
+        "kind": "terminal",
+        "node": "n5"
+       }
+      ],
+      "segments": [
+       {
+        "id": "w1",
+        "from": "p1",
+        "to": "p5",
+        "polyline": [
+         [
+          4.0,
+          73.0
+         ],
+         [
+          5.0,
+          30.0
+         ],
+         [
+          38.0,
+          29.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w2",
+        "from": "p1",
+        "to": "p2",
+        "polyline": [
+         [
+          4.0,
+          73.0
+         ],
+         [
+          5.0,
+          115.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w3",
+        "from": "p1",
+        "to": "p6",
+        "polyline": [
+         [
+          4.0,
+          73.0
+         ],
+         [
+          38.0,
+          73.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w4",
+        "from": "p2",
+        "to": "p3",
+        "polyline": [
+         [
+          5.0,
+          115.0
+         ],
+         [
+          4.0,
+          172.0
+         ],
+         [
+          6.0,
+          175.0
+         ],
+         [
+          33.0,
+          175.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w5",
+        "from": "p2",
+        "to": "p7",
+        "polyline": [
+         [
+          5.0,
+          115.0
+         ],
+         [
+          38.0,
+          115.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w6",
+        "from": "p3",
+        "to": "p4",
+        "polyline": [
+         [
+          33.0,
+          175.0
+         ],
+         [
+          35.0,
+          173.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w7",
+        "from": "p3",
+        "to": "p8",
+        "polyline": [
+         [
+          33.0,
+          175.0
+         ],
+         [
+          43.0,
+          175.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w8",
+        "from": "p4",
+        "to": "p9",
+        "polyline": [
+         [
+          35.0,
+          173.0
+         ],
+         [
+          35.0,
+          151.0
+         ],
+         [
+          44.0,
+          150.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w9",
+        "from": "p4",
+        "to": "p10",
+        "polyline": [
+         [
+          35.0,
+          173.0
+         ],
+         [
+          35.0,
+          197.0
+         ],
+         [
+          45.0,
+          198.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w10",
+        "from": "p10",
+        "to": "p11",
+        "polyline": [
+         [
+          45.0,
+          198.0
+         ],
+         [
+          47.0,
+          201.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.8
+       },
+       {
+        "id": "w11",
+        "from": "V1.a",
+        "to": "p5",
+        "polyline": [
+         [
+          40.0,
+          29.0
+         ],
+         [
+          38.0,
+          29.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.85
+       },
+       {
+        "id": "w12",
+        "from": "V2.a",
+        "to": "p6",
+        "polyline": [
+         [
+          40.0,
+          73.5
+         ],
+         [
+          38.0,
+          73.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.85
+       },
+       {
+        "id": "w13",
+        "from": "V3.a",
+        "to": "p7",
+        "polyline": [
+         [
+          40.0,
+          115.5
+         ],
+         [
+          38.0,
+          115.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.85
+       },
+       {
+        "id": "w14",
+        "from": "R1.a",
+        "to": "p9",
+        "polyline": [
+         [
+          44.825923919677734,
+          149.99446868896484
+         ],
+         [
+          44.0,
+          150.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.85
+       },
+       {
+        "id": "w15",
+        "from": "R2.a",
+        "to": "p8",
+        "polyline": [
+         [
+          44.20199966430664,
+          175.35028076171875
+         ],
+         [
+          43.0,
+          175.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.85
+       },
+       {
+        "id": "w16",
+        "from": "R3.a",
+        "to": "p10",
+        "polyline": [
+         [
+          47.75590515136719,
+          198.12033081054688
+         ],
+         [
+          45.0,
+          198.0
+         ]
+        ],
+        "node": "n1",
+        "confidence": 0.85
+       },
+       {
+        "id": "w17",
+        "from": "p18",
+        "to": "p27",
+        "polyline": [
+         [
+          52.0,
+          115.0
+         ],
+         [
+          109.0,
+          115.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.8
+       },
+       {
+        "id": "w18",
+        "from": "p19",
+        "to": "p26",
+        "polyline": [
+         [
+          53.0,
+          29.0
+         ],
+         [
+          108.0,
+          29.0
+         ],
+         [
+          109.0,
+          73.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.8
+       },
+       {
+        "id": "w19",
+        "from": "p20",
+        "to": "p26",
+        "polyline": [
+         [
+          53.0,
+          73.0
+         ],
+         [
+          109.0,
+          73.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.8
+       },
+       {
+        "id": "w20",
+        "from": "p21",
+        "to": "p25",
+        "polyline": [
+         [
+          69.0,
+          198.0
+         ],
+         [
+          76.0,
+          197.0
+         ],
+         [
+          76.0,
+          172.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.8
+       },
+       {
+        "id": "w21",
+        "from": "p22",
+        "to": "p25",
+        "polyline": [
+         [
+          70.0,
+          150.0
+         ],
+         [
+          76.0,
+          150.0
+         ],
+         [
+          76.0,
+          172.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.8
+       },
+       {
+        "id": "w22",
+        "from": "p23",
+        "to": "p24",
+        "polyline": [
+         [
+          70.0,
+          174.0
+         ],
+         [
+          74.0,
+          174.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.8
+       },
+       {
+        "id": "w23",
+        "from": "p24",
+        "to": "p25",
+        "polyline": [
+         [
+          74.0,
+          174.0
+         ],
+         [
+          76.0,
+          172.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.8
+       },
+       {
+        "id": "w24",
+        "from": "p24",
+        "to": "p27",
+        "polyline": [
+         [
+          74.0,
+          174.0
+         ],
+         [
+          109.0,
+          174.0
+         ],
+         [
+          109.0,
+          115.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.8
+       },
+       {
+        "id": "w25",
+        "from": "p26",
+        "to": "p27",
+        "polyline": [
+         [
+          109.0,
+          73.0
+         ],
+         [
+          109.0,
+          115.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.8
+       },
+       {
+        "id": "w26",
+        "from": "V1.b",
+        "to": "p19",
+        "polyline": [
+         [
+          52.0,
+          29.0
+         ],
+         [
+          53.0,
+          29.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.85
+       },
+       {
+        "id": "w27",
+        "from": "V2.b",
+        "to": "p20",
+        "polyline": [
+         [
+          52.0,
+          73.5
+         ],
+         [
+          53.0,
+          73.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.85
+       },
+       {
+        "id": "w28",
+        "from": "V3.b",
+        "to": "p18",
+        "polyline": [
+         [
+          52.0,
+          115.5
+         ],
+         [
+          52.0,
+          115.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.85
+       },
+       {
+        "id": "w29",
+        "from": "R1.b",
+        "to": "p22",
+        "polyline": [
+         [
+          67.82592391967773,
+          149.99446868896484
+         ],
+         [
+          70.0,
+          150.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.85
+       },
+       {
+        "id": "w30",
+        "from": "R2.b",
+        "to": "p23",
+        "polyline": [
+         [
+          69.29743194580078,
+          175.35028076171875
+         ],
+         [
+          70.0,
+          174.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.85
+       },
+       {
+        "id": "w31",
+        "from": "R3.b",
+        "to": "p21",
+        "polyline": [
+         [
+          68.47867584228516,
+          198.12033081054688
+         ],
+         [
+          69.0,
+          198.0
+         ]
+        ],
+        "node": "n5",
+        "confidence": 0.85
+       }
+      ]
+     },
+     "constraints": [],
+     "warnings": [
+      {
+       "code": "inferred_junction",
+       "ref": "xy:35,175",
+       "message_key": "warn.inferred_junction"
+      },
+      {
+       "code": "inferred_junction",
+       "ref": "xy:76,174",
+       "message_key": "warn.inferred_junction"
+      },
+      {
+       "code": "polarity_uncertain",
+       "ref": "V1",
+       "message_key": "warn.polarity_uncertain"
+      },
+      {
+       "code": "polarity_uncertain",
+       "ref": "V2",
+       "message_key": "warn.polarity_uncertain"
+      },
+      {
+       "code": "polarity_uncertain",
+       "ref": "V3",
+       "message_key": "warn.polarity_uncertain"
+      },
+      {
+       "code": "dangling_wire",
+       "ref": "p11",
+       "message_key": "warn.dangling_wire"
+      },
+      {
+       "code": "assumed_value",
+       "ref": "R2",
+       "message_key": "warn.assumed_value"
+      },
+      {
+       "code": "assumed_value",
+       "ref": "R3",
+       "message_key": "warn.assumed_value"
+      },
+      {
+       "code": "value_not_found",
+       "ref": "R2",
+       "message_key": "warn.value_not_found"
+      },
+      {
+       "code": "value_not_found",
+       "ref": "R3",
+       "message_key": "warn.value_not_found"
+      }
+     ],
+     "meta": {
+      "resistance_terminals": null,
+      "problem_text": null,
+      "language": "en",
+      "degraded": false,
+      "style": "printed",
+      "region": null,
+      "provenance": "extracted"
+     }
+    },
+    "source_image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHIAAADQCAIAAABUa6LPAAAgAElEQVR4AezBB3SUxR4w7t9s2tBRivDRLAgorgzlOnQkehEkgBQRadI2BSQJ/WKAASbAUgWWEupFOnKR0Ek2AhkgsKIiXHSQphBBkZI+afvufOe85+w57AHvzf2frH75H54Haa3hqdKGtNbwVGlDWmt4qrQhrTU8VdqQ1hqeKm1Iaw1PlTaktYb/RWFh4dmzZ61W67PPPguP8Hg8UsoLFy689NJLLVq0CAoKKioqSk9PLy4uBlO5cuXq16+PEAKAwsLCX375pbi4GCFUtWrVmjVrIoTgv7l8+XJAQEDDhg0RQvAfeTye+/fvFxQUPPPMM5UqVYI/HdJaQ4ldunRp4sSJ586dO3HihNVqhUds3bp1x44dH3300d69e5s3bx4bG1tUVLR27dr4+PisrKw2bdowxt566y2LxQIAOTk5q1atstvttWvXXrVqVYcOHQICAuCPpaenc853795tt9ttNpvFYoE/kJ2dvWrVqvXr19euXbtBgwZSSoRQdHT0Bx98EBISAn8WpLWGksnOzj5+/PiOHTuSk5NTU1OtViuYtNbJycnjx493OBydO3e+du1aVFRUTExMjx493G53fHz8nDlzoqKi5s+fX65cOfD68ccfhw4dumDBgk6dOsF/VFhY+M033xw4cGDFihWLFi2y2WwWiwUe4/F4XC7XpEmTgoKC5s2b17p1awDQWicnJzPGatSosWDBgiZNmiCEwP+Q1hpKzDCMZcuWzZ8/PyUlxWq1gikzM3PIkCGZmZl79+6tXr16Tk7O2LFjf/31171795YvX/7q1auhoaF16tTZvXt3vXr1wKS1/vzzz0+cOLF8+fKgoCAogbS0tJ49e86ZM8dms1ksFnjMlStXhg0bdvv27c8++6xjx44WiwVMhmEkJiZGRUW1atVq7dq1devWBf9DWmsoMcMwHA6H3W53Op1WqxVM58+f79Wr15tvvrl+/frg4ODi4uK5c+cuX748OTm5ZcuWADB+/PiEhISNGzcOGDAATHl5edOmTevates777wDJeNyucLCwuLj4202m8ViAV+GYTgcjk8++eS9997buHEjxhge8eDBg969e58/f37lypVDhgxBCIGfIa01lJhhGA6Hw263O51Oq9UKpi+++GLkyJEjRoxYtGgRQsgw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w2jbtm358uWPHz8OZZyUkhAihKCUgglprcGLc84YU0phjMH/bty4ERQUVK9ePSjjpJSEECEEpRRMSGsNXpxzxphSCmMMT5WYlJIQIoSglIIJaa3Bi3POGFNKYYzhqRKTUhJChBCUUjAhrTV4cc4ZY0opjDE8VWJSSkKIEIJSCiaktQYvzjljTCmFMYanSkxKSQgRQlBKwYS01uDFOWeMKaUwxvBUiUkpCSFCCEopmJDWGrw454wxpRTGGJ4qMSklIUQIQSkFE9JagxfnnDGmlMIYwx8oKChIS0tr1qxZtWrV4BFFRUUul+unn36ilDZq1AghVFRUdPPmzeLiYjCVL1++QYMGCCEAKCwsvHXrVnFxMULomWeeee655xBC8N/88MMPAQEBjRo1QgjBf+TxeO7du5efn//ss89WrlwZ/ExKSQgRQlBKwYS01uDFOWeMKaUwxvAYrfXFixcnT5587ty51NRUq9UKXgUFBVOnTs3Kyuratevq1avHjh373nvv5efnr1+/nnP+8OHDdu3azZw5s3PnzhaLBQBycnLWrFkzZ86cunXrrlixokOHDhaLBf7YrVu3OOe7d++eP3++zWazWCzwBx48eJCQkLBly5Y6derUr1//8uXLhmFERkb279+/YsWK4B9SSkKIEIJSCiaktQYvzjljTCmFMYbH5OTkpKambt++PSkp6cSJE1arFUxFRUULFiw4ePDgrl27GjRo4HQ6586du2LFiqZNm7rd7rlz53LOIyMj58+fX758efC6fPnysGHDFi1a1L59e/iPioqKzp8/f/DgwWXLli1cuNBms1ksFniMx+M5ffr05MmTK1asOGfOnDfeeAMAtNZffvklY6xy5coLFix47bXXEEJQ2qSUhBAhBKUUTEhrDV6cc8aYUgpjDE9iGMayZcvmz5+fkpJitVrB9P333/fp06dbt26LFy8OCAi4c+fO+++/36lTp7lz5wLA9evXO3fuXKtWrT179tSrVw9MHo9n165dp06dWrp0aVBQEJRAWlpaz54958yZY7PZLBYLPOby5csfffTR3bt3t2zZ0q5dO4vFAiaPx7N///7w8HBCyIYNG+rVqwelTUpJCBFCUErBhLTW4MU5Z4wppTDG8CSGYTgcDrvd7nQ6rVYrAGitd+zYERkZuWTJklGjRgFAdnZ2eHi4lPLkyZOVK1cGgIkTJ65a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k5MTHh7+22+/HT9+HPxDSkkIEUJQSsGEtNbgxTlnjCmlMMZQqlJSUj788MO5c+fabDZ4zM8///zuu+86HI633noLANLT04cMGRITE9O7d++9e/euXLly06ZNdevWBdPVq1fPnTtXs2bN5OTk8uXLx8XF5efnf/zxx6+99lr79u2vX7/etWvXGjVqgFdOTk5ERMSdO3dOnDgB/iGlJIQIISilYEJaa/DinDPGlFIYYyhVTqdz4MCBdrt95MiR4Ov+/fuff/45Y+xjU7Vq1TweT3Jy8o4dOzp37pyWljZ48OD27dtbLBYwff3113369AkKCgKA119/fcuWLVlZWW+99Zbb7fZ4PLVr1961a1fdunXBKycnJyIi4vbt26mpqeAfUkpCiBCCUgompLUGL845Y0wphTGGUpWUlDRo0KBFixYNGzYM/pjb7Q4MDARTRkbGtWvXGjduXLFiRYvFAo/xeDxa64CAAPiPcnJyIiMj09PThRDgH1JKQogQglIKJqS1Bi/OOWNMKYUxhlJ19OjRwYMHL1myZOjQofAHfvnll4SEhB49elBKweR2u1evXo0QioyMDAwMhEcYhrFp06bMzMzRo0eXK1cO/lhubm5kZOTNmzdPnjwJ/iGlJIQIISilYEJaa/DinDPGlFIYYyhVhw8fHjJkyPLlywcNGgRPorVetmzZlClT2rVr9+WXXyKEAODSpUvdunUDgMOHD1utVnhEWlra+++/r7VOTEx844034I/l5uZGRUXduHHj9OnT4B9SSkKIEIJSCiaktQYvzjljTCmFMYZSdejQoaFDh65YseLDDz+EJ8nMzBw+fPi+ffvq1avndDobNWqktXY4HFOmTNFaz507d9y4cQghMOXm5o4ZM2bnzp0IoYULF44dOxb+WG5ublRU1LVr186cOQP+IaUkhAghKKVgQlpr8OKcM8aUUhhjKFWHDx8eMmRIQkLC+++/D0/icrnCwsLatWuXkpKyatWqoUOHZmZmDhs27NatWxjjKlWqbN26tVq1amDau3dveHh4XFxcQkJCq1atEhISypcv/9NPP92+fRsek5eXt2DBgqtXr/7yyy/gH1JKQogQglIKJqS1hkdYLBaPxwN+0LBhw2vXrsEfaN68uWEYFy9erFOnTs+ePZcsWVKuXLlnn3324cOHAFClSpWsrCzwatiwYePGjQ8dOgQAjRo1unLlCgD06NHj/PnzWmvw5fF4MjIy3Cbwm4CAAMMwwAtprcFryZIl06dPNwwDTFpr+G+01lACHo/HMIygoKDAwEB4EoRQbGzszJkzJ0yYIIQ4dOjQqlWrdu7ceezYscDAwHffffeNN95Yt26dYRijRo3av3//pk2bevTocfHiRUrpF198UaFChbfffjs6OrpZs2bg68GDBwsWLLh79265cuXApLWGR2it4RFaa/DSWsMjtNbwCK01eCGEzpw506JFCzAhrTV43b17Ny0traCgQHsBgPYCAG0CAP0IANBaA4B+BABorQFAmy5durR169bw8PBu3brBk4SEhLRo0aJSpUpCiB49emzatCk6Orpbt25Lly4NDAyMi4tbv379d999d/HixWHDhvXr18/hcAQHB9+9e7dv377PP/88QujKlSuJiYm1a9cGX7m5uZGRkd98883OnTu11oZheP4bwzA8JWYYhsfjefbZZ3v16lWxYkUwIa01+N/hw4eHDBnicDgGDhwI/9GdO3d69ep17969jIyMNWvWDBgwAACcTufAgQP79u178+bNn376SQhRs2ZNACguLv7HP/6xfv16AIiIiJgzZ05QUBD4ys3NjYqKunHjxunTp+HPgrTW4H9Hjx4dNGjQ0qVLhwwZAv9RYWHhhAkTVq5c+dJLL50+ffq5554DgMLCwg4dOpw7dy4kJCQxMbFr167gtWvXrvDw8MDAwM2bN3fv3h0e83/bg/eQJvs9AODf3zNnrtagIDEMshC6gGESZX8khMNorSUqy6bzMuemwxomiuTSLpaYmpTkBOlm5D9ecuJd5z1N01MYRISKlQ0vpHs2Ezfn8z0wEHx5O2//nD154Hw+S0tLSUlJU1NT/f39wBaCiOB6ra2tUVFRhYWFcXFx8DtPnjy5fPmyVCp9+vQprHv+/LlSqYyKinr48KFAIIB1U1NTZ8+e5fP5ra2tO3fuhL+xWq1JSUlfv37t6+sDthBEBNdra2uTyWT37t1TKBTwOzRNv379+tixY56enrDu58+ftbW1J0+e9PX1hQ0Yhunv7+fz+QEBAfArVqs1KSnp27dvvb29wBaCiOB6HR0dly5dunv3bmJiIrDLarWq1erv37/39PQAWwgigusZjcbIyMjc3Fy1Wg3sslqtKpVqZmamq6sL2EIQEVyvq6vr4sWLN2/eTE5OBnZZrVaVSjU7O9vZ2QlsIYgIrtfd3S2VSrOzs1NSUoBdFotFpVLNz88bjUZgC0FEcL2enh6pVHrt2jWtVgvsslgsiYmJP3786OjoALYQRATX6+vri4iIyMzMTE1NBXZZLJbExMSFhYX29nZgC0FEcL3+/v6IiIj09PS0tDRgl8ViUSqVZrO5ra0N2EIQEVxvYGAgLCzs6tWrGRkZwC6appVKpdVqbWlpAbYQRATXGxwcDAsL02q1mZmZwC6appVK5dLSUnNzM7CFICK43tDQUGhoaEpKSlZWFrCLpumEhITl5eWmpiZgC0FEcL3h4eHQ0NDk5OTr168Du2iaVigUKysrjY2NwBaCiOB6IyMjEolEpVLduHED2EXTtEKhsNlsDQ0NwBaCiOB6o6OjEokkISHh1q1b8DvLy8sxMTH+/v5ZWVmEEHBCxGfPnu3YseP8+fMcDgfWIeLq6iqXyyWEwK+YzWaFQuFwOOrr64EtBBHB9d69eycWi+Pj43Nzc+F3mpubo6OjBQJBV1eXj48POH3+/PnAgQO+vr61tbV+fn6wbnJy8sGDBxKJJDg4GH7FbDbHx8czDGMwGIAtBBHB9d6/fy8Wi+VyeV5eHvwju92u0+mKiop4PN6jR49iY2PBSaPRlJWVubm5SSSSqqoqQggAIGJBQYFOpzty5EhDQ4OXlxf8jdlsjouLA4C6ujpgC0FEcL2xsTGRSBQVFZWfnw//yGQySSSSgwcPGo1GkUhUUlKydevWiYmJ4ODg/fv3h4SE5OTklJeXy+VyQsjCwkJ0dHR3dzcA3LlzR6vVUhQFf7W4uBgXF0dR1KtXr4AtBBHB9T58+CASiY4eParT6TjrKIrirHNzc9u1axePx2tqapLJZHV1dZ2dnZWVle3t7Xv37tXr9RkZGdXV1f7+/lKpdHZ21mAwHDp06M2bN+fOnSsuLq6urp6cnCwrK/Px8SGEUBRFCKEoihBC07RGo+Hz+bW1tcAWgojgeuPj40Kh0GQyeXt7U+sIIdQ6DocjFoszMzNlMtni4mJ1dbXJZBIKhffv3xeLxbGxsfPz8729ve7u7gMDAyEhIUqlMi8vLy0tra+vr7GxcX5+/sKFCx4eHgKBgKwDAIqiHA7H+Pi4UCisqakBthBEBFa0tLSMj4/b7Xabk30Dm802Ojr65cuXsrIyuVyu0+mys7PNZrNcLrdYLMXFxadPny4vL4+MjASn7OzskpKSysrK8PBwtVqdn59PUdQrJ5vNtra25ljHMIzD4SCEaLXasLAwYAtBRNgEZmZmwsPDBwYGPD09q6qqgoKCGIYpLCzMyck5derU3NxcY2Ojt7c3OJlMpoiIiLdv3woEghcvXohEIthkCCLCJsAwzOPHj1NTU/ft2zc8PMzj8QBgaGgoNDR0bm4uPT399u3bXC4XnBiGqaiouHLlyu7du0dGRrZv3w6bDEFE2BxsNpterw8KCgoICACntbW1EydOTE9PV1RUhISEwAarq6t6vf748eOBgYGw+RBEhE3sX05yO4uURQAAAONJREFUuXzLli3wv4MgIvzffxtBRPijGIZZWVnx8PCgKAo2sNlsdrvdzc2Nx+PBf7a2tuZwOBCRoigul0sIgU2AICL8IYg4MTHR3Nzc2dmp1+u9vLzACRE/fvxYU1PD5/Npmj5z5kxgYCBFUfBXdrt9aGhobGyMw+G4u7uvrq5yOJyAgAA/Pz8ulwt/FEFE+EMYhvn06VNpaanBYBgcHNyzZw84TU9Pq9Xq8PBwmUxmNBoLCgpKS0sPHz4MGywtLRUVFRkMBo1GIxQKt23bZjab6+vrX758qdFoYmJi3N3d4c/5N8S0BlAFq0E2AAAAAElFTkSuQmCC",
+    "regions": [],
+    "provenance": "extracted",
+    "diagnostics": {
+     "texts": [
+      {
+       "text": "10V, 1\u03a9",
+       "raw_text": "10V, 1\u03a9",
+       "normalized_text": "10V, 1\u03a9",
+       "bbox": [
+        11.0,
+        3.0,
+        84.0,
+        23.0
+       ],
+       "polygon": [
+        [
+         11.0,
+         3.0
+        ],
+        [
+         84.0,
+         3.0
+        ],
+        [
+         84.0,
+         23.0
+        ],
+        [
+         11.0,
+         23.0
+        ]
+       ],
+       "confidence": 0.94392,
+       "engine": "rapidocr",
+       "source": "ocr",
+       "rotation": 0,
+       "ocr_backend": "hybrid",
+       "orientation_method": "explicit_crop_rotation",
+       "classifier_result": [
+        [
+         "0",
+         0.9999946355819702
+        ]
+       ],
+       "alternatives": [],
+       "provenance": [
+        "rapidocr"
+       ],
+       "ocr_conflict": false,
+       "wire_overlap": false,
+       "id": "t1",
+       "raw": "10V, 1\u03a9",
+       "parsed": {
+        "label": null,
+        "number": 10.0,
+        "unit": "V",
+        "internal": false,
+        "unknown": false,
+        "has_prefix": false,
+        "unit_inferred": false,
+        "confidence": 0.85,
+        "emf_symbol": false,
+        "normalized": "10V, 1\u03a9",
+        "normalizations": [],
+        "source_internal_resistance": 1.0
+       },
+       "assignments": [
+        {
+         "component_id": "V1",
+         "role": "internal",
+         "parsed": {
+          "label": null,
+          "number": 10.0,
+          "unit": "V",
+          "internal": false,
+          "unknown": false,
+          "has_prefix": false,
+          "unit_inferred": false,
+          "confidence": 0.85,
+          "emf_symbol": false,
+          "normalized": "10V, 1\u03a9",
+          "normalizations": [],
+          "source_internal_resistance": 1.0
+         }
+        },
+        {
+         "component_id": "V1",
+         "role": "value",
+         "parsed": {
+          "label": null,
+          "number": 10.0,
+          "unit": "V",
+          "internal": false,
+          "unknown": false,
+          "has_prefix": false,
+          "unit_inferred": false,
+          "confidence": 0.85,
+          "emf_symbol": false,
+          "normalized": "10V, 1\u03a9",
+          "normalizations": [],
+          "source_internal_resistance": 1.0
+         }
+        }
+       ],
+       "outcome": "assigned",
+       "reason": "assigned",
+       "candidates": [
+        {
+         "component_id": "V1",
+         "role": "value",
+         "distance": 6.49,
+         "reason": "eligible",
+         "score": 7.474
+        },
+        {
+         "component_id": "V2",
+         "role": "value",
+         "distance": 50.67,
+         "reason": "closer_to_other_component"
+        },
+        {
+         "component_id": "V3",
+         "role": "value",
+         "distance": 92.15,
+         "reason": "too_far"
+        },
+        {
+         "component_id": "R1",
+         "role": "value",
+         "distance": 131.92,
+         "reason": "not_parseable"
+        },
+        {
+         "component_id": "R2",
+         "role": "value",
+         "distance": 156.17,
+         "reason": "not_parseable"
+        },
+        {
+         "component_id": "R3",
+         "role": "value",
+         "distance": 179.01,
+         "reason": "not_parseable"
+        }
+       ],
+       "assigned_to": "V1",
+       "role": "value",
+       "association": {
+        "component_id": "V1",
+        "role": "value",
+        "parsed": {
+         "label": null,
+         "number": 10.0,
+         "unit": "V",
+         "internal": false,
+         "unknown": false,
+         "has_prefix": false,
+         "unit_inferred": false,
+         "confidence": 0.85,
+         "emf_symbol": false,
+         "normalized": "10V, 1\u03a9",
+         "normalizations": [],
+         "source_internal_resistance": 1.0
+        },
+        "text": "10V, 1\u03a9"
+       }
+      },
+      {
+       "text": "10V, 1\u03a9",
+       "raw_text": "10V, 1\u03a9",
+       "normalized_text": "10V, 1\u03a9",
+       "bbox": [
+        11.0,
+        46.0,
+        84.0,
+        66.0
+       ],
+       "polygon": [
+        [
+         11.0,
+         46.0
+        ],
+        [
+         84.0,
+         46.0
+        ],
+        [
+         84.0,
+         66.0
+        ],
+        [
+         11.0,
+         66.0
+        ]
+       ],
+       "confidence": 0.93609,
+       "engine": "rapidocr",
+       "source": "ocr",
+       "rotation": 0,
+       "ocr_backend": "hybrid",
+       "orientation_method": "explicit_crop_rotation",
+       "classifier_result": [
+        [
+         "0",
+         0.999998927116394
+        ]
+       ],
+       "alternatives": [],
+       "provenance": [
+        "rapidocr"
+       ],
+       "ocr_conflict": false,
+       "wire_overlap": false,
+       "id": "t2",
+       "raw": "10V, 1\u03a9",
+       "parsed": {
+        "label": null,
+        "number": 10.0,
+        "unit": "V",
+        "internal": false,
+        "unknown": false,
+        "has_prefix": false,
+        "unit_inferred": false,
+        "confidence": 0.85,
+        "emf_symbol": false,
+        "normalized": "10V, 1\u03a9",
+        "normalizations": [],
+        "source_internal_resistance": 1.0
+       },
+       "assignments": [
+        {
+         "component_id": "V2",
+         "role": "internal",
+         "parsed": {
+          "label": null,
+          "number": 10.0,
+          "unit": "V",
+          "internal": false,
+          "unknown": false,
+          "has_prefix": false,
+          "unit_inferred": false,
+          "confidence": 0.85,
+          "emf_symbol": false,
+          "normalized": "10V, 1\u03a9",
+          "normalizations": [],
+          "source_internal_resistance": 1.0
+         }
+        },
+        {
+         "component_id": "V2",
+         "role": "value",
+         "parsed": {
+          "label": null,
+          "number": 10.0,
+          "unit": "V",
+          "internal": false,
+          "unknown": false,
+          "has_prefix": false,
+          "unit_inferred": false,
+          "confidence": 0.85,
+          "emf_symbol": false,
+          "normalized": "10V, 1\u03a9",
+          "normalizations": [],
+          "source_internal_resistance": 1.0
+         }
+        }
+       ],
+       "outcome": "assigned",
+       "reason": "assigned",
+       "candidates": [
+        {
+         "component_id": "V1",
+         "role": "value",
+         "distance": 15.87,
+         "reason": "closer_to_other_component"
+        },
+        {
+         "component_id": "V2",
+         "role": "value",
+         "distance": 7.67,
+         "reason": "eligible",
+         "score": 8.766
+        },
+        {
+         "component_id": "V3",
+         "role": "value",
+         "distance": 49.15,
+         "reason": "closer_to_other_component"
+        },
+        {
+         "component_id": "R1",
+         "role": "value",
+         "distance": 88.92,
+         "reason": "not_parseable"
+        },
+        {
+         "component_id": "R2",
+         "role": "value",
+         "distance": 113.17,
+         "reason": "not_parseable"
+        },
+        {
+         "component_id": "R3",
+         "role": "value",
+         "distance": 136.01,
+         "reason": "not_parseable"
+        }
+       ],
+       "assigned_to": "V2",
+       "role": "value",
+       "association": {
+        "component_id": "V2",
+        "role": "value",
+        "parsed": {
+         "label": null,
+         "number": 10.0,
+         "unit": "V",
+         "internal": false,
+         "unknown": false,
+         "has_prefix": false,
+         "unit_inferred": false,
+         "confidence": 0.85,
+         "emf_symbol": false,
+         "normalized": "10V, 1\u03a9",
+         "normalizations": [],
+         "source_internal_resistance": 1.0
+        },
+        "text": "10V, 1\u03a9"
+       }
+      },
+      {
+       "text": "10V,1\u03a9",
+       "raw_text": "10V,1\u03a9",
+       "normalized_text": "10V,1\u03a9",
+       "bbox": [
+        11.0,
+        86.0,
+        84.0,
+        107.0
+       ],
+       "polygon": [
+        [
+         11.0,
+         86.0
+        ],
+        [
+         84.0,
+         87.0
+        ],
+        [
+         84.0,
+         107.0
+        ],
+        [
+         11.0,
+         107.0
+        ]
+       ],
+       "confidence": 0.98973,
+       "engine": "rapidocr",
+       "source": "ocr",
+       "rotation": 0,
+       "ocr_backend": "hybrid",
+       "orientation_method": "explicit_crop_rotation",
+       "classifier_result": [
+        [
+         "0",
+         0.9999929666519165
+        ]
+       ],
+       "alternatives": [],
+       "provenance": [
+        "rapidocr"
+       ],
+       "ocr_conflict": false,
+       "wire_overlap": false,
+       "id": "t3",
+       "raw": "10V,1\u03a9",
+       "parsed": {
+        "label": null,
+        "number": 10.0,
+        "unit": "V",
+        "internal": false,
+        "unknown": false,
+        "has_prefix": false,
+        "unit_inferred": false,
+        "confidence": 0.85,
+        "emf_symbol": false,
+        "normalized": "10V,1\u03a9",
+        "normalizations": [],
+        "source_internal_resistance": 1.0
+       },
+       "assignments": [
+        {
+         "component_id": "V3",
+         "role": "internal",
+         "parsed": {
+          "label": null,
+          "number": 10.0,
+          "unit": "V",
+          "internal": false,
+          "unknown": false,
+          "has_prefix": false,
+          "unit_inferred": false,
+          "confidence": 0.85,
+          "emf_symbol": false,
+          "normalized": "10V,1\u03a9",
+          "normalizations": [],
+          "source_internal_resistance": 1.0
+         }
+        },
+        {
+         "component_id": "V3",
+         "role": "value",
+         "parsed": {
+          "label": null,
+          "number": 10.0,
+          "unit": "V",
+          "internal": false,
+          "unknown": false,
+          "has_prefix": false,
+          "unit_inferred": false,
+          "confidence": 0.85,
+          "emf_symbol": false,
+          "normalized": "10V,1\u03a9",
+          "normalizations": [],
+          "source_internal_resistance": 1.0
+         }
+        }
+       ],
+       "outcome": "assigned",
+       "reason": "assigned",
+       "candidates": [
+        {
+         "component_id": "V1",
+         "role": "value",
+         "distance": 56.37,
+         "reason": "closer_to_other_component"
+        },
+        {
+         "component_id": "V2",
+         "role": "value",
+         "distance": 12.55,
+         "reason": "eligible",
+         "score": 13.246
+        },
+        {
+         "component_id": "V3",
+         "role": "value",
+         "distance": 8.65,
+         "reason": "eligible",
+         "score": 9.254
+        },
+        {
+         "component_id": "R1",
+         "role": "value",
+         "distance": 48.42,
+         "reason": "not_parseable"
+        },
+        {
+         "component_id": "R2",
+         "role": "value",
+         "distance": 72.67,
+         "reason": "not_parseable"
+        },
+        {
+         "component_id": "R3",
+         "role": "value",
+         "distance": 95.51,
+         "reason": "not_parseable"
+        }
+       ],
+       "assigned_to": "V3",
+       "role": "value",
+       "association": {
+        "component_id": "V3",
+        "role": "value",
+        "parsed": {
+         "label": null,
+         "number": 10.0,
+         "unit": "V",
+         "internal": false,
+         "unknown": false,
+         "has_prefix": false,
+         "unit_inferred": false,
+         "confidence": 0.85,
+         "emf_symbol": false,
+         "normalized": "10V,1\u03a9",
+         "normalizations": [],
+         "source_internal_resistance": 1.0
+        },
+        "text": "10V,1\u03a9"
+       }
+      },
+      {
+       "text": "10\u03a9",
+       "raw_text": "10\u03a9",
+       "normalized_text": "10\u03a9",
+       "bbox": [
+        36.0,
+        130.0,
+        72.0,
+        147.0
+       ],
+       "polygon": [
+        [
+         36.0,
+         130.0
+        ],
+        [
+         72.0,
+         130.0
+        ],
+        [
+         72.0,
+         147.0
+        ],
+        [
+         36.0,
+         147.0
+        ]
+       ],
+       "confidence": 0.99906,
+       "engine": "rapidocr",
+       "source": "ocr",
+       "rotation": 0,
+       "ocr_backend": "hybrid",
+       "orientation_method": "explicit_crop_rotation",
+       "classifier_result": [
+        [
+         "0",
+         0.9975044131278992
+        ]
+       ],
+       "alternatives": [],
+       "provenance": [
+        "rapidocr"
+       ],
+       "ocr_conflict": false,
+       "wire_overlap": false,
+       "id": "t4",
+       "raw": "10\u03a9",
+       "parsed": {
+        "label": null,
+        "number": 10.0,
+        "unit": "ohm",
+        "internal": false,
+        "unknown": false,
+        "has_prefix": false,
+        "unit_inferred": false,
+        "confidence": 0.85,
+        "emf_symbol": false,
+        "normalized": "10\u03a9",
+        "normalizations": []
+       },
+       "assignments": [
+        {
+         "component_id": "R1",
+         "role": "value",
+         "parsed": {
+          "label": null,
+          "number": 10.0,
+          "unit": "ohm",
+          "internal": false,
+          "unknown": false,
+          "has_prefix": false,
+          "unit_inferred": false,
+          "confidence": 0.85,
+          "emf_symbol": false,
+          "normalized": "10\u03a9",
+          "normalizations": []
+         }
+        }
+       ],
+       "outcome": "assigned",
+       "reason": "assigned",
+       "candidates": [
+        {
+         "component_id": "V1",
+         "role": "value",
+         "distance": 98.39,
+         "reason": "too_far"
+        },
+        {
+         "component_id": "V2",
+         "role": "value",
+         "distance": 54.59,
+         "reason": "closer_to_other_component"
+        },
+        {
+         "component_id": "V3",
+         "role": "value",
+         "distance": 12.96,
+         "reason": "closer_to_other_component"
+        },
+        {
+         "component_id": "R1",
+         "role": "value",
+         "distance": 6.42,
+         "reason": "eligible",
+         "score": 7.464
+        },
+        {
+         "component_id": "R2",
+         "role": "value",
+         "distance": 30.67,
+         "reason": "closer_to_other_component"
+        },
+        {
+         "component_id": "R3",
+         "role": "value",
+         "distance": 53.51,
+         "reason": "closer_to_other_component"
+        }
+       ],
+       "assigned_to": "R1",
+       "role": "value",
+       "association": {
+        "component_id": "R1",
+        "role": "value",
+        "parsed": {
+         "label": null,
+         "number": 10.0,
+         "unit": "ohm",
+         "internal": false,
+         "unknown": false,
+         "has_prefix": false,
+         "unit_inferred": false,
+         "confidence": 0.85,
+         "emf_symbol": false,
+         "normalized": "10\u03a9",
+         "normalizations": []
+        },
+        "text": "10\u03a9"
+       }
+      },
+      {
+       "text": "W",
+       "raw_text": "W",
+       "normalized_text": "W",
+       "bbox": [
+        46.0,
+        147.0,
+        67.0,
+        158.0
+       ],
+       "polygon": [
+        [
+         46.0,
+         147.0
+        ],
+        [
+         67.0,
+         147.0
+        ],
+        [
+         67.0,
+         158.0
+        ],
+        [
+         46.0,
+         158.0
+        ]
+       ],
+       "confidence": 0.88311,
+       "engine": "rapidocr",
+       "source": "ocr",
+       "rotation": 180,
+       "ocr_backend": "hybrid",
+       "orientation_method": "explicit_crop_rotation",
+       "classifier_result": [
+        [
+         "0",
+         0.89766526222229
+        ]
+       ],
+       "alternatives": [
+        {
+         "text": "W",
+         "raw_text": "W",
+         "normalized_text": "W",
+         "bbox": [
+          46.0,
+          147.0,
+          67.0,
+          158.0
+         ],
+         "polygon": [
+          [
+           46.0,
+           147.0
+          ],
+          [
+           67.0,
+           147.0
+          ],
+          [
+           67.0,
+           158.0
+          ],
+          [
+           46.0,
+           158.0
+          ]
+         ],
+         "confidence": 0.79674,
+         "engine": "rapidocr",
+         "source": "ocr",
+         "rotation": 0,
+         "ocr_backend": "hybrid",
+         "orientation_method": "explicit_crop_rotation",
+         "classifier_result": [
+          [
+           "0",
+           0.89766526222229
+          ]
+         ],
+         "parsed": null
+        }
+       ],
+       "provenance": [
+        "rapidocr"
+       ],
+       "ocr_conflict": false,
+       "wire_overlap": true,
+       "id": "t5",
+       "raw": "W",
+       "parsed": null,
+       "assignments": [],
+       "outcome": "ignored",
+       "reason": "not_parseable",
+       "candidates": []
+      },
+      {
+       "text": "10\u03a9",
+       "raw_text": "10\u03a9",
+       "normalized_text": "10\u03a9",
+       "bbox": [
+        42.0,
+        157.0,
+        73.0,
+        173.0
+       ],
+       "polygon": [
+        [
+         42.0,
+         157.0
+        ],
+        [
+         73.0,
+         157.0
+        ],
+        [
+         73.0,
+         173.0
+        ],
+        [
+         42.0,
+         173.0
+        ]
+       ],
+       "confidence": 0.99916,
+       "engine": "rapidocr",
+       "source": "ocr",
+       "rotation": 0,
+       "ocr_backend": "hybrid",
+       "orientation_method": "explicit_crop_rotation",
+       "classifier_result": [
+        [
+         "180",
+         0.9453411102294922
+        ]
+       ],
+       "alternatives": [
+        {
+         "text": "100",
+         "raw_text": "100",
+         "normalized_text": "100",
+         "bbox": [
+          42.0,
+          157.0,
+          73.0,
+          173.0
+         ],
+         "polygon": [
+          [
+           42.0,
+           157.0
+          ],
+          [
+           73.0,
+           157.0
+          ],
+          [
+           73.0,
+           173.0
+          ],
+          [
+           42.0,
+           173.0
+          ]
+         ],
+         "confidence": 0.716,
+         "engine": "rapidocr",
+         "source": "ocr",
+         "rotation": 180,
+         "ocr_backend": "hybrid",
+         "orientation_method": "explicit_crop_rotation",
+         "classifier_result": [
+          [
+           "180",
+           0.9453411102294922
+          ]
+         ],
+         "parsed": {
+          "label": null,
+          "number": 100.0,
+          "unit": null,
+          "internal": false,
+          "unknown": false,
+          "has_prefix": false,
+          "unit_inferred": false,
+          "confidence": 0.6,
+          "emf_symbol": false,
+          "normalized": "100",
+          "normalizations": []
+         }
+        }
+       ],
+       "provenance": [
+        "rapidocr"
+       ],
+       "ocr_conflict": true,
+       "wire_overlap": true,
+       "id": "t6",
+       "raw": "10\u03a9",
+       "parsed": {
+        "label": null,
+        "number": 10.0,
+        "unit": "ohm",
+        "internal": false,
+        "unknown": false,
+        "has_prefix": false,
+        "unit_inferred": false,
+        "confidence": 0.85,
+        "emf_symbol": false,
+        "normalized": "10\u03a9",
+        "normalizations": []
+       },
+       "assignments": [],
+       "outcome": "unassigned",
+       "reason": "ocr_conflict",
+       "candidates": [
+        {
+         "component_id": "V1",
+         "role": "value",
+         "distance": 124.99,
+         "reason": "ocr_conflict"
+        },
+        {
+         "component_id": "V2",
+         "role": "value",
+         "distance": 81.23,
+         "reason": "ocr_conflict"
+        },
+        {
+         "component_id": "V3",
+         "role": "value",
+         "distance": 39.69,
+         "reason": "ocr_conflict"
+        },
+        {
+         "component_id": "R1",
+         "role": "value",
+         "distance": 7.94,
+         "reason": "ocr_conflict"
+        },
+        {
+         "component_id": "R2",
+         "role": "value",
+         "distance": 4.17,
+         "reason": "ocr_conflict"
+        },
+        {
+         "component_id": "R3",
+         "role": "value",
+         "distance": 27.01,
+         "reason": "ocr_conflict"
+        }
+       ]
+      }
+     ],
+     "trace": {
+      "alternative_threshold": false,
+      "repair": false,
+      "terminals_snapped": 12,
+      "terminals_floating": 0,
+      "off_axis_snaps": 0,
+      "gaps_bridged": 0,
+      "stroke_width": 1.0,
+      "ghosts": [
+       {
+        "bbox": [
+         38,
+         200,
+         75,
+         213
+        ],
+        "from": [
+         44,
+         206
+        ],
+        "to": [
+         69,
+         207
+        ],
+        "reason": "missing_part"
+       }
+      ]
+     },
+     "ocr_backend": "hybrid",
+     "stages": [
+      {
+       "stage": "rapidocr",
+       "status": "ready",
+       "readings": 8,
+       "seconds": 1.5630000000237487
+      }
+     ],
+     "engine_readings": [
+      {
+       "text": "10V, 1\u03a9",
+       "raw_text": "10V, 1\u03a9",
+       "normalized_text": "10V, 1\u03a9",
+       "bbox": [
+        11.0,
+        3.0,
+        84.0,
+        23.0
+       ],
+       "polygon": [
+        [
+         11.0,
+         3.0
+        ],
+        [
+         84.0,
+         3.0
+        ],
+        [
+         84.0,
+         23.0
+        ],
+        [
+         11.0,
+         23.0
+        ]
+       ],
+       "confidence": 0.94392,
+       "engine": "rapidocr",
+       "source": "ocr",
+       "rotation": 0,
+       "ocr_backend": "hybrid",
+       "orientation_method": "explicit_crop_rotation",
+       "classifier_result": [
+        [
+         "0",
+         0.9999946355819702
+        ]
+       ]
+      },
+      {
+       "text": "10V, 1\u03a9",
+       "raw_text": "10V, 1\u03a9",
+       "normalized_text": "10V, 1\u03a9",
+       "bbox": [
+        11.0,
+        46.0,
+        84.0,
+        66.0
+       ],
+       "polygon": [
+        [
+         11.0,
+         46.0
+        ],
+        [
+         84.0,
+         46.0
+        ],
+        [
+         84.0,
+         66.0
+        ],
+        [
+         11.0,
+         66.0
+        ]
+       ],
+       "confidence": 0.93609,
+       "engine": "rapidocr",
+       "source": "ocr",
+       "rotation": 0,
+       "ocr_backend": "hybrid",
+       "orientation_method": "explicit_crop_rotation",
+       "classifier_result": [
+        [
+         "0",
+         0.999998927116394
+        ]
+       ]
+      },
+      {
+       "text": "10V,1\u03a9",
+       "raw_text": "10V,1\u03a9",
+       "normalized_text": "10V,1\u03a9",
+       "bbox": [
+        11.0,
+        86.0,
+        84.0,
+        107.0
+       ],
+       "polygon": [
+        [
+         11.0,
+         86.0
+        ],
+        [
+         84.0,
+         87.0
+        ],
+        [
+         84.0,
+         107.0
+        ],
+        [
+         11.0,
+         107.0
+        ]
+       ],
+       "confidence": 0.98973,
+       "engine": "rapidocr",
+       "source": "ocr",
+       "rotation": 0,
+       "ocr_backend": "hybrid",
+       "orientation_method": "explicit_crop_rotation",
+       "classifier_result": [
+        [
+         "0",
+         0.9999929666519165
+        ]
+       ]
+      },
+      {
+       "text": "10\u03a9",
+       "raw_text": "10\u03a9",
+       "normalized_text": "10\u03a9",
+       "bbox": [
+        36.0,
+        130.0,
+        72.0,
+        147.0
+       ],
+       "polygon": [
+        [
+         36.0,
+         130.0
+        ],
+        [
+         72.0,
+         130.0
+        ],
+        [
+         72.0,
+         147.0
+        ],
+        [
+         36.0,
+         147.0
+        ]
+       ],
+       "confidence": 0.99906,
+       "engine": "rapidocr",
+       "source": "ocr",
+       "rotation": 0,
+       "ocr_backend": "hybrid",
+       "orientation_method": "explicit_crop_rotation",
+       "classifier_result": [
+        [
+         "0",
+         0.9975044131278992
+        ]
+       ]
+      },
+      {
+       "text": "W",
+       "raw_text": "W",
+       "normalized_text": "W",
+       "bbox": [
+        46.0,
+        147.0,
+        67.0,
+        158.0
+       ],
+       "polygon": [
+        [
+         46.0,
+         147.0
+        ],
+        [
+         67.0,
+         147.0
+        ],
+        [
+         67.0,
+         158.0
+        ],
+        [
+         46.0,
+         158.0
+        ]
+       ],
+       "confidence": 0.79674,
+       "engine": "rapidocr",
+       "source": "ocr",
+       "rotation": 0,
+       "ocr_backend": "hybrid",
+       "orientation_method": "explicit_crop_rotation",
+       "classifier_result": [
+        [
+         "0",
+         0.89766526222229
+        ]
+       ]
+      },
+      {
+       "text": "100",
+       "raw_text": "100",
+       "normalized_text": "100",
+       "bbox": [
+        42.0,
+        157.0,
+        73.0,
+        173.0
+       ],
+       "polygon": [
+        [
+         42.0,
+         157.0
+        ],
+        [
+         73.0,
+         157.0
+        ],
+        [
+         73.0,
+         173.0
+        ],
+        [
+         42.0,
+         173.0
+        ]
+       ],
+       "confidence": 0.716,
+       "engine": "rapidocr",
+       "source": "ocr",
+       "rotation": 180,
+       "ocr_backend": "hybrid",
+       "orientation_method": "explicit_crop_rotation",
+       "classifier_result": [
+        [
+         "180",
+         0.9453411102294922
+        ]
+       ]
+      },
+      {
+       "text": "W",
+       "raw_text": "W",
+       "normalized_text": "W",
+       "bbox": [
+        46.0,
+        147.0,
+        67.0,
+        158.0
+       ],
+       "polygon": [
+        [
+         46.0,
+         147.0
+        ],
+        [
+         67.0,
+         147.0
+        ],
+        [
+         67.0,
+         158.0
+        ],
+        [
+         46.0,
+         158.0
+        ]
+       ],
+       "confidence": 0.88311,
+       "engine": "rapidocr",
+       "source": "ocr",
+       "rotation": 180,
+       "ocr_backend": "hybrid",
+       "orientation_method": "explicit_crop_rotation",
+       "classifier_result": [
+        [
+         "0",
+         0.89766526222229
+        ]
+       ]
+      },
+      {
+       "text": "10\u03a9",
+       "raw_text": "10\u03a9",
+       "normalized_text": "10\u03a9",
+       "bbox": [
+        42.0,
+        157.0,
+        73.0,
+        173.0
+       ],
+       "polygon": [
+        [
+         42.0,
+         157.0
+        ],
+        [
+         73.0,
+         157.0
+        ],
+        [
+         73.0,
+         173.0
+        ],
+        [
+         42.0,
+         173.0
+        ]
+       ],
+       "confidence": 0.99916,
+       "engine": "rapidocr",
+       "source": "ocr",
+       "rotation": 0,
+       "ocr_backend": "hybrid",
+       "orientation_method": "explicit_crop_rotation",
+       "classifier_result": [
+        [
+         "180",
+         0.9453411102294922
+        ]
+       ]
+      }
+     ],
+     "ocr_seconds": 1.8599999999860302,
+     "scale": {
+      "factor": 1.0,
+      "measured_stroke_px": 1.0,
+      "target_stroke_px": 3.0,
+      "original_size": [
+       114,
+       208
+      ],
+      "analysed_size": [
+       114,
+       208
+      ]
+     }
+    },
+    "style_estimate": {
+     "style": "printed",
+     "confidence": 0.55,
+     "method": "untrained_image_statistics",
+     "features": {
+      "stroke_width_cv": 0.07210449129343033,
+      "line_straightness": 0.5499168053244592,
+      "background_texture": 7.6226418413687185
+     },
+     "effective_style": "printed",
+     "override": false
+    },
+    "domain": "circuit"
+   }
+  }
+ ],
+ "total_seconds": 6.267016800004058
+}

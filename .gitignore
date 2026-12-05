@@ -67,3 +67,6 @@ data/datasets/**
 !output/cvat-circuit-textbook-20261203/*.zip
 !output/cvat-2811310-verified-20261204/*.zip
 dist-data/
+
+# Benchmark images are textbook scans supplied by the owner; never committed.
+data/benchmark/images/
