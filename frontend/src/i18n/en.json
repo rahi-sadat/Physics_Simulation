@@ -465,6 +465,7 @@
   "mech.export_project": "Export scene + image JSON",
   "mech.export_png": "Export overlay PNG",
   "mech.synthetic_fixture": "Example",
+  "mech.textbook_example": "Textbook diagram",
   "mech.choose_fixture": "Choose an example",
   "mech.archetype": "Archetype",
   "mech.place_template": "Place authoring template",

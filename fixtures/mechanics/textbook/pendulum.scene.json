@@ -1,0 +1,489 @@
+{
+  "version": 1,
+  "domain": "mechanics",
+  "image": {
+    "path": "pendulum.png",
+    "width": 510,
+    "height": 431
+  },
+  "archetype": "pendulum",
+  "frame": {
+    "gravity": [
+      0.0,
+      1.0
+    ],
+    "px_per_m": {
+      "number": 246.06747324441093,
+      "unit": "px/m",
+      "status": "given",
+      "source": "geometry",
+      "confidence": 1
+    },
+    "paper_color": "#ffffff",
+    "ink_color": "#262626",
+    "stroke_px": 2
+  },
+  "bodies": [
+    {
+      "id": "B1",
+      "type": "bob",
+      "bbox": [
+        355.5,
+        314,
+        379,
+        337.5
+      ],
+      "mask": [
+        [
+          379.1,
+          325.7
+        ],
+        [
+          378.8732663087581,
+          328.00206579979033
+        ],
+        [
+          378.2017784836332,
+          330.21566450190807
+        ],
+        [
+          377.11134142517005,
+          332.2557287496313
+        ],
+        [
+          375.64386001800125,
+          334.0438600180012
+        ],
+        [
+          373.85572874963134,
+          335.51134142517003
+        ],
+        [
+          371.8156645019081,
+          336.60177848363315
+        ],
+        [
+          369.60206579979035,
+          337.2732663087581
+        ],
+        [
+          367.3,
+          337.5
+        ],
+        [
+          364.99793420020967,
+          337.2732663087581
+        ],
+        [
+          362.78433549809193,
+          336.60177848363315
+        ],
+        [
+          360.7442712503687,
+          335.51134142517003
+        ],
+        [
+          358.9561399819988,
+          334.0438600180012
+        ],
+        [
+          357.48865857482997,
+          332.2557287496313
+        ],
+        [
+          356.39822151636685,
+          330.21566450190807
+        ],
+        [
+          355.7267336912419,
+          328.00206579979033
+        ],
+        [
+          355.5,
+          325.7
+        ],
+        [
+          355.7267336912419,
+          323.39793420020965
+        ],
+        [
+          356.39822151636685,
+          321.1843354980919
+        ],
+        [
+          357.48865857482997,
+          319.14427125036866
+        ],
+        [
+          358.9561399819988,
+          317.35613998199875
+        ],
+        [
+          360.7442712503687,
+          315.88865857482995
+        ],
+        [
+          362.78433549809193,
+          314.7982215163668
+        ],
+        [
+          364.99793420020967,
+          314.1267336912419
+        ],
+        [
+          367.3,
+          313.9
+        ],
+        [
+          369.60206579979035,
+          314.1267336912419
+        ],
+        [
+          371.8156645019081,
+          314.7982215163668
+        ],
+        [
+          373.85572874963134,
+          315.88865857482995
+        ],
+        [
+          375.64386001800125,
+          317.35613998199875
+        ],
+        [
+          377.11134142517005,
+          319.14427125036866
+        ],
+        [
+          378.2017784836332,
+          321.1843354980919
+        ],
+        [
+          378.8732663087581,
+          323.39793420020965
+        ]
+      ],
+      "anchor": [
+        367.3,
+        325.7
+      ],
+      "label_ids": [
+        "printed_mass_symbol"
+      ],
+      "mass": {
+        "number": 0.5,
+        "unit": "kg",
+        "status": "assumed",
+        "source": "prior",
+        "confidence": 0
+      },
+      "radius_m": null,
+      "on_surface": null,
+      "initial": {
+        "position": {
+          "x": {
+            "number": 0.4380912218045403,
+            "unit": "m",
+            "status": "given",
+            "source": "geometry",
+            "confidence": 1
+          },
+          "y": {
+            "number": 1.1171732548614852,
+            "unit": "m",
+            "status": "given",
+            "source": "geometry",
+            "confidence": 1
+          }
+        },
+        "velocity": {
+          "x": {
+            "number": 0.0,
+            "unit": "m/s",
+            "status": "given",
+            "source": "user",
+            "confidence": 1.0
+          },
+          "y": {
+            "number": 0.0,
+            "unit": "m/s",
+            "status": "given",
+            "source": "user",
+            "confidence": 1.0
+          }
+        }
+      }
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "S1",
+      "type": "ceiling",
+      "polyline": [
+        [
+          24,
+          50
+        ],
+        [
+          491,
+          50
+        ]
+      ],
+      "angle_deg": null,
+      "length_m": null,
+      "mu_s": {
+        "number": 0.0,
+        "unit": "1",
+        "status": "given",
+        "source": "user",
+        "confidence": 1.0
+      },
+      "mu_k": {
+        "number": 0.0,
+        "unit": "1",
+        "status": "given",
+        "source": "user",
+        "confidence": 1.0
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "L1",
+      "type": "rod",
+      "a": {
+        "ref": "pivot",
+        "point": [
+          259.5,
+          50.8
+        ]
+      },
+      "b": {
+        "ref": "B1",
+        "point": [
+          367.3,
+          325.7
+        ]
+      },
+      "polyline": [
+        [
+          259.5,
+          50.8
+        ],
+        [
+          367.3,
+          325.7
+        ]
+      ],
+      "length_m": {
+        "number": 1.2,
+        "unit": "m",
+        "status": "assumed",
+        "source": "prior",
+        "confidence": 0
+      },
+      "k": null,
+      "rest_length_m": null,
+      "coils": null,
+      "damping": {
+        "number": 0,
+        "unit": "1/s",
+        "status": "assumed",
+        "source": "prior",
+        "confidence": 0
+      }
+    }
+  ],
+  "pulleys": [],
+  "forces": [],
+  "annotations": [
+    {
+      "id": "pivot",
+      "type": "axis",
+      "geometry": {
+        "points": [
+          [
+            259.5,
+            50.8
+          ]
+        ],
+        "bbox": null,
+        "text": null,
+        "radius_px": null,
+        "start_deg": null,
+        "end_deg": null
+      },
+      "text_id": null,
+      "bound_to": null
+    },
+    {
+      "id": "printed_mass_symbol",
+      "type": "label",
+      "geometry": {
+        "points": [],
+        "bbox": [
+          386,
+          303,
+          421,
+          337
+        ],
+        "text": "m",
+        "radius_px": null,
+        "start_deg": null,
+        "end_deg": null
+      },
+      "text_id": null,
+      "bound_to": null
+    },
+    {
+      "id": "printed_length_symbol",
+      "type": "label",
+      "geometry": {
+        "points": [],
+        "bbox": [
+          314,
+          140,
+          340,
+          175
+        ],
+        "text": "L",
+        "radius_px": null,
+        "start_deg": null,
+        "end_deg": null
+      },
+      "text_id": null,
+      "bound_to": null
+    }
+  ],
+  "repairs": [],
+  "constants": {
+    "g": {
+      "number": 9.81,
+      "unit": "m/s^2",
+      "status": "assumed",
+      "source": "prior",
+      "confidence": 0.0
+    }
+  },
+  "params": {
+    "release_angle": {
+      "number": 21.41226106570121,
+      "unit": "deg",
+      "status": "given",
+      "source": "geometry",
+      "confidence": 1
+    },
+    "angular_speed": {
+      "number": 0,
+      "unit": "rad/s",
+      "status": "assumed",
+      "source": "prior",
+      "confidence": 0
+    }
+  },
+  "bindings": [
+    {
+      "id": "angle",
+      "path": "params.release_angle",
+      "class": "initial",
+      "control": {
+        "min": -70.0,
+        "max": 70.0,
+        "step": 1.0,
+        "unit": "deg",
+        "locked": false
+      },
+      "labels": [],
+      "handle": "bob",
+      "drives": [
+        "layout",
+        "solver",
+        "label"
+      ]
+    },
+    {
+      "id": "length",
+      "path": "links.L1.length_m",
+      "class": "initial",
+      "control": {
+        "min": 0.25,
+        "max": 1.5,
+        "step": 0.01,
+        "unit": "m",
+        "locked": false
+      },
+      "labels": [],
+      "handle": null,
+      "drives": [
+        "layout",
+        "solver",
+        "label"
+      ]
+    },
+    {
+      "id": "damping",
+      "path": "links.L1.damping",
+      "class": "physics",
+      "control": {
+        "min": 0.0,
+        "max": 3.0,
+        "step": 0.01,
+        "unit": "1/s",
+        "locked": false
+      },
+      "labels": [],
+      "handle": null,
+      "drives": [
+        "layout",
+        "solver",
+        "label"
+      ]
+    },
+    {
+      "id": "mass_B1",
+      "path": "bodies.B1.mass",
+      "class": "physics",
+      "control": {
+        "min": 0.1,
+        "max": 10.0,
+        "step": 0.1,
+        "unit": "kg",
+        "locked": false
+      },
+      "labels": [],
+      "handle": null,
+      "drives": [
+        "layout",
+        "solver",
+        "label"
+      ]
+    },
+    {
+      "id": "g",
+      "path": "constants.g",
+      "class": "physics",
+      "control": {
+        "min": 0.1,
+        "max": 20.0,
+        "step": 0.01,
+        "unit": "m/s^2",
+        "locked": false
+      },
+      "labels": [],
+      "handle": null,
+      "drives": [
+        "layout",
+        "solver",
+        "label"
+      ]
+    }
+  ],
+  "constraints": [],
+  "warnings": [],
+  "meta": {
+    "language": "en",
+    "style": "printed",
+    "provenance": "authored",
+    "region": null
+  }
+}

@@ -15,8 +15,8 @@ const SAMPLES: { file: string; title: string; domains: string[]; preview?: strin
   { file: "exercise-page.png", title: "Textbook page with three figures", domains: ["circuit", "optics", "mechanics"] },
   { file: "two-page-chapter.pdf", preview: "chapter-preview.png", title: "PDF chapter, two pages", domains: ["optics", "mechanics", "circuit"] },
   { file: "parallel-circuit.png", title: "Parallel resistor network", domains: ["circuit"] },
-  { file: "pulley.png", title: "Two masses over a pulley", domains: ["mechanics"] },
-  { file: "incline.png", title: "Cylinder rolling down an incline", domains: ["mechanics"] },
+  { file: "convex-lens.png", title: "Convex lens: object at the focus", domains: ["optics"] },
+  { file: "block-inclined-plane.png", title: "Block on an inclined plane", domains: ["mechanics"] },
 ];
 
 const LABS = [
@@ -44,8 +44,8 @@ const LABS = [
     href: "/lab.html?domain=mechanics",
     title: "Mechanics",
     fig: "Simple pendulum",
-    text: "Pendulums, inclines, pulleys and springs. Play the motion, scrub through time and read its graphs as it moves.",
-    tags: ["Pendulum", "Incline", "Pulley"],
+    text: "Projectile motion, a block on an inclined plane and a simple pendulum. Play the motion, scrub through time and read its graphs as it moves.",
+    tags: ["Projectile", "Inclined plane", "Pendulum"],
   },
 ] as const;
 

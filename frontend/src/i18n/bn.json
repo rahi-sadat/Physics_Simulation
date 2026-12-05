@@ -465,6 +465,7 @@
   "mech.export_project": "দৃশ্য ও ছবির JSON রপ্তানি",
   "mech.export_png": "ওভারলে PNG রপ্তানি",
   "mech.synthetic_fixture": "কৃত্রিম নমুনা",
+  "mech.textbook_example": "পাঠ্যবইয়ের চিত্র",
   "mech.choose_fixture": "নমুনা বাছুন",
   "mech.archetype": "সমস্যার ধরন",
   "mech.place_template": "সম্পাদনার ছাঁচ বসান",

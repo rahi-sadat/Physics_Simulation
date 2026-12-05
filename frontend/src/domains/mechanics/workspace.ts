@@ -20,7 +20,7 @@ import { MechanicsRenderer, type RenderOptions } from "./renderer";
 import { archetypes } from "./archetypes";
 import { sample } from "./sampling";
 import { parseScene, valueAt } from "./validate";
-import { exampleNames, fixture, fixtureNames } from "./catalog";
+import { exampleNames, example } from "./catalog";
 import {
   stencil,
   emptyScene,
@@ -61,7 +61,7 @@ const numberText = (n: number, places = 2) => {
   const v = n.toFixed(places);
   return banglaDigits ? v.replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]) : v;
 };
-const archetypeIds = Object.keys(archetypes) as ArchetypeId[];
+const archetypeIds = exampleNames;
 type Tool =
   | "select"
   | "rope"
@@ -238,10 +238,10 @@ export class MechanicsWorkspace implements DomainHandle {
     button(correction, "save_correction", () => void this.saveCorrection());
     const fixtures = select(
       top,
-      "synthetic_fixture",
+      "textbook_example",
       ["choose_fixture", ...exampleNames],
       (v) => {
-        if (fixtureNames.includes(v)) void this.loadFixture(v);
+        if (exampleNames.some((name) => name === v)) void this.loadExample(v);
       },
     );
     fixtures.dataset.testid = "mechanics-fixture";
@@ -252,8 +252,7 @@ export class MechanicsWorkspace implements DomainHandle {
       if (!this.engine) return;
       const id = this.archetypeSelect.value as ArchetypeId;
       if (id === "unsupported") return;
-      const name = fixtureNames.find((n) => fixture(n).scene.archetype === id)!;
-      this.edit((s) => Object.assign(s, stencil(fixture(name).scene, s.image)));
+      this.edit((s) => Object.assign(s, stencil(example(id).scene, s.image)));
       this.editing = true;
       this.workspaceMode = "advanced";
       this.refresh();
@@ -520,7 +519,7 @@ export class MechanicsWorkspace implements DomainHandle {
     select(
       this.editor,
       "tool",
-      ["select", "rope", "spring", "incline", "floor", "mask", "repair"],
+      ["select", "rope", "incline", "floor", "mask", "repair"],
       (v) => {
         this.tool = v as Tool;
         this.points = [];
@@ -661,10 +660,10 @@ export class MechanicsWorkspace implements DomainHandle {
     this.translate();
     if (this.engine) void this.prepare();
     // The standalone lab opens on a ready example, like the circuit lab.
-    else if (!new URLSearchParams(location.search).get("embed") && fixtureNames.includes("pendulum")) {
+    else if (!new URLSearchParams(location.search).get("embed")) {
       const picker = this.root.querySelector<HTMLSelectElement>('[data-testid="mechanics-fixture"]');
       if (picker) picker.value = "pendulum";
-      void this.loadFixture("pendulum");
+      void this.loadExample("pendulum");
     }
     this.frame();
     return this;
@@ -812,8 +811,8 @@ export class MechanicsWorkspace implements DomainHandle {
   private import(file: File) {
     return this.session.import(file);
   }
-  private loadFixture(name: string) {
-    return this.session.loadFixture(name);
+  private loadExample(name: string) {
+    return this.session.loadExample(name);
   }
   private install(
     scene: Scene,

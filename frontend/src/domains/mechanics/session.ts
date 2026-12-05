@@ -2,7 +2,7 @@ import { t, language } from "../../shell";
 import type { Scene, BBox } from "./types";
 import type { BindingEngine } from "./bindings";
 import { emptyScene, SceneHistory, type EditState } from "./authoring";
-import { fixture, withoutFixtureCaption } from "./catalog";
+import { example } from "./catalog";
 import { readFile, checkImage, parseProject } from "./project";
 import {
   MechanicsAnalysis,
@@ -437,18 +437,19 @@ export class MechanicsSession {
       if (token === this.generation) this.report(e);
     }
   }
-  async loadFixture(name: string) {
+  async loadExample(name: string) {
     this.clearChoices();
     this.cancel();
     const token = ++this.generation;
     try {
-      const f = fixture(name),
-        res = await fetch(f.url),
-        data = await readFile(
-          new File([await withoutFixtureCaption(await res.blob())], `${name}.png`, { type: "image/png" }),
-        );
+      const f = example(name), res = await fetch(f.url);
+      if (!res.ok) throw new Error(`Could not load textbook example: ${name}`);
+      const data = await readFile(
+        new File([await res.blob()], `${name}.png`, { type: "image/png" }),
+      );
+      await checkImage(data, f.scene.image.width, f.scene.image.height);
       if (token !== this.generation) return;
-      this.view.uploadPanel.reset("sample", name);
+      this.view.uploadPanel.reset("sample", t(`mech.${name}`));
       this.file = undefined;
       this.view.fixtureSelect.value = name;
       void this.view.uploadPanel.source(
