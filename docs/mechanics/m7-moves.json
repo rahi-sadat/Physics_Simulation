@@ -514,7 +514,7 @@
       "from": "backend/app/main.py",
       "to": "backend/app/main.py",
       "source_sha256": "8b4c3335a2b670343a1e97bd3f6f0df0696c180719c07db3df8ced2b2d9bc694",
-      "structure_sha256": "b71785241d522aead6c9ceef38a404d9587baa5fa5be63bc0a6ab74764ed23f9",
+      "structure_sha256": "9c39e0247abe9c27770edc7a7ada09db85f457f79f45557206b6b55759c9218e",
       "resource_roots": {
         "Path(__file__).resolve().parents[2]": "."
       }
@@ -715,7 +715,7 @@
       "from": "frontend/src/main.ts",
       "to": "frontend/src/main.ts",
       "source_sha256": "c0588e888a9b323ad39b850f166b72ec48789ef13144ed0248a97a47a8774810",
-      "structure_sha256": "b3f4152c7faa72c4909f74be05305a152931b66003d53c3c91a101e40160efdc"
+      "structure_sha256": "2758dd570abda61c25556db11b447419d00c8a639bb84e448fa870709172e2d2"
     },
     {
       "from": "frontend/src/shell/domain-switch.ts",
@@ -1267,6 +1267,22 @@
       "previous_structure_sha256": "6a6df8c2a2be72e14170a7e96cad956dacd53825d4baa086821efffe60c40bd8",
       "structure_sha256": "b7a54bc1d0bf17c60083b607149c10e45d0d3d087e873a968df35c23e5444c44",
       "reason": "Open the mechanics lab from ?domain=mechanics. Commit 48bbc6c83a9ab5e3a7c17177b81d07c876affadf."
+    },
+    {
+      "date": "2026-12-05",
+      "path": "backend/app/main.py",
+      "previous_structure_sha256": "b71785241d522aead6c9ceef38a404d9587baa5fa5be63bc0a6ab74764ed23f9",
+      "structure_sha256": "9c39e0247abe9c27770edc7a7ada09db85f457f79f45557206b6b55759c9218e",
+      "commit": "822ff986eb3a02a0ee80cc216de9c2a94f15c95d",
+      "reason": "Register the optional Ask tutor router (backend/tutor) before the static frontend mount. Commit 822ff986eb3a02a0ee80cc216de9c2a94f15c95d."
+    },
+    {
+      "date": "2026-12-05",
+      "path": "frontend/src/main.ts",
+      "previous_structure_sha256": "b3f4152c7faa72c4909f74be05305a152931b66003d53c3c91a101e40160efdc",
+      "structure_sha256": "2758dd570abda61c25556db11b447419d00c8a639bb84e448fa870709172e2d2",
+      "commit": "f65237ddd857906067a54122b9de2a3580849d02",
+      "reason": "Register a read-only circuit getter for the Ask panel (frontend/src/tutor). Commit f65237ddd857906067a54122b9de2a3580849d02."
     }
   ]
 }
