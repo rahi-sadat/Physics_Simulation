@@ -8,6 +8,7 @@ import { mountCircuitExplore } from "./domains/circuit/ui/explore";
 import type { ExploreGraph } from "../public/shared/explore-graph.js";
 import { translateApp } from "./shell/translation";
 import { createAppState } from "./domains/circuit/ui/state";
+import { registerCircuit } from "./tutor/lab-bridge";
 import { readiness } from "./shell/readiness";
 import { organizeWorkspace, activateTab, tidyToolbar } from "./shell/workspace";
 import { flowControls } from "./domains/circuit/ui/flow-controls";
@@ -67,6 +68,16 @@ import shell from "./shell/shell.html?raw";
 import { ImageStore, selfContained, withoutImage } from "./shell/image-store";
 const appState = createAppState();
 let circuitActive = true;
+// The Ask panel (tutor/ask-panel.ts) reads the live circuit through this getter.
+registerCircuit(() => ({
+  active: circuitActive,
+  net: appState.net ?? null,
+  solution: appState.solution ?? null,
+  selected: appState.selected,
+  title: appState.title,
+  mode: appState.mode,
+  time: appState.time,
+}));
 function renderControls() {
   renderParameters(appState);
 }
