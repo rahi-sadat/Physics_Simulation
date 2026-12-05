@@ -48,10 +48,23 @@ def _curve(mask):
     distance = dist[np.clip(heights, 0, h - 1), sample]
     hits = (distance <= tolerance) & (heights >= 0) & (heights < h)
     quality = (hits * (1 - 0.35 * np.minimum(1, distance / tolerance))).mean(axis=1)
-    best = int(quality.argmax())
-    if quality[best] < 0.40 or sum(chunk.any() for chunk in np.array_split(hits[best], 10)) < 7:
+    for best in np.argsort(quality)[::-1]:
+        if quality[best] < 0.40:
+            break
+        fit = _trace_candidate(x, y, models[best], hits[best], quality[best], tolerance, w, h)
+        if fit is not None:
+            return fit
+    return None
+
+
+def _trace_candidate(x, y, coeff, hits, quality, tolerance, w, h):
+    """Reject a straight rail without discarding the other measured arc hypotheses.
+
+    A solid ground line can outscore a dashed trajectory, then collapse to a
+    straight line during refinement. Only this candidate is invalid in that case.
+    """
+    if sum(chunk.any() for chunk in np.array_split(hits, 10)) < 7:
         return None
-    coeff = models[best]
     for _ in range(3):
         residual = abs(y - np.polyval(coeff, x))
         keep = residual < tolerance * 1.8
@@ -87,10 +100,16 @@ def _curve(mask):
         return history
 
     traced = np.array(follow(-1)[:0:-1] + follow(1))
-    if np.ptp(traced[:, 0]) < 0.65 * w:
+    span = np.ptp(traced[:, 0])
+    if span < 0.65 * w:
+        return None
+    # A curved hypothesis can still snap onto a straight floor while tracing.
+    # Require the observed ink itself to bend, not just the proposed quadratic.
+    traced_coeff = np.polyfit(traced[:, 0], traced[:, 1], 2)
+    if traced_coeff[0] * span * span < max(9, 0.09 * h):
         return None
     return (
-        quality[best] * np.ptp(traced[:, 0]) / w,
+        quality * np.ptp(traced[:, 0]) / w,
         coeff,
         traced,
         np.median(abs(y[idx] - np.polyval(coeff, x[idx]))),

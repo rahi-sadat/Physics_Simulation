@@ -4,12 +4,42 @@ import cv2
 import numpy as np
 import pytest
 from types import SimpleNamespace
+from pathlib import Path
 
 from backend.domains.mechanics.flight_path import measure, register_flight
 from backend.domains.mechanics.geometry import fit_line
 from backend.domains.mechanics.outlines import outline
 from backend.domains.mechanics.relationships import pulley_runs
 from backend.page.figures import _page_furniture
+
+
+def test_user_dashed_projectile_is_not_discarded_for_the_solid_ground_line():
+    image = cv2.imread(str(Path(__file__).parent / "assets/user-projectile-dashed.png"))
+    assert image is not None
+    # Native figure crop and model box from the reported upload. Its continuous
+    # floor is stronger evidence for a straight line than the dashed arc is for
+    # any one quadratic hypothesis; rejecting that line must not discard the arc.
+    image = image[207:792, 43:1418]
+    fit = measure(image, [89.14, 127.89, 1257.95, 547.46], [105.5, 543.5])
+    points = np.asarray(fit["points"])
+    assert points[-1, 0] > 1220
+    assert np.interp(704, points[:, 0], points[:, 1]) == pytest.approx(143, abs=10)
+    assert points[-1, 1] == pytest.approx(544, abs=8)
+
+    scene = dict(
+        bodies=[dict(id="B1", type="ball", anchor=[105.5, 543.5],
+                     bbox=[85, 525, 124, 562], mask=[])],
+        forces=[],
+        annotations=[
+            dict(id="trajectory_D4", geometry=dict(points=fit["points"])),
+            dict(id="velocity_D6", geometry=dict(points=[[107, 540], [302, 264]])),
+        ],
+    )
+    register_flight(scene, {"trajectory_D4": fit})
+    track = scene["annotations"][0]
+    assert track["id"].startswith("trajectory_printed_")
+    assert track["geometry"]["points"][0] == [105.5, 543.5]
+    assert track["geometry"]["points"][-1][0] > 1220
 
 
 @pytest.mark.parametrize("colour", [(20, 20, 20), (150, 25, 160)])
