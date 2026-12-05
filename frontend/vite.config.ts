@@ -13,6 +13,12 @@ export default defineConfig({
         lab: resolve(__dirname, "lab.html"),
         phone: resolve(__dirname, "phone.html"),
         lesson: resolve(__dirname, "lesson.html"),
+        // Ask panel for the static optics page, which loads it by this fixed name.
+        "tutor-optics": resolve(__dirname, "src/tutor/optics-entry.ts"),
+      },
+      output: {
+        entryFileNames: (chunk) =>
+          chunk.name === "tutor-optics" ? "assets/tutor-optics.js" : "assets/[name]-[hash].js",
       },
     },
   },
