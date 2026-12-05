@@ -14,6 +14,7 @@ import { mountExploreGraph, type ExploreGraph } from "../../public/shared/explor
 import { parseProject, restoreEngine } from "../domains/mechanics/project";
 import { MechanicsRenderer, type RenderOptions } from "../domains/mechanics/renderer";
 import { sample } from "../domains/mechanics/sampling";
+import { PhysicsInteractionController } from "../domains/mechanics/interaction";
 import { SimulationClock } from "../shared/sim/clock";
 import { drawGraphs } from "../shared/sim/graphs";
 import { solveImaging, traceRefraction, IMAGING } from "../../public/optics/aug/physics.js";
@@ -139,7 +140,7 @@ function mechanicsStage(page: LessonPage, stage: HTMLElement, side: HTMLElement)
     return null;
   }
   const project = p;
-  const engine = restoreEngine({
+  let engine = restoreEngine({
     scene: project.scene,
     overrides: project.parameter_overrides,
     unlocked: project.unlocked_geometry,
@@ -166,8 +167,8 @@ function mechanicsStage(page: LessonPage, stage: HTMLElement, side: HTMLElement)
   const controls = h("div", "controls");
   const table = h("table", "readouts");
   const energy = h("canvas", "mech-graph") as HTMLCanvasElement;
-  energy.width = 640;
-  energy.height = 300;
+  energy.width = 960;
+  energy.height = 240;
   side.append(h("h3", "", "Change the set-up"), controls, h("h3", "", "Readouts"), table, h("h3", "", "Graphs"), energy);
 
   const clock = new SimulationClock(engine.trajectory.duration);
@@ -210,6 +211,9 @@ function mechanicsStage(page: LessonPage, stage: HTMLElement, side: HTMLElement)
           { label: "total energy", unit: "J", values: run.states.map((s) => s.kinetic + s.potential), color: "#6b318c", dash: [2, 3] },
         ],
         time,
+        undefined,
+        "ui-monospace, Consolas, monospace",
+        { live: true, columns: true },
       );
     }
   };
@@ -244,6 +248,79 @@ function mechanicsStage(page: LessonPage, stage: HTMLElement, side: HTMLElement)
   };
   speed.onchange = () => clock.setSpeed(Number(speed.value));
 
+  // Drag the bodies as in the lab: grabbing pauses, release replays from the new state.
+  const native = (ev: PointerEvent): [number, number] => {
+    const r = canvas.getBoundingClientRect(),
+      dpr = renderer?.dpr ?? 1,
+      pad = renderer?.padding ?? { left: 0, top: 0 };
+    return [((ev.clientX - r.left) * canvas.width) / dpr / r.width - pad.left, ((ev.clientY - r.top) * canvas.height) / dpr / r.height - pad.top];
+  };
+  let selected = "";
+  const interaction = new PhysicsInteractionController({
+    canvas,
+    viewport: stage,
+    engine: () => engine,
+    enabled: () => !!renderer && !stopped,
+    point: native,
+    radius: () => (22 * canvas.width) / (renderer?.dpr ?? 1) / (canvas.getBoundingClientRect().width || 1),
+    time: () => clock.displayTime,
+    pause: () => clock.reset(),
+    playing: () => clock.playing,
+    resume: () => {
+      if (!engine.trajectory.supported) return;
+      clock.duration = engine.trajectory.duration;
+      clock.reset();
+      clock.play();
+      kick();
+    },
+    throwOnRelease: () => true,
+    reducedMotion: () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+    selected: () => selected,
+    select: (id) => (selected = id),
+    snapshot: () => ({
+      scene: structuredClone(engine.original),
+      recognition: structuredClone(engine.recognition),
+      overrides: { ...engine.params },
+      unlocked: [...engine.unlocked],
+    }),
+    restore: (state) => {
+      engine = restoreEngine(state);
+      resolved();
+      draw();
+    },
+    preview: () => {
+      if (renderer && engine.trajectory.supported) {
+        const padding = renderer.padding;
+        renderer.fitTrajectory(engine.trajectory, engine.params);
+        renderer.padding = padding;
+      }
+      draw();
+    },
+    commit: () => {
+      clock.duration = engine.trajectory.duration;
+      syncSliders();
+      draw();
+      kick();
+    },
+    error: () => draw(),
+  });
+  canvas.style.touchAction = "none";
+  canvas.addEventListener("pointerdown", (ev) => interaction.down(ev));
+  canvas.addEventListener("pointermove", (ev) => interaction.move(ev));
+  canvas.addEventListener("pointerup", (ev) => interaction.up(ev));
+  canvas.addEventListener("pointercancel", () => interaction.cancel());
+  canvas.addEventListener("lostpointercapture", () => interaction.cancel());
+  const sliderInputs = new Map<string, HTMLInputElement>();
+  const syncSliders = () => {
+    for (const row of engine.rows()) {
+      const input = sliderInputs.get(row.id);
+      if (input && row.value !== null) {
+        input.value = String(row.value);
+        input.dispatchEvent(new Event("show"));
+      }
+    }
+  };
+
   // Sliders for the values students can sensibly vary: physics values, not geometry.
   for (const row of engine.rows()) {
     if (row.locked || row.value === null || !Number.isFinite(row.min) || !Number.isFinite(row.max) || row.max <= row.min) continue;
@@ -253,6 +330,8 @@ function mechanicsStage(page: LessonPage, stage: HTMLElement, side: HTMLElement)
     Object.assign(input, { type: "range", min: String(row.min), max: String(row.max), step: String(row.step || "any"), value: String(row.value) });
     const show = () => (out.value = fmt(Number(input.value), row.unit));
     show();
+    sliderInputs.set(row.id, input);
+    input.addEventListener("show", show);
     input.oninput = () => {
       show();
       const playing = clock.playing;
@@ -450,7 +529,9 @@ function opticsStage(page: LessonPage, stage: HTMLElement, side: HTMLElement): L
       const slope = e.slope || 0;
       line([{ x: 0, y: e.y - slope * e.x }, { x: doc!.W, y: e.y + slope * (doc!.W - e.x) }], "#9aa3ad", lw, [4, 3]);
       // element: a tall stroke with the lens or mirror shape suggested at its ends
-      const half = doc!.H * 0.36;
+      // tall enough that every ray meets the lens or mirror inside its rim
+      let half = doc!.H * 0.36;
+      for (const r of sol?.rays || []) for (const p of r.points) if (Math.abs(p.x - e.x) < 3) half = Math.max(half, Math.abs(p.y - e.y) + lw * 8);
       line([{ x: e.x, y: e.y - half }, { x: e.x, y: e.y + half }], "#3a6ea5", lw * 3);
       ctx.fillStyle = "#102b44";
       ctx.textAlign = "center";
@@ -496,6 +577,51 @@ function opticsStage(page: LessonPage, stage: HTMLElement, side: HTMLElement): L
     }
     draw();
     graph.refresh();
+  }
+  // Drag on the figure as in the lab: the object arrow (its foot moves it, its tip
+  // changes its height) or the lens/mirror itself.
+  if (imaging) {
+    const toDoc = (ev: PointerEvent) => {
+      const r = canvas.getBoundingClientRect();
+      const k = doc.W / (r.width || 1);
+      return { x: (ev.clientX - r.left) * k, y: (ev.clientY - r.top) * k, k };
+    };
+    let grab: "tip" | "object" | "element" | null = null;
+    const pick = (p: { x: number; y: number; k: number }) => {
+      const oa = e.object_arrow;
+      const near = 18 * p.k;
+      const tipY = e.y + oa.height;
+      if (Math.hypot(p.x - oa.x, p.y - tipY) < near) return "tip";
+      if (Math.abs(p.x - oa.x) < near && (p.y - e.y) * (p.y - tipY) <= near * near) return "object";
+      if (Math.abs(p.x - e.x) < near && Math.abs(p.y - e.y) < doc.H * 0.36) return "element";
+      return null;
+    };
+    canvas.style.touchAction = "none";
+    canvas.addEventListener("pointermove", (ev) => {
+      const p = toDoc(ev);
+      if (!grab) {
+        const g = pick(p);
+        canvas.style.cursor = g === "tip" ? "ns-resize" : g ? "ew-resize" : "";
+        return;
+      }
+      if (grab === "tip") {
+        const hgt = p.y - e.y;
+        if (Math.abs(hgt) > 6) e.object_arrow.height = hgt;
+      } else if (grab === "object") {
+        if (Math.abs(p.x - e.x) > 8) e.object_arrow.x = Math.min(doc.W - 4, Math.max(4, p.x));
+      } else {
+        const x = Math.min(doc.W - 4, Math.max(4, p.x));
+        if (Math.abs(x - e.object_arrow.x) > 8) e.x = x;
+      }
+      update();
+    });
+    canvas.addEventListener("pointerdown", (ev) => {
+      grab = pick(toDoc(ev));
+      if (grab) canvas.setPointerCapture(ev.pointerId);
+    });
+    const release = () => (grab = null);
+    canvas.addEventListener("pointerup", release);
+    canvas.addEventListener("pointercancel", release);
   }
   const resize = new ResizeObserver(() => draw());
   resize.observe(canvas);
@@ -611,7 +737,7 @@ function tryThis(page: LessonPage): string[] {
   return [
     "Move a slider and watch the current in each part.",
     "Which component uses the most power? Check the readouts.",
-    "Predict, then test: if one resistance doubles, does the total current halve?",
+    "If one resistance doubles, does the total current halve?",
     "Use the Explore graph to see how one value depends on another.",
   ];
 }
@@ -652,43 +778,10 @@ function pageView(lesson: Lesson, page: LessonPage, index: number) {
     if (!live) staticStage(page, stage, sim, lesson);
   };
 
-  if (page.question?.prompt) {
-    const card = h("section", "predict");
-    card.innerHTML = `<h3>Predict first</h3><p class="prompt">${esc(page.question.prompt)}</p>`;
-    const area = h("textarea") as HTMLTextAreaElement;
-    area.rows = 3;
-    area.placeholder = "Write your prediction and your reason…";
-    const go = h("button", "primary", "Run it and see");
-    const answer = h("div", "answer");
-    answer.hidden = true;
-    if (page.question.answer.trim()) answer.innerHTML = `<h4>Explain</h4>${prose(page.question.answer)}`;
-    const lines = h("div", "answer-lines");
-    card.append(area, go, lines, answer);
-    right.append(card, sim);
-    stage.classList.add("locked");
-    if (page.snapshot) {
-      const teaser = h("img", "teaser") as HTMLImageElement;
-      teaser.src = page.snapshot;
-      teaser.alt = "";
-      stage.append(teaser);
-    }
-    stage.append(h("div", "lock", "Make a prediction to start the simulation"));
-    go.onclick = () => {
-      if (!area.value.trim()) {
-        area.focus();
-        area.placeholder = "A guess is fine: commit to one, then run it.";
-        return;
-      }
-      stage.classList.remove("locked");
-      stage.querySelector(".lock")?.remove();
-      stage.querySelector(".teaser")?.remove();
-      area.readOnly = true;
-      go.remove();
-      answer.hidden = !page.question!.answer.trim();
-      start();
-    };
-  } else right.append(sim);
-  return { el, start, stop: () => live?.stop(), locked: () => !!page.question?.prompt };
+  if (page.question?.prompt)
+    right.append(h("div", "notes", prose(page.question.prompt + (page.question.answer ? "\n\n" + page.question.answer : ""))));
+  right.append(sim);
+  return { el, start, stop: () => live?.stop(), locked: () => false };
 }
 
 // ------------------------------------------------------------------ app

@@ -1,5 +1,5 @@
 // Lesson drawer in the page explorer: every live figure can become a lesson page with
-// the author's notes and an optional predict-first question. Lessons save in this
+// the author's own explanation. Lessons save in this
 // browser, present full screen, download as one offline HTML file or print to PDF.
 import { icon } from "./icons";
 import { toast } from "./toast";
@@ -154,7 +154,7 @@ export class LessonPanel {
     const empty = h(
       "p",
       "lesson-empty",
-      "Every live figure can become a lesson page, frozen exactly as it is now. Add it, then write what students should notice and ask them to predict before they see it move.",
+      "Every live figure can become a lesson page. Add it, write your explanation beside it, then download the lesson as one HTML file and open it in class: the simulations still run there.",
     );
     this.root.append(head, actions, more, empty, this.offerBox, this.list);
   }
@@ -373,46 +373,14 @@ export class LessonPanel {
     const notes = h("textarea", "lesson-notes") as HTMLTextAreaElement;
     notes.rows = 3;
     notes.placeholder =
-      "What should students notice? (**bold** and line breaks work)";
+      "Your explanation for this page: what to point out while it runs (**bold** and line breaks work)";
     notes.value = page.notes;
     notes.oninput = () => {
       page.notes = notes.value;
       this.changed(false);
     };
 
-    const ask = h("label", "lesson-ask");
-    const askBox = h("input") as HTMLInputElement;
-    askBox.type = "checkbox";
-    askBox.checked = !!page.question;
-    ask.append(
-      askBox,
-      document.createTextNode(" Ask for a prediction before it runs"),
-    );
-    const q = h("div", "lesson-question");
-    q.hidden = !page.question;
-    const prompt = h("input") as HTMLInputElement;
-    prompt.placeholder = "e.g. What happens to the current if R₂ doubles?";
-    prompt.value = page.question?.prompt || "";
-    const answer = h("textarea") as HTMLTextAreaElement;
-    answer.rows = 2;
-    answer.placeholder = "Explanation shown after they predict (optional)";
-    answer.value = page.question?.answer || "";
-    const sync = () => {
-      page.question = askBox.checked
-        ? { prompt: prompt.value, answer: answer.value }
-        : null;
-      q.hidden = !askBox.checked;
-      this.changed(false);
-    };
-    askBox.onchange = () => {
-      if (askBox.checked && !prompt.value)
-        prompt.value = defaultPrompt(page.domain);
-      sync();
-      if (askBox.checked) prompt.focus();
-    };
-    prompt.oninput = answer.oninput = sync;
-    q.append(prompt, answer);
-    li.append(top, notes, ask, q);
+    li.append(top, notes);
     return li;
   }
 
@@ -436,7 +404,7 @@ export class LessonPanel {
         new Blob([html], { type: "text/html" }),
       );
       toast(
-        "Downloaded. The file opens in any browser, offline, with the circuits and optics still live.",
+        "Downloaded. The file opens in any browser, offline, with every figure still live.",
       );
     } catch {
       toast(
@@ -495,12 +463,4 @@ export class LessonPanel {
     await this.refreshPicker();
     this.render();
   }
-}
-
-function defaultPrompt(domain: LessonDomain) {
-  return domain === "circuit"
-    ? "Before you change anything: which part carries the most current, and why?"
-    : domain === "optics"
-      ? "Where will the image form if the object moves closer to the lens? Real or virtual?"
-      : "Predict: how will the motion change if the mass doubles?";
 }

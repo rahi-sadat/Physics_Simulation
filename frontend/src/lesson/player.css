@@ -413,3 +413,67 @@ button.primary {
     border-bottom: 1px solid #cfd8dc;
   }
 }
+
+/* ---- notebook look, the same as the app. System fonts only: the exported file must work offline. */
+:root {
+  --paper: #f3efe6;
+  --card: #fbf9f4;
+  --ink: #16140f;
+  --ink-2: #4d4a42;
+  --line: rgb(26 24 20 / 0.22);
+  --teal: #16140f;
+  --orange: #ff4d17;
+  --circuit: #d99100;
+  --optics: #2a5cf0;
+  --mechanics: #e0402a;
+  --serif: "Instrument Serif", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+html,
+body {
+  background:
+    linear-gradient(rgb(26 24 20 / 0.05) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgb(26 24 20 / 0.05) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--paper);
+  font-family: "Manrope", "Segoe UI", system-ui, sans-serif;
+}
+button {
+  border-radius: 999px;
+}
+button.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--card);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+button.primary:hover:not(:disabled) {
+  box-shadow: 3px 3px 0 var(--orange);
+  transform: translate(-1px, -1px);
+}
+.brand b {
+  font: 400 26px/1.1 var(--serif);
+  letter-spacing: -0.01em;
+}
+.brand span,
+.count,
+.eyebrow,
+.foot,
+h3 {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.page-head h2 {
+  font: 400 clamp(32px, 4vw, 52px)/1.05 var(--serif);
+  letter-spacing: -0.02em;
+}
+.eyebrow {
+  color: var(--orange);
+}
+canvas {
+  background: #fff;
+}
+input[type="range"] {
+  accent-color: var(--orange);
+}
