@@ -7,12 +7,25 @@ import {fileURLToPath} from 'node:url';
 import {dirname, join} from 'node:path';
 import {solveImaging, traceRefraction, gaussian, objectForImage, closed, IMAGING, vec} from '../../../public/optics/aug/physics.js';
 import {lensMirrorSteps, refractionSteps} from '../../../public/optics/aug/formulas.js';
+import {heal} from '../../../public/optics/aug/layers.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const folder = join(root, '../public/optics/library');
 let checks = 0;
 const near = (a, b, tol, what) => { checks++; assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b}`); };
 const lineDistance = (p, a, b) => Math.abs(vec.cross(vec.sub(b, a), vec.sub(p, a))) / Math.hypot(b.x - a.x, b.y - a.y);
+
+// Thick textbook rays used to leave white cuts across the lens sprite because
+// the repair searched only six pixels, shorter than the erased band itself.
+const sprite = new Uint8ClampedArray(32 * 40 * 4), cuts = [];
+for (let y = 2; y < 38; y++) for (let x = 12; x <= 20; x++) {
+  if (y >= 12 && y <= 25) { cuts.push([x, y]); continue; }
+  sprite.set([40, 130, 200, 255], (y * 32 + x) * 4);
+}
+cuts.push([2, 18]); // The repair must leave background transparent.
+heal(sprite, 32, 40, cuts, 18);
+assert.equal(sprite[(18 * 32 + 16) * 4 + 3], 255);
+assert.equal(sprite[(18 * 32 + 2) * 4 + 3], 0);
 
 for (const name of readdirSync(folder).filter(n => /^\d.*\.json$/.test(n))) {
   const fig = JSON.parse(readFileSync(join(folder, name), 'utf8'));

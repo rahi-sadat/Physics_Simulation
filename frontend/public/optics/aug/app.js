@@ -80,12 +80,12 @@ function classify(readings, e, origin) {
 function start(img, fig, meta) {
   const W = img.naturalWidth, H = img.naturalHeight;
   const chosen = pickElement(fig.scene?.elements || []);
-  if (!chosen) {
+  if (!chosen || fig.scene?.review_reason) {
     S = null;
     canvas.width = W; canvas.height = H;
     ctx.drawImage(img, 0, 0);
     $('steps').innerHTML = '';
-    hint('No lens, mirror, prism or refracting surface was recognised. Try the classic editor to place one by hand.');
+    hint(fig.scene?.review_reason || 'No lens, mirror, prism or refracting surface was recognised. Try the classic editor to place one by hand.');
     return;
   }
   const e = structuredClone(chosen);

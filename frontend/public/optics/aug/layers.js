@@ -214,7 +214,7 @@ function cutSprite(px, diff, w, h, paper, spec, erase, protectedMask) {
     // a moving label: its whole box leaves the page, faint halo included
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (protectedMask[y * w + x] !== 2) erase[y * w + x] = 1;
   }
-  if (spec.heal) heal(o, cw, ch, cut.map(([x, y]) => [x - x0, y - y0]));
+  if (spec.heal) heal(o, cw, ch, cut.map(([x, y]) => [x - x0, y - y0]), Math.max(6, Math.ceil((spec.rayWidth ?? 3.2) * 2 + 2)));
   ctx.putImageData(out, 0, 0);
   return any ? {canvas, x: x0, y: y0, width: cw, height: ch} : null;
 }
@@ -223,7 +223,7 @@ function cutSprite(px, diff, w, h, paper, spec, erase, protectedMask) {
  * Close the gaps left where printed rays crossed a sprite (e.g. a lens outline):
  * a removed pixel is restored when sprite pixels lie on both sides of it.
  */
-function heal(o, cw, ch, cut) {
+export function heal(o, cw, ch, cut, reach = 6) {
   const alphaAt = (x, y) => (x < 0 || y < 0 || x >= cw || y >= ch ? 0 : o[(y * cw + x) * 4 + 3]);
   const dirs = [[1, 0], [0, 1], [1, 1], [1, -1]];
   for (let pass = 0; pass < 2; pass++) {
@@ -232,7 +232,7 @@ function heal(o, cw, ch, cut) {
       if (alphaAt(x, y)) continue;
       for (const [dx, dy] of dirs) {
         let a = null, b = null;
-        for (let s = 1; s <= 6 && !(a && b); s++) {
+        for (let s = 1; s <= reach && !(a && b); s++) {
           if (!a && alphaAt(x + dx * s, y + dy * s) > 20) a = [x + dx * s, y + dy * s];
           if (!b && alphaAt(x - dx * s, y - dy * s) > 20) b = [x - dx * s, y - dy * s];
         }
