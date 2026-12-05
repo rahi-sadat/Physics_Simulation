@@ -83,6 +83,9 @@ export class WorkspacePanels {
     const time = parentOf('[data-testid="mechanics-time"]');
     time.classList.add("mech-timeline");
     main.append(time);
+    const graphs = root.querySelector<HTMLElement>("#mech-panel-graphs");
+    // In the explorer's slot the graphs move beside the figure, like the worked formula.
+    if (graphs) placeWorkedMath(graphs, main, side);
     placeWorkedMath(q('[data-testid="mechanics-worked"]'), main, side);
 
     // Physical parameters: the one panel that stays open next to the diagram.

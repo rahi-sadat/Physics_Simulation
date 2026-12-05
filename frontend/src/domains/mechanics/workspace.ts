@@ -20,7 +20,7 @@ import { MechanicsRenderer, type RenderOptions } from "./renderer";
 import { archetypes } from "./archetypes";
 import { sample } from "./sampling";
 import { parseScene, valueAt } from "./validate";
-import { fixture, fixtureNames } from "./catalog";
+import { exampleNames, fixture, fixtureNames } from "./catalog";
 import {
   stencil,
   emptyScene,
@@ -152,7 +152,12 @@ export class MechanicsWorkspace implements DomainHandle {
   constructor() {
     this.root.className = "mechanics-workspace";
     this.root.dataset.testid = "mechanics-workspace";
-    el("h1", this.root, "title");
+    const heading = el("h1", this.root, "title");
+    if (!new URLSearchParams(location.search).get("embed")) {
+      heading.className = "lab-title";
+      delete heading.dataset.i18n;
+      heading.innerHTML = "<small>Lab 03</small><span>Mechanics, <em>live.</em></span>";
+    }
     this.provenance = el("p", this.root);
     this.provenance.dataset.testid = "mechanics-provenance";
     const top = el("div", this.root);
@@ -234,7 +239,7 @@ export class MechanicsWorkspace implements DomainHandle {
     const fixtures = select(
       top,
       "synthetic_fixture",
-      ["choose_fixture", ...fixtureNames],
+      ["choose_fixture", ...exampleNames],
       (v) => {
         if (fixtureNames.includes(v)) void this.loadFixture(v);
       },
@@ -486,6 +491,15 @@ export class MechanicsWorkspace implements DomainHandle {
         }
       });
     }
+    // Graphs are always on screen, under the motion, not behind a tab.
+    const graphPanel = this.tabs.get("graphs")!;
+    this.tabs.delete("graphs");
+    this.root.querySelector("#mech-tab-graphs")?.remove();
+    graphPanel.removeAttribute("role");
+    graphPanel.removeAttribute("aria-labelledby");
+    graphPanel.className = "mech-graphs";
+    graphPanel.hidden = false;
+    el("h2", graphPanel, "graphs");
     this.params = el("div", parameters);
     this.params.dataset.testid = "mechanics-parameters";
     this.regime = el("p", parameters);
@@ -526,9 +540,9 @@ export class MechanicsWorkspace implements DomainHandle {
     this.warnings.dataset.testid = "mechanics-warnings";
     this.readouts = el("div", this.tabs.get("readouts")!);
     this.readouts.dataset.testid = "mechanics-readouts";
-    this.graph = el("canvas", this.tabs.get("graphs")!);
-    this.graph.width = 600;
-    this.graph.height = 480;
+    this.graph = el("canvas", graphPanel);
+    this.graph.width = 1200;
+    this.graph.height = 260;
     this.graph.setAttribute("role", "img");
     this.graph.dataset.testid = "mechanics-graphs";
     const chips = el("section", this.editor);
@@ -646,6 +660,12 @@ export class MechanicsWorkspace implements DomainHandle {
     document.addEventListener("workspace:translate", this.translate);
     this.translate();
     if (this.engine) void this.prepare();
+    // The standalone lab opens on a ready example, like the circuit lab.
+    else if (!new URLSearchParams(location.search).get("embed") && fixtureNames.includes("pendulum")) {
+      const picker = this.root.querySelector<HTMLSelectElement>('[data-testid="mechanics-fixture"]');
+      if (picker) picker.value = "pendulum";
+      void this.loadFixture("pendulum");
+    }
     this.frame();
     return this;
   }
@@ -1097,6 +1117,9 @@ export class MechanicsWorkspace implements DomainHandle {
         !!s?.warnings.some((w) => w.code === "tentative_interpretation"),
     );
     if (this.panels) this.refreshAlternatives();
+    // Students only see this line when something stops the simulation.
+    this.readinessNotice.dataset.state =
+      this.engine && !this.analyzing && !this.engine.trajectory.supported ? "blocked" : status;
     this.readinessNotice.textContent = this.engine
       ? t(
           !this.analyzing &&
@@ -1446,29 +1469,43 @@ export class MechanicsWorkspace implements DomainHandle {
     if (run.supported) {
       const state = sample(run, this.clock.displayTime);
       updateReadouts(this.readouts, s, state, numberText);
-      if (!this.tabs.get("graphs")!.hidden)
+      if (this.graph.isConnected)
         drawGraphs(
           this.graph,
           run.times,
+          // A swinging body shows its angle; everything shows its energy. The curves
+          // grow as the motion plays.
           [
+            ...(run.states[0]?.scalars.angle_deg !== undefined
+              ? [
+                  {
+                    label: "angle θ",
+                    unit: "°",
+                    values: run.states.map((s) => s.scalars.angle_deg),
+                    color: "#e0402a",
+                    dash: [],
+                  },
+                ]
+              : []),
             {
               label: t("mech.kinetic"),
               unit: "J",
               values: run.states.map((s) => s.kinetic),
-              color: "#165f9e",
+              color: "#2a5cf0",
               dash: [],
             },
             {
               label: t("mech.potential"),
               unit: "J",
               values: run.states.map((s) => s.potential),
-              color: "#a82e18",
+              color: "#d99100",
               dash: [5, 3],
             },
           ],
           this.clock.displayTime,
           numberText,
-          '"Noto Sans Bengali", sans-serif',
+          '"Geist Mono LP", ui-monospace, monospace',
+          { live: true, columns: true },
         );
     } else this.readouts.textContent = t("mech.unsupported");
     this.root.dataset.ready = "true";

@@ -2,7 +2,7 @@ import { t, language } from "../../shell";
 import type { Scene, BBox } from "./types";
 import type { BindingEngine } from "./bindings";
 import { emptyScene, SceneHistory, type EditState } from "./authoring";
-import { fixture } from "./catalog";
+import { fixture, withoutFixtureCaption } from "./catalog";
 import { readFile, checkImage, parseProject } from "./project";
 import {
   MechanicsAnalysis,
@@ -445,7 +445,7 @@ export class MechanicsSession {
       const f = fixture(name),
         res = await fetch(f.url),
         data = await readFile(
-          new File([await res.blob()], `${name}.png`, { type: "image/png" }),
+          new File([await withoutFixtureCaption(await res.blob())], `${name}.png`, { type: "image/png" }),
         );
       if (token !== this.generation) return;
       this.view.uploadPanel.reset("sample", name);
