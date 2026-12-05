@@ -230,6 +230,8 @@ export class CanvasEditor {
     canvas.addEventListener(
       "wheel",
       (e) => {
+        // A plain wheel scrolls the page; zoom only with Ctrl (or a trackpad pinch).
+        if (!e.ctrlKey && !e.metaKey) return;
         e.preventDefault();
         this.zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, [e.clientX, e.clientY]);
       },
@@ -958,11 +960,10 @@ export class CanvasEditor {
     );
   }
   private setZoom(value: number) {
-    const zoom = Math.max(100, Math.min(500, value));
+    const zoom = Math.max(100, Math.min(250, value));
     this.renderer.zoom = zoom / 100;
     document.getElementById("canvas-shell")!.style.width = zoom + "%";
     const input = document.getElementById("zoom") as HTMLInputElement;
-    input.max = "500";
     input.value = String(zoom);
     this.popover.place();
   }

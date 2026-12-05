@@ -100,7 +100,7 @@ html[data-embed="overlay"][data-slot="open"][data-domain="circuit"] main.layout 
   height: 100vh;
 }
 html[data-embed="overlay"][data-slot="open"][data-domain="circuit"] main.layout > aside.right {
-  display: block !important;
+  display: flex !important;
   overflow: auto;
   height: 100vh;
   padding: 12px !important;
@@ -128,29 +128,16 @@ html[data-embed="focus"] #app > header {
 
 /* ---------------------------------------------------------------- explorer look
    The lab's own tokens mapped onto the page explorer's palette and type. */
-html[data-embed][data-hub-theme="dark"],
-html[data-embed][data-hub-theme="dark"][data-theme] {
-  --bg: #0d0d0f;
-  --paper: #181818;
-  --surface: #1f1f1f;
-  --ink: #f2f2f0;
-  --muted: #b4b4b0;
-  --line: #313131;
-  --accent: #4fd1c1;
-  --danger: #ff8a7a;
-  color-scheme: dark;
-}
-html[data-embed][data-hub-theme="light"],
-html[data-embed][data-hub-theme="light"][data-theme] {
-  --bg: #f7f7f5;
-  --paper: #ffffff;
-  --surface: #efefec;
-  --ink: #121212;
-  --muted: #4a4a47;
-  --line: #dcdcd7;
-  --accent: #0f8a7c;
-  --danger: #c0392b;
-  color-scheme: light;
+html[data-embed][data-hub-theme],
+html[data-embed][data-hub-theme][data-theme] {
+  --bg: var(--lp-bg);
+  --paper: var(--lp-surface);
+  --surface: var(--lp-surface-2);
+  --ink: var(--lp-text);
+  --muted: var(--lp-text-2);
+  --line: var(--lp-line);
+  --accent: var(--lp-accent);
+  --danger: var(--lp-danger);
 }
 html[data-embed] body,
 html[data-embed] .mechanics-workspace {
@@ -218,4 +205,90 @@ html[data-embed][data-domain="mechanics"] [data-testid="mechanics-fixture"] {
 }
 html[data-embed="focus"][data-domain="mechanics"] .mech-viewport {
   max-height: calc(100vh - 200px) !important;
+}
+
+/* ---------------------------------------------------------------- slot and focus: one view
+   The graph first, then the values to change, then the worked formula. No tabs, no
+   power cards, no checklist: a student sees the figure, its graph and its working. */
+html[data-embed] .metrics,
+html[data-embed] .workspace-tabs,
+html[data-embed] #pane-readouts,
+html[data-embed] #pane-explain,
+html[data-embed] #pane-warnings {
+  display: none !important;
+}
+html[data-embed] #pane-explore,
+html[data-embed] #pane-parameters {
+  display: block !important;
+}
+html[data-embed] main.layout > aside.right {
+  display: flex !important;
+  flex-direction: column;
+  gap: 12px;
+}
+html[data-embed="overlay"]:not([data-slot="open"]) main.layout > aside.right {
+  display: none !important;
+}
+html[data-embed] #pane-explore {
+  order: 1;
+}
+html[data-embed] #pane-parameters {
+  order: 2;
+}
+html[data-embed] aside.right > #circuit-worked {
+  order: 3;
+}
+html[data-embed] #pane-explore > .panel {
+  border: 1px solid var(--lp-line-strong);
+  border-top: 3px solid var(--lp-accent);
+}
+html[data-embed] #pane-explore .panel-head,
+html[data-embed] #pane-parameters .panel-head {
+  font: 400 24px/1.1 var(--lp-serif);
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+html[data-embed] .panel-head,
+html[data-embed] .mechanics-workspace {
+  color: var(--lp-text);
+}
+html[data-embed] body,
+html[data-embed] .mechanics-workspace {
+  font-family: var(--lp-font);
+}
+html[data-embed="overlay"][data-slot="open"][data-domain="mechanics"] .mech-side {
+  display: flex !important;
+  flex-direction: column;
+  gap: 12px;
+}
+html[data-embed][data-domain="mechanics"] .mech-side > #mech-panel-graphs {
+  order: -1;
+  border-top: 3px solid var(--lp-accent);
+}
+html[data-embed] .graph-empty {
+  display: none !important;
+}
+
+/* Focus canvas: the figure, its graph, its values and its working. The lab's import
+   strip and analysis summary belong to the lab page, not to a figure on a page. */
+html[data-embed] #app .layout > .left,
+html[data-embed] #app .import-strip,
+html[data-embed] #app .result-summary {
+  display: none !important;
+}
+html[data-embed="focus"] #app main.layout {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px) !important;
+  grid-template-areas: none !important;
+  gap: 16px;
+  padding: 16px !important;
+  max-width: none !important;
+}
+html[data-embed="focus"] #app main.layout > .center {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+}
+html[data-embed="focus"] #app main.layout > aside.right {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  align-self: start;
 }

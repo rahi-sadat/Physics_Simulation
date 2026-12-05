@@ -9,7 +9,7 @@ import type { ExploreGraph } from "../public/shared/explore-graph.js";
 import { translateApp } from "./shell/translation";
 import { createAppState } from "./domains/circuit/ui/state";
 import { readiness } from "./shell/readiness";
-import { organizeWorkspace, activateTab } from "./shell/workspace";
+import { organizeWorkspace, activateTab, tidyToolbar } from "./shell/workspace";
 import { flowControls } from "./domains/circuit/ui/flow-controls";
 import { componentIcon } from "./domains/circuit/ui/icons";
 import { TextInspector } from "./domains/circuit/ui/text-inspector";
@@ -29,6 +29,8 @@ import { createCircuitDomain } from "./domains/circuit/index";
 import { mechanicsDomain } from "./domains/mechanics/index";
 import "./shell/style.css";
 import "./shell/workspace.css";
+import "../public/shared/theme.css";
+import "./shell/lab-theme.css";
 import type { Netlist, Component } from "./domains/circuit/types";
 import {
   solve,
@@ -927,6 +929,7 @@ register(mechanicsDomain);
   },
 };
 mountDomainSwitch(document.querySelector(".topnav")!, root, { t });
+tidyToolbar();
 function upload(file: File) {
   return uploadWorkspace.start(file);
 }
@@ -1073,7 +1076,7 @@ function graph() {
   canvas.width = w * dpr;
   canvas.height = h * dpr;
   ctx.scale(dpr, dpr);
-  ctx.strokeStyle = "#e5e9df";
+  ctx.strokeStyle = "rgba(128,140,180,.25)";
   ctx.lineWidth = 1;
   for (let y = 20; y < 110; y += 30) {
     ctx.beginPath();
@@ -1084,6 +1087,7 @@ function graph() {
   const dynamic = appState.net.components.find(
     (c) => c.type === "capacitor" || c.type === "inductor",
   );
+  canvas.closest(".panel")?.classList.toggle("graph-empty", !dynamic);
   if (!dynamic) {
     $("graph-caption").textContent = t("no_dynamic");
     return;

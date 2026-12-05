@@ -105,6 +105,8 @@ export class UploadWorkspace {
     this.boxes.width = this.boxes.height = 1;
     this.partialImage = false;
   }
+  private card: HTMLElement;
+  private cardHome = document.createComment("upload progress");
   private receipt: HTMLElement;
   private preview: HTMLImageElement;
   private boxes: HTMLCanvasElement;
@@ -125,6 +127,7 @@ export class UploadWorkspace {
   ) {
     const card = node("section", parent);
     card.className = "upload-progress";
+    this.card = card;
     const choose = node("button", card, "upload.choose");
     choose.onclick = () => document.getElementById("upload")!.click();
     this.receipt = node("p", card);
@@ -384,6 +387,15 @@ export class UploadWorkspace {
     const frame = this.preview.parentElement!;
     frame.classList.toggle("loading", busy);
     frame.setAttribute("aria-busy", String(busy));
+    // The lab shows the analysis progress over the page while it runs: the card is lifted
+    // to the body so no panel around it can clip or cover it.
+    document.documentElement.classList.toggle("lab-analyzing", busy);
+    if (busy && document.documentElement.classList.contains("lp-lab") && !this.cardHome.parentNode) {
+      this.card.before(this.cardHome);
+      document.getElementById("app")!.append(this.card);
+    } else if (!busy && this.cardHome.parentNode) {
+      this.cardHome.replaceWith(this.card);
+    }
   }
   private fail(code: string) {
     this.errorCode = [

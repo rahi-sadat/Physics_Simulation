@@ -36,6 +36,12 @@ export function mountDomainSwitch(
     handle = next.mount(container, undefined, ctx);
     container.dataset.domain = active;
   };
+  // /lab.html?domain=mechanics opens the mechanics lab directly (the top bar links here).
+  const wanted = new URLSearchParams(location.search).get("domain");
+  if (wanted && wanted !== active && names().includes(wanted as DomainId)) {
+    selector.value = wanted;
+    selector.onchange(new Event("change"));
+  }
   return {
     getDocument: () => handle.getDocument(),
     unmount() {

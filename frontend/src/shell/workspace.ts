@@ -2,6 +2,9 @@ import { t, format } from "./language";
 import type { Netlist } from "../domains/circuit/types";
 import { friendlyFilename } from "./filenames";
 import { placeWorkedMath } from "../shared/worked-math";
+import { mountTopbar, applyTheme } from "../../public/shared/topbar.js";
+
+const embedded = () => !!new URLSearchParams(location.search).get("embed");
 
 let selectPanel: ((name: string) => void) | undefined;
 export function activateTab(name: string) {
@@ -65,28 +68,15 @@ export function organizeWorkspace() {
   ])
     get(id).dataset.testid = id;
   document.querySelector(".topnav > .muted")?.remove();
-  const theme = make("button", document.querySelector(".topnav")!, "ui.theme");
-  theme.id = "theme";
-  theme.dataset.testid = "theme";
-  const system = matchMedia("(prefers-color-scheme: dark)");
-  const applyTheme = () => {
-    let saved: string | null = null;
-    try {
-      saved = localStorage.getItem("circuit-theme");
-    } catch {}
-    document.documentElement.dataset.theme =
-      saved || (system.matches ? "dark" : "light");
-  };
+  // Light or dark is one choice shared by every page (the top bar's toggle).
   applyTheme();
-  system.addEventListener("change", applyTheme);
-  theme.onclick = () => {
-    const next =
-      document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    try {
-      localStorage.setItem("circuit-theme", next);
-    } catch {}
-    document.documentElement.dataset.theme = next;
-  };
+  if (!embedded()) {
+    const bar = document.createElement("header");
+    document.getElementById("app")!.before(bar);
+    const domain = new URLSearchParams(location.search).get("domain");
+    mountTopbar(bar, domain === "mechanics" ? "mechanics" : "circuit");
+    document.documentElement.classList.add("lp-lab");
+  }
   const stage = center.querySelector<HTMLElement>(".panel")!,
     toolbar = stage.querySelector<HTMLElement>(".toolbar")!,
     area = get("stage-area");
@@ -156,10 +146,7 @@ export function organizeWorkspace() {
   const readoutPane = document.createElement("section");
   readoutPane.className = "readout-sections";
   readoutPane.append(readouts);
-  for (const [id, key, panel] of [
-    ["selected", "selected", selected],
-    ["graph", "history", graph],
-  ] as const) {
+  for (const [id, key, panel] of [["selected", "selected", selected]] as [string, string, HTMLElement][]) {
     const details = make("details", readoutPane);
     details.id = id + "-details";
     details.className = "readout-details";
@@ -189,13 +176,23 @@ export function organizeWorkspace() {
   const exploreHost = make("div", explore);
   exploreHost.id = "explore-graph";
   exploreHost.className = "panel-body";
-  const items: [string, string, HTMLElement][] = [
-    ["parameters", "parameters", parameters],
-    ["explore", "ui.tab_explore", explore],
-    ["readouts", "ui.tab_readouts", readoutPane],
-    ["explain", "ui.explain", explain],
-    ["warnings", "layout.checklist", warnings],
-  ];
+  // Inside the explorer the graphs sit with the figure, never behind a tab.
+  if (embedded()) explore.append(graph);
+  const oneScreen = !embedded();
+  const items: [string, string, HTMLElement][] = oneScreen
+    ? [
+        ["readouts", "ui.tab_readouts", readoutPane],
+        ["explain", "ui.explain", explain],
+        ["warnings", "layout.checklist", warnings],
+      ]
+    : [
+        ["parameters", "parameters", parameters],
+        ["explore", "ui.tab_explore", explore],
+        ["readouts", "ui.tab_readouts", readoutPane],
+        ["explain", "ui.explain", explain],
+        ["warnings", "layout.checklist", warnings],
+      ];
+  const first = items[0][0];
   const panes = new Map<string, HTMLElement>();
   for (const [index, [id, key, panel]] of items.entries()) {
     const b = make("button", nav, key);
@@ -227,6 +224,7 @@ export function organizeWorkspace() {
     };
   }
   selectPanel = (name) => {
+    if (!panes.has(name)) name = first;
     for (const [id, pane] of panes) {
       const active = id === name;
       pane.hidden = !active;
@@ -236,13 +234,11 @@ export function organizeWorkspace() {
     }
     document.dispatchEvent(new Event("workspace:tab"));
   };
-  selectPanel("parameters");
-  document.addEventListener("workspace:loaded", () =>
-    selectPanel?.("parameters"),
-  );
+  selectPanel(first);
+  document.addEventListener("workspace:loaded", () => selectPanel?.(first));
   document.addEventListener("workspace:editing", (event) =>
     selectPanel?.(
-      (event as CustomEvent<boolean>).detail ? "warnings" : "parameters",
+      (event as CustomEvent<boolean>).detail ? "warnings" : first,
     ),
   );
   get("keep-controls").append(document.createElement("br"));
@@ -271,6 +267,12 @@ export function organizeWorkspace() {
   const strip = make("section", left);
   strip.className = "import-strip panel";
   strip.dataset.testid = "import-strip";
+  if (!embedded()) {
+    const title = document.createElement("h1");
+    title.className = "lab-title";
+    title.innerHTML = "<small>Lab 01</small><span>Circuits, <em>live.</em></span>";
+    strip.append(title);
+  }
   const importName = make("strong", strip, "layout.import");
   importName.className = "import-name";
   const count = make("span", strip);
@@ -334,12 +336,64 @@ export function organizeWorkspace() {
     originalImage.removeAttribute("src");
     originalUrl = "";
   });
+  layout.classList.add("import-collapsed");
   document.addEventListener("workspace:example", () =>
-    layout.classList.remove("import-collapsed"),
+    layout.classList.add("import-collapsed"),
   );
+  // The example picker sits in the strip, always one click away.
+  strip.insertBefore(get("demo"), replace);
+  get("demo").classList.add("strip-demo");
+  if (oneScreen) {
+    // One screen: the diagram beside its worked formula; parameters and graphs below.
+    const top = document.createElement("div");
+    top.className = "lab-top";
+    const anchor = worked.previousSibling;
+    center.insertBefore(top, stage);
+    top.append(stage);
+    if (anchor) top.append(anchor);
+    top.append(worked);
+    const bottom = document.createElement("div");
+    bottom.className = "lab-bottom";
+    top.after(bottom);
+    const graphs = document.createElement("section");
+    graphs.className = "panel lab-graphs";
+    graphs.dataset.testid = "lab-graphs";
+    graphs.append(explore, graph);
+    bottom.append(parameters, graphs);
+    right.classList.add("lab-tabs");
+  }
   const importBody = importCard.querySelector<HTMLElement>(".panel-body")!;
   const fields = make("div", importBody);
   fields.className = "import-fields";
   for (const child of [...importBody.children])
     if (child !== get("dropzone") && child !== fields) fields.append(child);
+}
+
+/** The canvas toolbar keeps what a student uses; everything else goes under "More". */
+export function tidyToolbar() {
+  const toolbar = document.querySelector<HTMLElement>(".canvas-toolbar");
+  if (!toolbar || toolbar.querySelector(".tool-more")) return;
+  const keep = [
+    document.getElementById("play"),
+    document.getElementById("restart"),
+    document.getElementById("edit"),
+    document.getElementById("export"),
+    toolbar.querySelector<HTMLElement>(".flow-controls"),
+    document.getElementById("label-mode")?.closest("label") as HTMLElement | null,
+  ].filter((el): el is HTMLElement => !!el);
+  const more = document.createElement("details");
+  more.className = "tool-more";
+  more.dataset.testid = "tool-more";
+  const summary = document.createElement("summary");
+  summary.dataset.i18n = "ui.more";
+  summary.textContent = t("ui.more");
+  const panel = document.createElement("div");
+  panel.className = "tool-more-panel";
+  more.append(summary, panel);
+  for (const child of [...toolbar.children] as HTMLElement[])
+    if (!keep.includes(child)) panel.append(child);
+  toolbar.replaceChildren(...keep, more);
+  document.addEventListener("click", (e) => {
+    if (more.open && !more.contains(e.target as Node)) more.open = false;
+  });
 }

@@ -1,0 +1,660 @@
+/* The circuit and mechanics lab in the shared Living Physics theme, plus the one-screen
+   layout of the standalone lab: diagram beside its worked formula, parameters and graphs
+   below, readouts / explain / checklist as tabs at the bottom. */
+
+:root,
+:root[data-theme] {
+  --bg: var(--lp-bg);
+  --paper: var(--lp-surface);
+  --surface: var(--lp-surface-2);
+  --ink: var(--lp-text);
+  --muted: var(--lp-text-2);
+  --line: var(--lp-line);
+  --accent: var(--lp-accent);
+  --danger: var(--lp-danger);
+  --orange: var(--lp-accent);
+  --radius: 16px;
+  --shadow: none;
+  font-family: var(--lp-font);
+}
+html body {
+  background: var(--lp-paper-grid), var(--lp-bg);
+  background-attachment: fixed;
+  color: var(--lp-text);
+  font-family: var(--lp-font);
+}
+#app button,
+#app select,
+#app input:not([type="range"]):not([type="checkbox"]),
+#app textarea {
+  background: var(--lp-surface-2);
+  color: var(--lp-text);
+  border: 1px solid var(--lp-line);
+  border-radius: 10px;
+  font-family: var(--lp-font);
+}
+#app button:hover:not(:disabled) {
+  border-color: var(--lp-accent);
+  background: var(--lp-surface-3);
+  color: var(--lp-text);
+}
+#app button.primary,
+#app #play {
+  background: var(--lp-btn);
+  border-color: var(--lp-btn);
+  color: var(--lp-btn-ink);
+  font-weight: 700;
+  border-radius: 999px;
+}
+#app #play:hover {
+  background: var(--lp-btn);
+  color: var(--lp-btn-ink);
+  box-shadow: 3px 3px 0 var(--lp-accent);
+  transform: translate(-1px, -1px);
+}
+#app input[type="range"],
+#app input[type="checkbox"] {
+  accent-color: var(--lp-accent);
+}
+#app .panel {
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-line-strong);
+  border-radius: 14px;
+  box-shadow: none;
+}
+/* headings in the notebook's serif, labels in mono */
+#app .panel h2,
+#app .worked-math h2,
+.mechanics-workspace h2 {
+  font-family: var(--lp-serif);
+  font-weight: 400;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+}
+#app .eyebrow,
+#app .stage-top .eyebrow,
+#app .live,
+#app .workspace-tabs button,
+#app .tool-more > summary,
+#app .canvas-toolbar > button,
+#app .canvas-toolbar summary {
+  font-family: var(--lp-mono) !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 11.5px !important;
+}
+#app .stage-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  height: 40px;
+  border-bottom: 1px solid var(--lp-line-strong);
+  background: var(--lp-surface-2);
+  border-radius: 14px 14px 0 0;
+}
+#app .stage-top .stage-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#app .stage-top .stage-title::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--lp-circuit);
+}
+#app .stage-top strong {
+  font: 500 11.5px/1 var(--lp-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+#app .canvas-viewport {
+  background: #fff;
+  border: 1px solid var(--lp-line);
+}
+.lab-title {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0 auto 0 0;
+  font: 400 clamp(34px, 3.4vw, 52px) / 1 var(--lp-serif);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.lab-title em {
+  font-style: italic;
+  color: var(--lp-accent);
+}
+.lab-title small {
+  font: 500 11.5px/1 var(--lp-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lp-accent);
+}
+#app .panel-head {
+  border-color: var(--lp-line);
+}
+#app .eyebrow {
+  color: var(--lp-text-3);
+  letter-spacing: 0.12em;
+}
+#app .banner {
+  background: var(--lp-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--lp-accent) 35%, transparent);
+  color: var(--lp-text);
+  border-radius: 12px;
+}
+#app .worked-math {
+  background: var(--lp-surface);
+  border-color: var(--lp-line);
+  color: var(--lp-text);
+  border-radius: 16px;
+}
+
+/* ---------------------------------------------------------------- standalone lab */
+html.lp-lab #app > header,
+html.lp-lab #app > .intro,
+html.lp-lab #app > footer,
+html.lp-lab #app .metrics,
+html.lp-lab #app .api-state,
+html.lp-lab #app .mobile-zoom-hint {
+  display: none !important;
+}
+html.lp-lab #app .layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 16px;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 16px var(--lp-pad) 40px;
+}
+html.lp-lab #app .layout > .left,
+html.lp-lab #app .layout > .center,
+html.lp-lab #app .layout > .right {
+  grid-column: 1 !important;
+  grid-row: auto !important;
+  width: auto;
+  opacity: 1;
+}
+html.lp-lab #app .import-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 0 4px;
+  background: transparent;
+  border: 0;
+}
+html.lp-lab #app .import-strip .import-name,
+html.lp-lab #app .import-strip > .small {
+  font: 500 11.5px/1 var(--lp-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--lp-text-2);
+  flex: 0 1 auto;
+}
+html.lp-lab #app .import-strip button,
+html.lp-lab #app .import-strip select {
+  min-height: 38px;
+}
+html.lp-lab #app .strip-demo {
+  max-width: 280px;
+}
+html.lp-lab #app .import-collapsed .result-summary {
+  display: none;
+}
+
+.lab-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.lab-top > #circuit-worked {
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 92px);
+  overflow: auto;
+  margin: 0;
+}
+.lab-bottom {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 1.6fr);
+  gap: 16px;
+  align-items: start;
+}
+.lab-graphs {
+  display: grid;
+  gap: 4px;
+  padding: 4px 0;
+}
+.lab-graphs > .panel,
+.lab-graphs > section {
+  border: 0 !important;
+  background: transparent !important;
+}
+.lab-graphs h2 {
+  font-size: 16px;
+  font-weight: 750;
+}
+.lab-graphs .graph {
+  width: 100%;
+}
+html.lp-lab #app .canvas-viewport {
+  max-height: calc(100vh - 250px);
+  border-radius: 12px;
+}
+html.lp-lab #app .right.lab-tabs .workspace-tabs {
+  display: flex;
+  gap: 6px;
+  width: fit-content;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--lp-surface-2);
+  border: 1px solid var(--lp-line);
+}
+html.lp-lab #app .right.lab-tabs .workspace-tabs button {
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  padding: 6px 16px;
+  min-height: 34px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+html.lp-lab #app .right.lab-tabs .workspace-tabs [aria-selected="true"] {
+  background: var(--lp-surface);
+  color: var(--lp-text);
+  box-shadow: inset 0 0 0 1px var(--lp-line-strong);
+}
+
+/* ---------------------------------------------------------------- toolbar */
+#app .canvas-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--lp-line);
+  position: relative;
+}
+#app .canvas-toolbar > button,
+#app .canvas-toolbar > details > summary,
+#app .canvas-toolbar select {
+  min-height: 38px;
+  border-radius: 10px;
+  padding: 6px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+#app .canvas-toolbar > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--lp-text-2);
+}
+#app .tool-more {
+  margin-left: auto;
+  position: relative;
+}
+#app .tool-more > summary {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--lp-line);
+  background: var(--lp-surface-2);
+}
+#app .tool-more > summary::after {
+  content: "⋯";
+  margin-left: 8px;
+}
+#app .tool-more-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  display: grid;
+  gap: 10px;
+  width: 300px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-line-strong);
+  box-shadow: var(--lp-shadow);
+}
+#app .tool-more-panel > * {
+  width: 100%;
+}
+#app .tool-more-panel label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#app .tool-more-panel .source-chip {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+
+@media (max-width: 1100px) {
+  .lab-top,
+  .lab-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-top > #circuit-worked {
+    position: static;
+    max-height: none;
+  }
+}
+
+/* Students see values, not detector evidence. */
+#app .confidence,
+.sim-badge {
+  display: none !important;
+}
+/* The capacitor history only appears when the circuit has something that changes in time. */
+html.lp-lab #app .lab-graphs > .graph-empty {
+  display: none;
+}
+html.lp-lab #app #parameters-panel #controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+/* Mechanics: the parameter badges already say which values are assumed. Recognition
+   details, model status and disclaimers are not for students; only a blocking problem shows. */
+[data-testid="mechanics-recognizer"],
+[data-testid="mechanics-assumptions"],
+[data-testid="mechanics-source-identity"]:not(.demo_fallback),
+[data-testid="mechanics-notice"],
+[data-testid="mechanics-handwriting-notice"],
+[data-testid="mechanics-analysis-status"],
+[data-testid="mechanics-readiness"]:not([data-state="blocked"]):not([data-state="unsupported"]) {
+  display: none !important;
+}
+.mechanics-workspace {
+  font-family: var(--lp-font);
+}
+html.lp-lab .mechanics-workspace {
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 16px var(--lp-pad) 40px;
+}
+.mechanics-workspace .mech-main,
+.mechanics-workspace .mech-side > *,
+.mechanics-workspace section {
+  border-color: var(--lp-line);
+}
+.mechanics-workspace .mech-main,
+.mechanics-workspace .mech-side > section,
+.mechanics-workspace .mech-params {
+  background: var(--lp-surface);
+  border-radius: 16px;
+}
+.mechanics-workspace button,
+.mechanics-workspace select,
+.mechanics-workspace input:not([type="range"]):not([type="checkbox"]) {
+  background: var(--lp-surface-2);
+  color: var(--lp-text);
+  border: 1px solid var(--lp-line);
+  border-radius: 10px;
+}
+.mechanics-workspace button[data-action="play"] {
+  background: var(--lp-grad);
+  color: #fff;
+  border-color: transparent;
+}
+.mechanics-workspace input[type="range"] {
+  accent-color: var(--lp-accent);
+}
+.mechanics-workspace .mech-graphs {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--lp-line);
+  border-radius: 14px;
+  background: var(--lp-bg-2);
+}
+.mechanics-workspace .mech-graphs h2 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+.mechanics-workspace .mech-graphs canvas {
+  display: block;
+  width: min(100%, 640px);
+  height: auto;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 10px;
+}
+
+#app .banner:empty {
+  display: none;
+}
+/* the example picker sits in the header row; no need to say it twice */
+html.lp-lab #app .banner.provenance.example {
+  display: none;
+}
+.mechanics-workspace > h1.lab-title {
+  margin: 8px 0 16px;
+}
+.mechanics-workspace .mech-sourcebar,
+.mechanics-workspace .mech-playback {
+  font-family: var(--lp-font);
+}
+.mechanics-workspace .mech-viewport {
+  background: #fff;
+  border: 1px solid var(--lp-line-strong);
+  border-radius: 12px;
+}
+.mechanics-workspace .mech-main,
+.mechanics-workspace .mech-side > section,
+.mechanics-workspace .mech-params,
+.mechanics-workspace .mech-inspect {
+  border: 1px solid var(--lp-line-strong);
+}
+
+/* No notes about translation drafts or Bangla review: the lab claims nothing about it. */
+[data-i18n="mech.review"] {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------- mechanics: short side panel
+   Outside "Fix interpretation" a student sees the parameters and a few view switches;
+   the analysis record, inspector, exports and settings return while fixing the scene. */
+html.lp-lab .mechanics-workspace[data-editing="false"] :is(
+    [data-testid="mechanics-provenance"],
+    [data-testid="mechanics-validation"],
+    .mech-context,
+    .mech-tabpanel,
+    .mech-evidence,
+    .mech-setup,
+    .mech-filebar,
+    .mech-modebar,
+    .mech-authoring-setup
+  ),
+html.lp-lab .mechanics-workspace label:has(> [data-overlay="marker"]),
+html.lp-lab .mechanics-workspace label:has(> [data-overlay="throw"]) {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------- mechanics: playback like the circuit toolbar */
+.mechanics-workspace .mech-playback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+}
+.mechanics-workspace .mech-playback button,
+.mechanics-workspace .mech-playback select {
+  min-height: 36px;
+  padding: 6px 16px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--lp-line-strong) !important;
+  background: transparent !important;
+  color: var(--lp-text) !important;
+  font: 500 11.5px/1 var(--lp-mono) !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.mechanics-workspace .mech-playback button:hover:not(:disabled) {
+  border-color: var(--lp-text) !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 var(--lp-accent);
+}
+.mechanics-workspace .mech-playback button[data-action="play"],
+.mechanics-workspace[data-playing="true"] .mech-playback button[data-action="pause"] {
+  background: var(--lp-btn) !important;
+  color: var(--lp-btn-ink) !important;
+  border-color: var(--lp-btn) !important;
+}
+.mechanics-workspace[data-playing="true"] .mech-playback button[data-action="play"] {
+  background: transparent !important;
+  color: var(--lp-text) !important;
+  border-color: var(--lp-line-strong) !important;
+}
+.mechanics-workspace .mech-playback button:disabled {
+  opacity: 0.35;
+}
+.mechanics-workspace .mech-playback label {
+  font: 500 11px/1 var(--lp-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lp-text-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------------------------------------------------------------- mechanics: compact live graphs */
+.mechanics-workspace .mech-graphs {
+  margin-top: 10px;
+  padding: 10px 14px 12px;
+  border: 1px solid var(--lp-line-strong);
+  border-top: 3px solid var(--lp-mechanics);
+  border-radius: 14px;
+  background: var(--lp-surface);
+}
+.mechanics-workspace .mech-graphs h2 {
+  font: 500 11px/1 var(--lp-mono) !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lp-text-2);
+  margin: 0 0 6px !important;
+}
+.mechanics-workspace .mech-graphs canvas {
+  display: block;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto;
+  margin: 0;
+  background: transparent !important;
+  color: var(--lp-text);
+}
+
+/* ---------------------------------------------------------------- upload progress
+   While a diagram is analysed the progress card sits over the lab: the page itself,
+   the steps ticking off, the clock and a cancel button. */
+html.lp-lab.lab-analyzing #app .upload-progress {
+  position: fixed;
+  z-index: 90;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  display: grid;
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid var(--lp-line-strong);
+  border-top: 3px solid var(--lp-accent);
+  border-radius: 18px;
+  background: var(--lp-surface);
+  box-shadow: 0 0 0 100vmax rgb(10 12 20 / 0.45), var(--lp-shadow);
+  animation: lp-rise 0.4s var(--lp-ease);
+}
+html.lp-lab.lab-analyzing #app .upload-progress > button:first-child,
+html.lp-lab.lab-analyzing #app .upload-progress > .toggle,
+html.lp-lab.lab-analyzing #app .upload-progress > .result-summary {
+  display: none !important;
+}
+html.lp-lab.lab-analyzing #app .upload-progress img,
+html.lp-lab.lab-analyzing #app .upload-progress canvas {
+  max-height: 34vh;
+  object-fit: contain;
+}
+html.lp-lab.lab-analyzing #app .upload-progress .stepper {
+  display: grid !important;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 500 12px/1.4 var(--lp-mono);
+  letter-spacing: 0.04em;
+}
+html.lp-lab.lab-analyzing #app .upload-progress .stepper li {
+  color: var(--lp-text-3);
+}
+html.lp-lab.lab-analyzing #app .upload-progress .stepper li.current {
+  color: var(--lp-accent);
+}
+html.lp-lab.lab-analyzing #app .upload-progress .stepper li.complete {
+  color: var(--lp-text);
+}
+
+/* Mechanics: the analysis line and its progress bar show while an upload is analysed. */
+.mech-analysis:has(> progress:not([hidden])) > [data-testid="mechanics-analysis-status"] {
+  display: block !important;
+  font: 500 12px/1.4 var(--lp-mono);
+  letter-spacing: 0.04em;
+  color: var(--lp-text);
+}
+.mech-analysis > progress:not([hidden]) {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--lp-accent);
+}
+
+/* Status banners about how the page was read are not for students: the "Assumed" badges
+   on the parameters say it. A short circuit warning (physics) still shows. */
+#app #provenance,
+#app #banner {
+  display: none !important;
+}
+/* the lab title at full size on every lab, whatever the surrounding heading rules say */
+#app h1.lab-title > span,
+.mechanics-workspace > h1.lab-title > span {
+  font: 400 clamp(34px, 3.4vw, 52px)/1 var(--lp-serif) !important;
+  letter-spacing: -0.02em;
+  color: var(--lp-text);
+}
+#app h1.lab-title > span em,
+.mechanics-workspace > h1.lab-title > span em {
+  font: italic 400 1em/1 var(--lp-serif) !important;
+  color: var(--lp-accent);
+}
+html.lp-lab.lab-analyzing #app .upload-progress {
+  background: var(--lp-surface) !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+}
+html.lp-lab.lab-analyzing #app .upload-progress .stepper li {
+  border: 0 !important;
+  background: none !important;
+  padding: 2px 0 !important;
+}
+html.lp-lab.lab-analyzing #app .upload-progress .stepper li::before {
+  content: "○  ";
+}
+html.lp-lab.lab-analyzing #app .upload-progress .stepper li.current::before {
+  content: "◐  ";
+}
+html.lp-lab.lab-analyzing #app .upload-progress .stepper li.complete::before {
+  content: "●  ";
+  color: var(--lp-accent);
+}

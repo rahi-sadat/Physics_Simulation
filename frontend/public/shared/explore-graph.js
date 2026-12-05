@@ -153,6 +153,7 @@ const STYLE = `
 .xg-bar .xg-sp{flex:1}
 .xg-bar button{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:transparent;color:inherit;cursor:pointer}
 .xg-bar button[aria-pressed=true]{background:#db6839;border-color:#db6839;color:#fff}
+.xg-predict{display:none!important}
 .xg-bar button:hover{border-color:currentColor}
 .xg canvas{width:100%;height:220px;display:block;border-radius:12px;background:color-mix(in srgb,currentColor 4%,transparent);touch-action:none;cursor:crosshair}
 .xg canvas:focus-visible{outline:2px solid #318c92;outline-offset:2px}

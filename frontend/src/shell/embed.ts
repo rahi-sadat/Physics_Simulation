@@ -18,8 +18,9 @@ function followHubTheme() {
     hub = undefined;
   }
   const apply = () => {
-    document.documentElement.dataset.hubTheme =
-      hub?.dataset.theme === "light" ? "light" : "dark";
+    const theme = hub?.dataset.theme === "light" ? "light" : "dark";
+    document.documentElement.dataset.hubTheme = theme;
+    document.documentElement.dataset.theme = theme;
   };
   apply();
   if (hub) new MutationObserver(apply).observe(hub, { attributes: true, attributeFilter: ["data-theme"] });
