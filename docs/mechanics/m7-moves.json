@@ -257,7 +257,7 @@
       "from": "frontend/src/ui/canvas-editor.ts",
       "to": "frontend/src/domains/circuit/ui/canvas-editor.ts",
       "source_sha256": "0ef975c8988cd898a823717cc5f39ecda80584ed4cce9b5ba1bcc7b9f867bcad",
-      "structure_sha256": "422fd12d84b3d3f80e3658d634e1b7e530222b1f22f42e220a6fb2adb0ba776c"
+      "structure_sha256": "a8b2d08216e2e5c9da89aa482aea3382a9ae4d3d9e0c86b6e16f9128bacf3a87"
     },
     {
       "from": "frontend/src/ui/dom.ts",
@@ -389,7 +389,7 @@
       "from": "frontend/src/ui/upload.ts",
       "to": "frontend/src/shell/upload.ts",
       "source_sha256": "0519515cbfd53bfc93a132fd2bb1e007f957bb8a171ca4495941ec67c9f6c08d",
-      "structure_sha256": "68da098298713185d850b9821d1a2fd5df7f23b402854131656149b3f40fd0e4"
+      "structure_sha256": "b597a7020f3c35fe33849e122004e3a8bed322ca79c4ece8a42b870f16bc312b"
     },
     {
       "from": "frontend/src/ui/warnings.ts",
@@ -401,7 +401,7 @@
       "from": "frontend/src/ui/workspace.ts",
       "to": "frontend/src/shell/workspace.ts",
       "source_sha256": "11688027db39df24fe060f5b7321bf31739293c8ab4f0b8ea873b215fcc381cf",
-      "structure_sha256": "a46226c2a3038818bb569d49cb5fa110cbf8c03ef33b7ec72c1cbf38f5cca33c"
+      "structure_sha256": "8cf8619678f819443251e52839327772c76819c9a5d1053ea5599579097df0fb"
     },
     {
       "from": "frontend/src/overlay/flow.ts",
@@ -715,13 +715,13 @@
       "from": "frontend/src/main.ts",
       "to": "frontend/src/main.ts",
       "source_sha256": "c0588e888a9b323ad39b850f166b72ec48789ef13144ed0248a97a47a8774810",
-      "structure_sha256": "93242cabe176772859647fd91139d08497425b10bfdbafefae357c6c7ed7f182"
+      "structure_sha256": "b3f4152c7faa72c4909f74be05305a152931b66003d53c3c91a101e40160efdc"
     },
     {
       "from": "frontend/src/shell/domain-switch.ts",
       "to": "frontend/src/shell/domain-switch.ts",
       "source_sha256": "7a5432f28607aa66508fbcfd53c8466533dc20ae14e56c7926724f9f3e4ea415",
-      "structure_sha256": "6a6df8c2a2be72e14170a7e96cad956dacd53825d4baa086821efffe60c40bd8"
+      "structure_sha256": "b7a54bc1d0bf17c60083b607149c10e45d0d3d087e873a968df35c23e5444c44"
     },
     {
       "from": "frontend/src/shell/index.ts",
@@ -1232,6 +1232,41 @@
       "previous_structure_sha256": "56ac6e9c7c98a0608f6939459c57b73a4141ac6edf0e9c665c4ebf674c89c434",
       "structure_sha256": "0e2165d29309db9f06203042be6d7a595c221ecec9cf65cd34ca93e0852fb777",
       "reason": "Replace the single hybrid analysis lock with a semaphore sized to the OCR worker pool, so figures of one PDF are analysed side by side. Commit 06015dc7068075fdd04b301ab134594f0a01e77d."
+    },
+    {
+      "date": "2026-12-05",
+      "path": "frontend/src/domains/circuit/ui/canvas-editor.ts",
+      "previous_structure_sha256": "422fd12d84b3d3f80e3658d634e1b7e530222b1f22f42e220a6fb2adb0ba776c",
+      "structure_sha256": "a8b2d08216e2e5c9da89aa482aea3382a9ae4d3d9e0c86b6e16f9128bacf3a87",
+      "reason": "Wheel zoom needs Ctrl or Meta and the zoom range is capped at 100-250 %, so the circuit can no longer be zoomed without limit. Commit 48bbc6c83a9ab5e3a7c17177b81d07c876affadf."
+    },
+    {
+      "date": "2026-12-05",
+      "path": "frontend/src/shell/upload.ts",
+      "previous_structure_sha256": "68da098298713185d850b9821d1a2fd5df7f23b402854131656149b3f40fd0e4",
+      "structure_sha256": "b597a7020f3c35fe33849e122004e3a8bed322ca79c4ece8a42b870f16bc312b",
+      "reason": "While an upload is analysed, mark the page busy and lift the progress card over the lab so its steps, clock and cancel stay in view. Commit 48bbc6c83a9ab5e3a7c17177b81d07c876affadf."
+    },
+    {
+      "date": "2026-12-05",
+      "path": "frontend/src/shell/workspace.ts",
+      "previous_structure_sha256": "a46226c2a3038818bb569d49cb5fa110cbf8c03ef33b7ec72c1cbf38f5cca33c",
+      "structure_sha256": "8cf8619678f819443251e52839327772c76819c9a5d1053ea5599579097df0fb",
+      "reason": "Standalone lab: shared top bar and title, the diagram beside its worked formula with parameters and graphs below, a trimmed canvas toolbar with More; in the explorer the history graph sits with the explore graph instead of a tab. Commit 48bbc6c83a9ab5e3a7c17177b81d07c876affadf."
+    },
+    {
+      "date": "2026-12-05",
+      "path": "frontend/src/main.ts",
+      "previous_structure_sha256": "93242cabe176772859647fd91139d08497425b10bfdbafefae357c6c7ed7f182",
+      "structure_sha256": "b3f4152c7faa72c4909f74be05305a152931b66003d53c3c91a101e40160efdc",
+      "reason": "Load the shared theme and lab styles, trim the canvas toolbar, and mark the history graph empty when the circuit has no capacitor or inductor. Commit 48bbc6c83a9ab5e3a7c17177b81d07c876affadf."
+    },
+    {
+      "date": "2026-12-05",
+      "path": "frontend/src/shell/domain-switch.ts",
+      "previous_structure_sha256": "6a6df8c2a2be72e14170a7e96cad956dacd53825d4baa086821efffe60c40bd8",
+      "structure_sha256": "b7a54bc1d0bf17c60083b607149c10e45d0d3d087e873a968df35c23e5444c44",
+      "reason": "Open the mechanics lab from ?domain=mechanics. Commit 48bbc6c83a9ab5e3a7c17177b81d07c876affadf."
     }
   ]
 }
