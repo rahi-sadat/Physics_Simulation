@@ -1,0 +1,388 @@
+/* Living Physics — one look for every page (home, circuit, mechanics and optics labs,
+   page explorer, lesson player). The idea is a lab notebook: light is warm graph paper
+   with ink diagrams, dark is a blueprint. Pages map their own variable names onto these. */
+@font-face {
+  font-family: "Manrope LP";
+  src: url("/fonts/manrope.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif LP";
+  src: url("/fonts/instrument-serif.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif LP";
+  src: url("/fonts/instrument-serif-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono LP";
+  src: url("/fonts/geist-mono.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono LP";
+  src: url("/fonts/geist-mono-500.woff2") format("woff2");
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+/* light: the notebook */
+:root,
+:root[data-theme="light"] {
+  --lp-bg: #f3efe6;
+  --lp-bg-2: #ebe6da;
+  --lp-surface: #fbf9f4;
+  --lp-surface-2: #f2eee5;
+  --lp-surface-3: #e7e1d4;
+  --lp-line: rgb(26 24 20 / 0.12);
+  --lp-line-strong: rgb(26 24 20 / 0.28);
+  --lp-grid: rgb(26 24 20 / 0.055);
+  --lp-text: #16140f;
+  --lp-text-2: #4d4a42;
+  --lp-text-3: #8a857a;
+  --lp-ink: #16140f;
+  --lp-accent: #ff4d17;
+  --lp-accent-2: #16140f;
+  --lp-accent-ink: #ffffff;
+  --lp-accent-soft: rgb(255 77 23 / 0.1);
+  --lp-btn: #16140f;
+  --lp-btn-ink: #fbf9f4;
+  --lp-grad: linear-gradient(90deg, #ff4d17, #ff4d17);
+  --lp-circuit: #d99100;
+  --lp-optics: #2a5cf0;
+  --lp-mechanics: #e0402a;
+  --lp-ok: #1d8a52;
+  --lp-danger: #d22d3d;
+  --lp-glass: rgb(243 239 230 / 0.82);
+  --lp-shadow: 0 1px 0 rgb(26 24 20 / 0.04), 0 18px 40px -18px rgb(26 24 20 / 0.25);
+  --lp-hard: 4px 4px 0 var(--lp-ink);
+  --lp-glow: 0 0 0 1px var(--lp-line-strong);
+  --lp-paper: #fbf9f4;
+  color-scheme: light;
+}
+/* dark: the blueprint */
+:root[data-theme="dark"] {
+  --lp-bg: #0b1a30;
+  --lp-bg-2: #0e2039;
+  --lp-surface: #102540;
+  --lp-surface-2: #142c4b;
+  --lp-surface-3: #1a3659;
+  --lp-line: rgb(150 196 255 / 0.16);
+  --lp-line-strong: rgb(150 196 255 / 0.34);
+  --lp-grid: rgb(150 196 255 / 0.07);
+  --lp-text: #eaf2ff;
+  --lp-text-2: #a9bfdf;
+  --lp-text-3: #6f8bb3;
+  --lp-ink: #eaf2ff;
+  --lp-accent: #ff6a3d;
+  --lp-accent-2: #eaf2ff;
+  --lp-accent-ink: #0b1a30;
+  --lp-accent-soft: rgb(255 106 61 / 0.14);
+  --lp-btn: #eaf2ff;
+  --lp-btn-ink: #0b1a30;
+  --lp-grad: linear-gradient(90deg, #ff6a3d, #ff6a3d);
+  --lp-circuit: #ffc23d;
+  --lp-optics: #62b4ff;
+  --lp-mechanics: #ff7a5c;
+  --lp-ok: #4be3a3;
+  --lp-danger: #ff6b7a;
+  --lp-glass: rgb(11 26 48 / 0.82);
+  --lp-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.6);
+  --lp-hard: 4px 4px 0 rgb(150 196 255 / 0.35);
+  --lp-glow: 0 0 0 1px var(--lp-line-strong);
+  --lp-paper: #fbf9f4;
+  color-scheme: dark;
+}
+:root {
+  --lp-font: "Manrope LP", "Manrope Variable", "Segoe UI", system-ui, sans-serif;
+  --lp-serif: "Instrument Serif LP", "Iowan Old Style", Georgia, serif;
+  --lp-mono: "Geist Mono LP", "Geist Mono", ui-monospace, "Cascadia Mono", monospace;
+  --lp-radius: 14px;
+  --lp-radius-sm: 8px;
+  --lp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lp-pad: clamp(16px, 3.2vw, 48px);
+  /* graph paper: fine 8 px cells and a stronger 40 px grid */
+  --lp-paper-grid:
+    linear-gradient(var(--lp-grid) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, var(--lp-grid) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(color-mix(in srgb, var(--lp-grid) 45%, transparent) 1px, transparent 1px) 0 0 / 8px 8px,
+    linear-gradient(90deg, color-mix(in srgb, var(--lp-grid) 45%, transparent) 1px, transparent 1px) 0 0 / 8px 8px;
+}
+
+/* ------------------------------------------------------------------ top bar */
+.lp-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 60px;
+  padding: 0 var(--lp-pad);
+  background: var(--lp-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--lp-line);
+  font-family: var(--lp-font);
+  color: var(--lp-text);
+}
+.lp-topbar a {
+  color: inherit;
+  text-decoration: none;
+}
+.lp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--lp-serif);
+  font-size: 25px;
+  letter-spacing: -0.01em;
+  margin-right: auto;
+  white-space: nowrap;
+}
+.lp-brand em {
+  font-style: italic;
+  color: var(--lp-accent);
+}
+.lp-brand svg {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.lp-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.lp-topbar .lp-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  font: 500 12px/1 var(--lp-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lp-text-2);
+  white-space: nowrap;
+}
+.lp-link i {
+  width: 7px;
+  height: 7px;
+  background: var(--d, var(--lp-accent));
+}
+.lp-topbar .lp-link::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--lp-ease);
+}
+.lp-topbar .lp-link:hover,
+.lp-topbar .lp-link[aria-current="page"] {
+  color: var(--lp-text);
+}
+.lp-topbar .lp-link:hover::after,
+.lp-topbar .lp-link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+.lp-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 10px;
+}
+.lp-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--lp-line-strong) !important;
+  background: transparent !important;
+  color: var(--lp-text) !important;
+  cursor: pointer;
+}
+.lp-icon-btn:hover {
+  border-color: var(--lp-text) !important;
+}
+.lp-icon-btn svg {
+  width: 17px;
+  height: 17px;
+}
+.lp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--lp-btn);
+  color: var(--lp-btn-ink) !important;
+  font: 600 13.5px/1 var(--lp-font);
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .lp-topbar {
+    height: auto;
+    flex-wrap: wrap;
+    padding-block: 8px;
+  }
+  .lp-links {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+  }
+  .lp-topbar .lp-link {
+    padding: 0 10px;
+  }
+}
+
+/* ------------------------------------------------------------------ window frame
+   Every live figure sits in a frame with a mono title bar: "FIG. 01 — SERIES CIRCUIT". */
+.lp-window {
+  border: 1px solid var(--lp-line-strong);
+  border-radius: var(--lp-radius);
+  background: var(--lp-surface);
+  overflow: hidden;
+}
+.lp-window-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--lp-line-strong);
+  font: 500 11px/1 var(--lp-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lp-text-2);
+  background: var(--lp-surface-2);
+}
+.lp-window-bar i {
+  width: 8px;
+  height: 8px;
+  background: var(--d, var(--lp-accent));
+}
+.lp-window-bar span:last-child {
+  margin-left: auto;
+}
+
+/* shared motion */
+@keyframes lp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Inside the page explorer only the simulation shows: no top bar. */
+html[data-embed] .lp-topbar {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------------ night lab (dark)
+   The blueprint at night: the three domains glow like lamps on the drawing board
+   (amber circuits, blue optics, red mechanics), a scan line drifts down the sheet,
+   accents carry a soft neon and panels have a glass sheen. */
+:root[data-theme="dark"] {
+  --lp-bg: #070f1f;
+  --lp-bg-2: #0b1730;
+  --lp-surface: #0e1d38;
+  --lp-surface-2: #12254a;
+  --lp-surface-3: #183060;
+  --lp-grid: rgb(120 180 255 / 0.075);
+  --lp-glass: rgb(7 15 31 / 0.72);
+  --lp-sheen: linear-gradient(180deg, rgb(150 196 255 / 0.07), rgb(150 196 255 / 0) 42%);
+  --lp-neon: 0 0 22px rgb(255 106 61 / 0.55);
+  --lp-paper-grid:
+    radial-gradient(900px 620px at 8% -6%, rgb(255 194 61 / 0.13), transparent 62%),
+    radial-gradient(820px 600px at 96% 8%, rgb(98 180 255 / 0.16), transparent 60%),
+    radial-gradient(1000px 700px at 60% 112%, rgb(255 106 61 / 0.12), transparent 62%),
+    linear-gradient(var(--lp-grid) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, var(--lp-grid) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(rgb(120 180 255 / 0.03) 1px, transparent 1px) 0 0 / 8px 8px,
+    linear-gradient(90deg, rgb(120 180 255 / 0.03) 1px, transparent 1px) 0 0 / 8px 8px;
+}
+:root[data-theme="dark"] body {
+  background-attachment: fixed;
+}
+/* the scan line: a faint band of light that drifts down the page */
+:root[data-theme="dark"]:not([data-embed]) body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, rgb(98 180 255 / 0.06) 48%, rgb(150 210 255 / 0.12) 50%, rgb(98 180 255 / 0.06) 52%, transparent 100%) 0 0 / 100% 260px no-repeat;
+  animation: lp-scan 9s linear infinite;
+  mix-blend-mode: screen;
+}
+@keyframes lp-scan {
+  from { background-position: 0 -260px; }
+  to { background-position: 0 calc(100vh + 260px); }
+}
+/* neon accents */
+:root[data-theme="dark"] :is(.lp-brand em, .lab-title em, .hm-title em, .hm-wordmark em, h1 em, h2 em) {
+  text-shadow: var(--lp-neon);
+}
+:root[data-theme="dark"] .lp-link i,
+:root[data-theme="dark"] .lp-window-bar i {
+  box-shadow: 0 0 10px var(--d, var(--lp-accent));
+}
+:root[data-theme="dark"] .lp-brand svg circle {
+  filter: drop-shadow(0 0 6px rgb(255 106 61 / 0.8));
+}
+:root[data-theme="dark"] .lp-pill {
+  background: linear-gradient(135deg, #ff6a3d, #ffb23d);
+  color: #170a02 !important;
+  box-shadow: 0 0 0 1px rgb(255 180 120 / 0.4), 0 8px 26px -8px rgb(255 106 61 / 0.75);
+}
+/* glass panels with a top sheen */
+:root[data-theme="dark"] :is(.lp-window, #app .panel, .panel > section, .formulas, .mechanics-workspace .mech-graphs, .mechanics-workspace .mech-side > section, .mechanics-workspace .mech-main, .slot) {
+  background-image: var(--lp-sheen);
+  box-shadow: inset 0 1px 0 rgb(170 210 255 / 0.08), 0 24px 60px -34px rgb(0 0 0 / 0.9);
+}
+:root[data-theme="dark"] .lp-window-bar {
+  background: linear-gradient(90deg, rgb(98 180 255 / 0.10), rgb(98 180 255 / 0.02));
+}
+:root[data-theme="dark"] input[type="range"] {
+  accent-color: #ff7a45;
+}
+:root[data-theme="dark"] ::selection {
+  background: rgb(255 106 61 / 0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="dark"] body::after {
+    animation: none;
+    display: none;
+  }
+}
