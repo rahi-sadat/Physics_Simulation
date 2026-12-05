@@ -489,6 +489,11 @@ async def ocr_crop(
     }
 
 
+# Optional "Ask" tutor (backend/tutor); registered before the static frontend.
+from ..tutor.router import router as tutor_router  # noqa: E402
+
+app.include_router(tutor_router)
+
 dist = ROOT / "frontend/dist"
 if dist.is_dir():
     app.mount("/", StaticFiles(directory=dist, html=True), name="frontend")
