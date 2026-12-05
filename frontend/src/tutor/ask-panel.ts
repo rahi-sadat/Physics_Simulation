@@ -4,6 +4,7 @@
 import { language } from "../shell/language";
 import { circuitSnapshot } from "./lab-bridge";
 import { circuitFacts } from "./circuit-context";
+import { formatAnswer } from "./answer-format";
 import "./ask-panel.css";
 
 const TEXT = {
@@ -169,7 +170,7 @@ function mount() {
           else if (event.type === "started") answer.textContent = text().waiting;
           else if (event.type === "text") {
             received += event.text;
-            answer.textContent = received;
+            answer.innerHTML = formatAnswer(received);
             answer.classList.remove("ask-pending");
             log.scrollTop = log.scrollHeight;
           } else if (event.type === "error") throw new Error(event.code);
