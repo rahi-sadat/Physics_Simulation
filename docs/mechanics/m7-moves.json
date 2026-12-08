@@ -401,7 +401,7 @@
       "from": "frontend/src/ui/workspace.ts",
       "to": "frontend/src/shell/workspace.ts",
       "source_sha256": "11688027db39df24fe060f5b7321bf31739293c8ab4f0b8ea873b215fcc381cf",
-      "structure_sha256": "8cf8619678f819443251e52839327772c76819c9a5d1053ea5599579097df0fb"
+      "structure_sha256": "52375ef765d46a5ed82f7da9deed7b8b97167bff80ea01230fb86918aa3d0d5b"
     },
     {
       "from": "frontend/src/overlay/flow.ts",
@@ -449,7 +449,7 @@
       "from": "frontend/src/solver/mna.ts",
       "to": "frontend/src/domains/circuit/solver/mna.ts",
       "source_sha256": "d683dbe07f8ccc0f2b59170675fcf978aab50cd72355a7ad4b4a0255d3cc2852",
-      "structure_sha256": "f12402f4141bfe371907d16c6ddaa508ecabb9292f7b6534cfa7262053a98981"
+      "structure_sha256": "4a1f032483dbbbb89f9958103284bcf07d4d44ff1e8ba2e35370684c81462d78"
     },
     {
       "from": "frontend/src/solver/resolve.ts",
@@ -1297,6 +1297,22 @@
       "previous_structure_sha256": "a577a032e04df19a7944ae9c696d3182b6d75752d1a17a80edd30c6d3432a769",
       "structure_sha256": "76d1a567b6a3be7df0679043362cd4c4cd4b6a6ae4a766af3251e46d80436f40",
       "reason": "Erase printed point and current names (A, B, I1, I_2) from the wire mask like value labels; parse_value rejects them, so their strokes stayed and were joined to the wire. fix(circuit): keep printed labels out of traced wires."
+    },
+    {
+      "date": "2026-12-09",
+      "path": "frontend/src/shell/workspace.ts",
+      "previous_structure_sha256": "8cf8619678f819443251e52839327772c76819c9a5d1053ea5599579097df0fb",
+      "structure_sha256": "52375ef765d46a5ed82f7da9deed7b8b97167bff80ea01230fb86918aa3d0d5b",
+      "commit": "16da54c803a97ab60556e58d843bbe2e17b562fa",
+      "reason": "Already committed change: feat(circuit): show the import button as an Upload a diagram pill like optics. Commit 16da54c803a97ab60556e58d843bbe2e17b562fa."
+    },
+    {
+      "date": "2026-12-09",
+      "path": "frontend/src/domains/circuit/solver/mna.ts",
+      "previous_structure_sha256": "f12402f4141bfe371907d16c6ddaa508ecabb9292f7b6534cfa7262053a98981",
+      "structure_sha256": "4a1f032483dbbbb89f9958103284bcf07d4d44ff1e8ba2e35370684c81462d78",
+      "commit": "71c71c6fa73215d33bb5da71de9e3a6e9c62a8e0",
+      "reason": "Already committed change: fix(circuit): model ammeters as branch elements so open circuits read zero. Commit 71c71c6fa73215d33bb5da71de9e3a6e9c62a8e0."
     }
   ]
 }
