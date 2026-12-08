@@ -21,7 +21,7 @@ export async function openPhoneModal(onDoc: (doc: DocSummary) => void) {
     <div class="qr"><canvas aria-label="QR code for the phone upload page"></canvas><i class="qr-scan"></i></div>
     <div class="url-box" data-url>Preparing a private link…</div>
     <div class="waiting"><i class="pulse"></i><span data-status>Waiting for a photo</span></div>
-    <div class="note-box" data-lan hidden>To use your phone, start the lab with <code>run.ps1 -Lan</code> and keep the phone on the same Wi-Fi.</div>`;
+    <div class="note-box" data-lan hidden>The lab is running for this computer only, so a phone cannot reach it. Start it with <code>run.ps1 -Lan</code>, keep the phone on the same Wi-Fi, and open this again.</div>`;
   document.body.append(scrim, modal);
   requestAnimationFrame(() => scrim.classList.add("on"));
   let open = true;
@@ -45,6 +45,15 @@ export async function openPhoneModal(onDoc: (doc: DocSummary) => void) {
       "The lab server could not create a phone link.";
     return;
   }
+  if (!session.lan_enabled) {
+    // Without LAN mode the phone cannot reach this computer: a QR code would only fail.
+    modal.querySelector(".body-sm")?.remove();
+    modal.querySelector(".qr")?.remove();
+    modal.querySelector(".waiting")?.remove();
+    modal.querySelector("[data-url]")?.remove();
+    (modal.querySelector("[data-lan]") as HTMLElement).hidden = false;
+    return;
+  }
   const canvas = modal.querySelector("canvas") as HTMLCanvasElement;
   await QRCode.toCanvas(canvas, session.url, {
     width: 432,
@@ -53,7 +62,6 @@ export async function openPhoneModal(onDoc: (doc: DocSummary) => void) {
     color: { dark: "#0d0d0f", light: "#ffffff" },
   });
   (modal.querySelector("[data-url]") as HTMLElement).textContent = session.url;
-  (modal.querySelector("[data-lan]") as HTMLElement).hidden = session.lan_enabled;
   let after = 0;
   const status = modal.querySelector("[data-status]") as HTMLElement;
   // Keep listening after the dialog closes: a click beside it while picking up the

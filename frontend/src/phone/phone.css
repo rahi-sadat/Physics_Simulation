@@ -13,6 +13,11 @@
   gap: 12px;
   padding: 8px 0;
 }
+.ph-top .brand-mark {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
 .ph-card {
   display: grid;
   gap: 16px;

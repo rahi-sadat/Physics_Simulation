@@ -7,7 +7,7 @@ serves everyone, but never the endpoint that writes student corrections to disk.
 import os
 import re
 
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
 LOCAL = {"127.0.0.1", "::1", "localhost", "testclient"}
 PHONE_PATHS = re.compile(
@@ -36,6 +36,10 @@ class LanGuard:
                     return await response(scope, receive, send)
                 return await self.app(scope, receive, send)
             client = (scope.get("client") or ("127.0.0.1", 0))[0]
+            if client not in LOCAL and path in {"/", "/index.html"}:
+                # A phone that types the address lands on the upload page, not an error.
+                response = RedirectResponse("/phone.html", status_code=307)
+                return await response(scope, receive, send)
             if client not in LOCAL and not PHONE_PATHS.match(path):
                 response = JSONResponse(status_code=403, content={"detail": {"code": "local_only"}})
                 return await response(scope, receive, send)
