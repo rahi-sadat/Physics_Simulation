@@ -324,21 +324,26 @@ export function drawPhysicsInteraction(
   engine: BindingEngine,
   state: State,
   selected: string,
-  radius: number,
+  /** Native canvas pixels per CSS pixel, so the handle keeps one on-screen size. */
+  scale: number,
   label: string,
 ) {
-  const targets = physicsHandles(engine, state);
+  const targets = physicsHandles(engine, state),
+    radius = 6 * scale,
+    reach = 30 * scale;
   ctx.save();
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1.5 * scale;
   for (const handle of targets) {
-    const [x, y] = handle.point;
-    ctx.strokeStyle = "#00689d";
-    ctx.fillStyle = handle.object === selected ? "#d8f0ff" : "#fff";
+    const [x, y] = handle.point,
+      active = handle.object === selected;
+    ctx.strokeStyle = "rgba(0, 104, 157, 0.85)";
+    ctx.fillStyle = active ? "rgba(216, 240, 255, 0.75)" : "rgba(255, 255, 255, 0.55)";
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.setLineDash([4, 4]);
+    if (!active) continue;
+    ctx.setLineDash([3 * scale, 3 * scale]);
     if (["horizontal", "slope", "vertical"].includes(handle.axis)) {
       let dx = 1,
         dy = 0;
@@ -352,28 +357,27 @@ export function drawPhysicsInteraction(
         dy = -Math.sin(a);
       }
       ctx.beginPath();
-      ctx.moveTo(x - dx * 45, y - dy * 45);
-      ctx.lineTo(x + dx * 45, y + dy * 45);
+      ctx.moveTo(x - dx * reach, y - dy * reach);
+      ctx.lineTo(x + dx * reach, y + dy * reach);
       ctx.stroke();
     }
     if (handle.axis === "arc") {
       const pivot = engine.original.links[0].a.point;
       const r = Math.hypot(x - pivot[0], y - pivot[1]),
-        angle = Math.atan2(y - pivot[1], x - pivot[0]);
+        angle = Math.atan2(y - pivot[1], x - pivot[0]),
+        sweep = r > 0 ? reach / r : 0.25;
       ctx.beginPath();
-      ctx.arc(...pivot, r, angle - 0.25, angle + 0.25);
+      ctx.arc(...pivot, r, angle - sweep, angle + sweep);
       ctx.stroke();
     }
     ctx.setLineDash([]);
-    if (handle.object === selected) {
-      ctx.font = '14px "Noto Sans Bengali", sans-serif';
-      ctx.strokeStyle = "#fff";
-      ctx.lineWidth = 4;
-      ctx.strokeText(label, x + radius + 5, y - radius - 5);
-      ctx.fillStyle = "#005789";
-      ctx.fillText(label, x + radius + 5, y - radius - 5);
-      ctx.lineWidth = 2;
-    }
+    ctx.font = `${11 * scale}px "Noto Sans Bengali", sans-serif`;
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 3 * scale;
+    ctx.strokeText(label, x + radius + 4 * scale, y - radius - 4 * scale);
+    ctx.fillStyle = "#005789";
+    ctx.fillText(label, x + radius + 4 * scale, y - radius - 4 * scale);
+    ctx.lineWidth = 1.5 * scale;
   }
   ctx.restore();
 }

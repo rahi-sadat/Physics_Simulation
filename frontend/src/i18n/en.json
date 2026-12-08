@@ -729,7 +729,7 @@
   "mech.label_reader_failed": "The optional label reader failed. Check the local readings in edit mode.",
   "mech.label_reader_rejected": "A label-reader response did not match the allowed mechanics vocabulary and was ignored.",
   "mech.label_reader_time_budget": "The optional label reader reached its time limit. Check the available readings.",
-  "mech.drag_physics": "Drag to change initial conditions",
+  "mech.drag_physics": "Drag to move",
   "mech.workspace_mode": "Mechanics workspace mode",
   "mech.explore": "Explore",
   "mech.fix_interpretation": "Fix interpretation",

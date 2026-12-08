@@ -101,7 +101,7 @@ export class MechanicsWorkspace implements DomainHandle {
   private options: RenderOptions = {
     forces: true,
     components: false,
-    trail: true,
+    trail: false,
     original: false,
     marker: true,
     handles: false,
@@ -1440,7 +1440,7 @@ export class MechanicsWorkspace implements DomainHandle {
           engine,
           sample(run, this.clock.displayTime),
           this.selected,
-          Math.min(12, this.hitRadius() / 2),
+          this.hitRadius() / 22,
           t("mech.drag_physics"),
         );
       }
