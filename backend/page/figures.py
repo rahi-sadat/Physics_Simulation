@@ -365,11 +365,13 @@ _KEYWORDS = {
     ],
     "mechanics": [
         (r"pendulum", 1.4), (r"\bbob\b", 1.0), (r"pulley", 1.4), (r"inclin", 1.2),
-        (r"friction", 1.0), (r"\bblock\b", 0.8), (r"\bmass\b", 0.6), (r"\bkg\b", 0.8),
+        (r"friction", 1.0), (r"\bblock\b", 0.8), (r"\bmass\b", 0.6),
+        # "5kg" and "m=5 kg": a number glued to its unit has no word break before it.
+        (r"(?:\b|\d)kg\b", 0.8), (r"\bm\s*=\s*\d", 0.6),
         (r"\bmg\b", 1.0), (r"tension", 1.0), (r"projectile|trajectory|launch", 1.2),
         (r"velocity|m/s", 0.8), (r"\bspring\b", 0.6), (r"\bwedge\b", 1.0),
         (r"\brough\b|\bsmooth\b", 0.6), (r"\bstring\b|\brope\b", 0.6), (r"\bcliff\b", 0.8),
-        (r"ঘর্ষণ|দোলক|কপিকল|ঢালু|ভর|বেগ|নততল|আনত", 1.2),
+        (r"ঘর্ষণ|দোলক|কপিকল|ঢাল|ভর|বেগ|নততল|আনত", 1.2),
     ],
     "circuit": [
         (r"\bohm|Ω|ω", 1.2), (r"resistor|resistance", 1.2), (r"battery|\bcell\b", 1.0),
