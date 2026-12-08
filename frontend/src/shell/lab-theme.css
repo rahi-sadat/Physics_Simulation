@@ -198,6 +198,17 @@ html.lp-lab #app .import-strip button,
 html.lp-lab #app .import-strip select {
   min-height: 38px;
 }
+html.lp-lab #app .import-strip .upload-diagram {
+  background: var(--lp-btn);
+  border: 1px solid var(--lp-btn);
+  color: var(--lp-btn-ink);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-weight: 700;
+}
+html.lp-lab #app .import-strip .upload-diagram:hover {
+  opacity: 0.88;
+}
 html.lp-lab #app .strip-demo {
   max-width: 280px;
 }

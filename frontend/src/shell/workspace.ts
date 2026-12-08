@@ -286,6 +286,7 @@ export function organizeWorkspace() {
       });
   });
   const replace = make("button", strip, "layout.replace");
+  replace.className = "upload-diagram";
   replace.onclick = () => {
     layout.classList.remove("import-collapsed");
     get("upload").click();

@@ -450,7 +450,7 @@
   "layout.zoom_hint": "Zoom to fit · scroll or pinch to zoom · drag with Pan to explore",
   "layout.import": "Import",
   "layout.uploaded": "Uploaded diagram",
-  "layout.replace": "Replace",
+  "layout.replace": "Upload a diagram",
   "layout.original": "Show original",
   "layout.expand_import": "Expand import",
   "layout.collapse_import": "Collapse",
