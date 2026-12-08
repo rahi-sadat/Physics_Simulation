@@ -173,7 +173,7 @@ def measure(image, detections, lang, style, check, *, trace_min_pixels=8):
             surface["angle_deg"]["number"] = -surface["angle_deg"]["number"]
     incline = next((s["polyline"] for s in scene["surfaces"] if s["type"] == "incline"), None)
     # SAM 2 cut-outs for every body in one call; bodies it misses use classical ones.
-    sam = segment.body_outlines(image, detections)
+    sam = segment.body_outlines(image, detections, lines)
     for d in detections:
         check()
         if d.type not in {"block", "ball", "bob", "cart"}:
@@ -566,6 +566,46 @@ def printed_launch_height(scene, assignments):
     return None
 
 
+def slope_dimension(scene, points, label_box):
+    """The slope's own ends when a printed dimension measures the whole slope.
+
+    A dimension drawn alongside a slope is usually broken by its label ("50 m" in
+    a gap), and detection often finds only the piece on one side. Measuring that
+    piece as the printed length would shrink the scale. When the piece runs
+    parallel to the slope, one of its ends lines up with an end of the slope and
+    the label sits beyond its other end (in the gap), the dimension spans the slope.
+    Returns the slope's ends, or None to keep the measured piece.
+    """
+    sf = incline_of(scene)
+    if not sf or len(points) < 2 or not label_box:
+        return None
+    foot, tip = np.array(sf["polyline"][0], float), np.array(sf["polyline"][-1], float)
+    span = float(np.linalg.norm(tip - foot))
+    if span < 1:
+        return None
+    u = (tip - foot) / span
+    a, b = np.array(points[0], float), np.array(points[-1], float)
+    piece = b - a
+    if np.linalg.norm(piece) < 0.15 * span:
+        return None
+    if abs(piece @ u) < math.cos(math.radians(6)) * np.linalg.norm(piece):
+        return None
+    ta, tb = sorted([float((a - foot) @ u), float((b - foot) @ u)])
+    if tb - ta > 0.9 * span:
+        return None  # the piece already spans the slope
+    label = float((np.array(centre_of(label_box)) - foot) @ u)
+    tolerance = 0.08 * span
+    if not 0 < label < span:
+        return None
+    from_foot = abs(ta) <= tolerance and label > tb
+    from_tip = abs(tb - span) <= tolerance and label < ta
+    return [foot.tolist(), tip.tolist()] if from_foot or from_tip else None
+
+
+def centre_of(box):
+    return [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2]
+
+
 def calibrate(scene, assignments, evidence):
     """Calibrate geometry and explicit priors, never overwrite a user/observed Value."""
     kind = scene["archetype"]
@@ -608,6 +648,8 @@ def calibrate(scene, assignments, evidence):
             if slope
             else None
         )
+        if obj and kind in {"incline_block", "incline_pulley"}:
+            points = slope_dimension(scene, points, row.get("bbox")) or points
         if points:
             S = sum(math.dist(a, b) for a, b in zip(points, points[1:])) / length
             measured = True
@@ -971,6 +1013,12 @@ def calibrate(scene, assignments, evidence):
             "applied_force": (-100, 100),
             "inertia_factor": (0, 1),
         }.get(key, (-10, 50))
+        if key == "start_position":
+            # Distance up the slope from its foot: the whole drawn slope, so the
+            # body can be dragged anywhere on it, never past its ends.
+            slope = incline_of(scene)
+            if slope and slope.get("length_m") and slope["length_m"]["number"]:
+                lo, hi = 0.0, float(slope["length_m"]["number"])
         if v["number"] is not None:
             lo = min(lo, v["number"])
             hi = max(hi, v["number"])
