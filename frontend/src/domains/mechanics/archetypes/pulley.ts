@@ -1,4 +1,4 @@
-import { inclineOf, halfAlongSlope } from "./common";
+import { inclineOf, halfAlongSlope, screenSlopeAngle } from "./common";
 import type { ArchetypeModule, Scene, Params } from "../types";
 import {
   guarded,
@@ -225,7 +225,9 @@ export function pulleyModule(
     },
     forces(s, p, st) {
       const f = setup(s, p),
-        { b1, b2, m1, m2, g, theta, isAtwood } = f;
+        { b1, b2, m1, m2, g, isAtwood } = f;
+      // Directions follow the slope as drawn; magnitudes come from the solver.
+      const theta = isAtwood ? 0 : screenSlopeAngle(s, p);
       const T1 = st.scalars.T1 ?? 0,
         T2 = st.scalars.T2 ?? 0,
         N = st.scalars.normal ?? 0,

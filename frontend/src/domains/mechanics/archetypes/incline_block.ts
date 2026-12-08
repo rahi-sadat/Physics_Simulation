@@ -13,6 +13,7 @@ import {
   info,
   scale,
   halfAlongSlope,
+  screenSlopeAngle,
 } from "./common";
 import { layout } from "../layout";
 
@@ -104,9 +105,14 @@ export const inclineBlock: ArchetypeModule = {
   forces(s, p, state) {
     const id = s.bodies[0].id,
       sf = inclineOf(s)!;
-    const a = read(s, p, `surfaces.${sf.id}.angle_deg`) * RAD,
+    // Magnitudes use the physical angle; directions follow the slope as drawn,
+    // so arrows stay along and normal to the printed line even when the figure's
+    // slope differs from its labelled angle (perspective, a sketch).
+    const theta = read(s, p, `surfaces.${sf.id}.angle_deg`) * RAD,
+      a = screenSlopeAngle(s, p),
       N = state.scalars.normal,
-      f = state.scalars.friction;
+      f = state.scalars.friction,
+      down = mass(s, p) * gravity(s, p) * Math.sin(theta);
     return [
       {
         body: id,
@@ -127,10 +133,7 @@ export const inclineBlock: ArchetypeModule = {
         body: id,
         label: "slope weight",
         component: true,
-        vector: {
-          x: -mass(s, p) * gravity(s, p) * Math.sin(a) * Math.cos(a),
-          y: mass(s, p) * gravity(s, p) * Math.sin(a) ** 2,
-        },
+        vector: { x: -down * Math.cos(a), y: down * Math.sin(a) },
       },
       {
         body: id,
