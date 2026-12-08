@@ -1,6 +1,7 @@
 """Skeleton extraction, bounded repairs and direction-aware terminal attachment."""
 
 import math
+import re
 
 import cv2
 import numpy as np
@@ -15,6 +16,26 @@ from .wire_geometry import (
     terminal_hit,
 )
 from .wire_repair import prune_spurs, prune_arrowheads, collapse_wire_dots, separate_crossings, repair_gaps
+
+
+# Point and current names printed beside wires ("A", "B", "I1", "I_2"). They carry
+# no value, so parse_value rejects them, yet their strokes must leave the wire mask
+# or gap repair joins them to the wire. A lone one-stroke glyph ("I", "l", "|") is
+# also how OCR reads a bare wire stub, so it is left to repair_gaps' glyph guard.
+_NAME = re.compile(r"[A-Z][a-z]?_?[0-9]{0,2}")
+_ONE_STROKE = {"I", "L", "T"}
+
+
+def name_label(text, bbox=None, components=()):
+    """A printed point/current name beside the circuit (never a read of a symbol)."""
+    if bbox is not None:
+        cx, cy = (bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2
+        if any(c.bbox[0] <= cx <= c.bbox[2] and c.bbox[1] <= cy <= c.bbox[3] for c in components):
+            return False  # "W", "VW": OCR of a zigzag or a meter face
+    token = re.sub(r"[\s.,:;'`]", "", str(text or "")).translate(
+        str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
+    )
+    return bool(_NAME.fullmatch(token)) and token not in _ONE_STROKE
 
 
 def wire_groups(adj):
@@ -164,7 +185,9 @@ def prepare_trace(
             from .values import parse_value
 
             parsed = parse_value(item["text"])
-            if parsed is None or (parsed["number"] is None and not parsed["label"]):
+            if (
+                parsed is None or (parsed["number"] is None and not parsed["label"])
+            ) and not name_label(item["text"], item.get("bbox"), components):
                 continue
         erase_label_preserving_wires(binary, item["bbox"], width)
         if "text" in item:

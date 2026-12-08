@@ -199,13 +199,13 @@
       "from": "backend/pipeline/wire_repair.py",
       "to": "backend/domains/circuit/wire_repair.py",
       "source_sha256": "f0cf159a6d7120dc761b06264f087cf381254d3ec86bdb1f17044554b5f5aa9b",
-      "structure_sha256": "2afae37be57861b2a7bc195f853b4e48203a19dd72f7c4080ae815067c8b0f64"
+      "structure_sha256": "b499ba18e35863479d220405e258d89458dba063f168394048ffac6dcced59be"
     },
     {
       "from": "backend/pipeline/wires.py",
       "to": "backend/domains/circuit/wires.py",
       "source_sha256": "dcfeec55e4fde4e52983852dd4f1ff87f02a67032cccdce0b2659f019b7f6976",
-      "structure_sha256": "a577a032e04df19a7944ae9c696d3182b6d75752d1a17a80edd30c6d3432a769"
+      "structure_sha256": "76d1a567b6a3be7df0679043362cd4c4cd4b6a6ae4a766af3251e46d80436f40"
     },
     {
       "from": "backend/config.py",
@@ -1283,6 +1283,20 @@
       "structure_sha256": "2758dd570abda61c25556db11b447419d00c8a639bb84e448fa870709172e2d2",
       "commit": "f65237ddd857906067a54122b9de2a3580849d02",
       "reason": "Register a read-only circuit getter for the Ask panel (frontend/src/tutor). Commit f65237ddd857906067a54122b9de2a3580849d02."
+    },
+    {
+      "date": "2026-12-09",
+      "path": "backend/domains/circuit/wire_repair.py",
+      "previous_structure_sha256": "2afae37be57861b2a7bc195f853b4e48203a19dd72f7c4080ae815067c8b0f64",
+      "structure_sha256": "b499ba18e35863479d220405e258d89458dba063f168394048ffac6dcced59be",
+      "reason": "Gap repair no longer fires a first-hit ray from, or into, a letter-sized bent or branched piece (a label beside a wire); straight fragments and terminal leads keep their repairs. fix(circuit): keep printed labels out of traced wires."
+    },
+    {
+      "date": "2026-12-09",
+      "path": "backend/domains/circuit/wires.py",
+      "previous_structure_sha256": "a577a032e04df19a7944ae9c696d3182b6d75752d1a17a80edd30c6d3432a769",
+      "structure_sha256": "76d1a567b6a3be7df0679043362cd4c4cd4b6a6ae4a766af3251e46d80436f40",
+      "reason": "Erase printed point and current names (A, B, I1, I_2) from the wire mask like value labels; parse_value rejects them, so their strokes stayed and were joined to the wire. fix(circuit): keep printed labels out of traced wires."
     }
   ]
 }

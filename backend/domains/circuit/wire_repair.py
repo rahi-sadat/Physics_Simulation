@@ -230,6 +230,46 @@ def separate_crossings(adj, binary, annotations, width, separated=None):
     return warnings
 
 
+def glyph_pieces(adj, find, components, limit, width):
+    """Skeleton pixels of separate pieces too small to be a wire: printed letters.
+
+    A label's letters ("A", "I", "I1") end in strokes that point anywhere, often at
+    the wire beside them; a first-hit ray from such an end, or into such a piece,
+    would make the label part of the circuit. A piece is a letter when its whole
+    extent is within a few repair lengths, it starts at no component terminal (a
+    short terminal lead stays repairable) and it bends or branches: one straight
+    stroke is how a broken wire's fragment looks, so it keeps its repairs.
+    """
+    pieces = {}
+    for p in adj:
+        pieces.setdefault(find(p), []).append(p)
+    terminals = [t.xy for c in components for t in c.terminals]
+    reach = max(2 * limit, 10 * width)
+    lead = max(5, 3 * width)
+    glyphs = set()
+    for points in pieces.values():
+        xs, ys = [x for x, _ in points], [y for _, y in points]
+        if max(max(xs) - min(xs), max(ys) - min(ys)) > reach:
+            continue
+        if any(
+            min(xs) - lead <= tx <= max(xs) + lead
+            and min(ys) - lead <= ty <= max(ys) + lead
+            and any(math.dist(p, (tx, ty)) <= lead for p in points)
+            for tx, ty in terminals
+        ):
+            continue
+        ends = [p for p in points if len(adj[p]) == 1]
+        if len(ends) == 2 and all(len(adj[p]) <= 2 for p in points):
+            a, b = np.array(ends[0], float), np.array(ends[1], float)
+            chord = max(1e-9, float(np.linalg.norm(b - a)))
+            dx, dy = b - a
+            bend = max(abs(dx * (p[1] - a[1]) - dy * (p[0] - a[0])) / chord for p in points)
+            if bend <= max(1.5, width):
+                continue
+        glyphs.update(points)
+    return glyphs
+
+
 def repair_gaps(
     adj, components, blocked, width, handwritten=False, repair=True, check=lambda: None
 ):
@@ -262,6 +302,7 @@ def repair_gaps(
     for p, neighbors in adj.items():
         for q in neighbors:
             join(p, q)
+    glyphs = glyph_pieces(adj, find, components, limit, width)
     for index, p in enumerate(ends):
         check()
         if len(adj[p]) != 1:
@@ -316,7 +357,7 @@ def repair_gaps(
             join(p, q)
             warnings.append(("gap_bridged", None))
             break
-        if not repair or len(adj[p]) != 1:
+        if not repair or len(adj[p]) != 1 or p in glyphs:
             continue
         # A bounded first-hit ray can repair a missing T contact. It stops at
         # the first stroke; it cannot jump over a crossing to another endpoint.
@@ -334,7 +375,9 @@ def repair_gaps(
                 (x + dx, y + dy)
                 for dx in range(-radius, radius + 1)
                 for dy in range(-radius, radius + 1)
-                if (x + dx, y + dy) in adj and find((x + dx, y + dy)) != find(p)
+                if (x + dx, y + dy) in adj
+                and find((x + dx, y + dy)) != find(p)
+                and (x + dx, y + dy) not in glyphs
             ]
             if not nearby:
                 continue
