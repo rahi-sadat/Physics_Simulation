@@ -602,6 +602,31 @@ def slope_dimension(scene, points, label_box):
     return [foot.tolist(), tip.tolist()] if from_foot or from_tip else None
 
 
+def orphaned_slope_dimension(scene, label_box):
+    """The slope's ends for a length label whose own target no longer exists.
+
+    Returns them when a dimension annotation alongside the slope has the label in
+    its gap (see slope_dimension); the label is then bound to the slope's length.
+    """
+    for a in scene["annotations"]:
+        if a["type"] != "dimension":
+            continue
+        span = slope_dimension(scene, a["geometry"]["points"], label_box)
+        if span:
+            slope = incline_of(scene)
+            for label in scene["annotations"]:
+                box = label["geometry"].get("bbox")
+                if (
+                    label["type"] == "label"
+                    and not label.get("bound_to")
+                    and box
+                    and np.allclose(box, label_box, atol=1.0)
+                ):
+                    label["bound_to"] = f"surfaces.{slope['id']}.length_m"
+            return span
+    return None
+
+
 def centre_of(box):
     return [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2]
 
@@ -650,6 +675,11 @@ def calibrate(scene, assignments, evidence):
         )
         if obj and kind in {"incline_block", "incline_pulley"}:
             points = slope_dimension(scene, points, row.get("bbox")) or points
+        if not points and kind in {"incline_block", "incline_pulley"}:
+            # The value's target was set aside (a split dimension piece read as a
+            # rope, then dropped because the slope has no rope): the label still
+            # measures the slope when it sits in the gap of a dimension beside it.
+            points = orphaned_slope_dimension(scene, row.get("bbox"))
         if points:
             S = sum(math.dist(a, b) for a, b in zip(points, points[1:])) / length
             measured = True

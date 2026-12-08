@@ -335,6 +335,54 @@ def test_dimension_label_calibrates_native_scale_from_measured_line():
     assert abs(scene["frame"]["px_per_m"]["number"] - 100) < 2
 
 
+def test_slope_length_survives_split_dimension_piece_read_as_rope():
+    """A "50 m" printed in the gap of a dimension beside a slope sets the scale
+    even when the piece beyond the label was detected as a rope and then dropped
+    because a block on a slope has no rope (HSC incline photo, 2026-12-09)."""
+    from circuit_sim.backend.domains.mechanics.completion import build
+    from circuit_sim.backend.domains.mechanics.detect import Detection
+
+    im = np.full((420, 640, 3), 255, np.uint8)
+    foot, tip = np.array([80.0, 380.0]), np.array([560.0, 20.0])  # 600 px slope
+    u = (tip - foot) / np.linalg.norm(tip - foot)
+    n = np.array([u[1], -u[0]]) * 60  # beside the slope, above it
+    cv2.line(im, tuple(foot.astype(int)), tuple(tip.astype(int)), (30, 30, 30), 2)
+    cv2.line(im, (80, 380), (600, 380), (30, 30, 30), 2)
+    low = (foot + n, foot + n + u * 260)  # dimension piece from the foot to the gap
+    high = (foot + n + u * 330, tip + n)  # piece beyond the gap, read as a rope
+    for a, b in (low, high):
+        cv2.line(im, tuple(a.astype(int)), tuple(b.astype(int)), (30, 30, 30), 2)
+    centre = foot + n + u * 300
+    block = foot + u * 310 + n * 0.45  # under the gap, touching the "rope" end
+
+    def box(a, b, pad=6):
+        return [min(a[0], b[0]) - pad, min(a[1], b[1]) - pad,
+                max(a[0], b[0]) + pad, max(a[1], b[1]) + pad]
+
+    cv2.rectangle(im, tuple((block - 22).astype(int)), tuple((block + 22).astype(int)), (30, 30, 30), 2)
+    scene, evidence, _, confidences = measure(
+        im,
+        [
+            Detection("slope", "incline", box(foot, tip, 2)),
+            Detection("dim", "dimension_line", box(*low)),
+            Detection("rope", "rope", box(*high)),
+            Detection("b", "block", box(block - 22, block + 22, 2)),
+        ],
+        "en",
+        "printed",
+        lambda: None,
+    )
+    label = [centre[0] - 20, centre[1] - 10, centre[0] + 20, centre[1] + 10]
+    rows = associate(scene, parse("50 m", label), confidences)
+    build(scene, "incline_block")
+    assert scene["links"] == []
+    scene = calibrate(scene, rows, evidence)
+    sf = scene["surfaces"][0]
+    assert scene["frame"]["px_per_m"]["status"] == "given"
+    assert sf["length_m"]["status"] == "given"
+    assert abs(sf["length_m"]["number"] - 50) < 2.5
+
+
 def test_two_collision_panels_keep_after_labels_as_checks_only():
     from circuit_sim.backend.domains.mechanics.detect import Detection
 
