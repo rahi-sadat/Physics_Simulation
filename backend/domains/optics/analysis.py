@@ -173,6 +173,26 @@ def geometry(image, detections):
         bodies.append(candidate)
     centers = [dict(zip(("x", "y"), midpoint(d["bbox"]))) for d in bodies if d["kind"] != "prism_body"]
     axis = detect_optical_axis(gray, centers)
+    if len(centers) > 1:
+        # Lenses and mirrors of one system share the principal axis. A "lens" that
+        # axis never crosses is page texture (a striped cloth or ruled margin under
+        # a photographed book): it must not turn one lens into a compound system or
+        # block the arrow pairing below. Long stripes can win the axis vote, so the
+        # axis is taken through the most confident body alone (bodies are sorted).
+        def crossed(line, d):
+            x = midpoint(d["bbox"])[0]
+            ay = line.start["y"] + (line.end["y"] - line.start["y"]) * x / max(1, width - 1)
+            return d["bbox"][1] <= ay <= d["bbox"][3]
+
+        lead = next(d for d in bodies if d["kind"] != "prism_body")
+        anchor = detect_optical_axis(gray, [dict(zip(("x", "y"), midpoint(lead["bbox"])))])
+        if anchor and crossed(anchor, lead):
+            on_axis = [d for d in bodies if d["kind"] == "prism_body" or crossed(anchor, d)]
+            if len(on_axis) < len(bodies):
+                bodies = on_axis
+                centers = [dict(zip(("x", "y"), midpoint(d["bbox"])))
+                           for d in bodies if d["kind"] != "prism_body"]
+                axis = anchor if len(centers) == 1 else detect_optical_axis(gray, centers)
     # A principal axis touches the bases of both arrows. A long parallel
     # construction ray can otherwise win the Hough vote.
     objects = [d for d in detections if d["kind"] == "object_arrow"]
