@@ -10,8 +10,12 @@ candidate is cleaned before it is chosen:
 * An opening sized to the body removes everything thinner than it: strings,
   arrow shafts, support and hatching lines. Only the piece under the detection's
   centre is kept, so a detached arrowhead goes too.
-* A block keeps its own rectangle (its corners, which an opening rounds), and
-  nothing outside it. A ball or bob keeps its disc.
+* A support line (an incline or floor the body rests on) and everything beyond
+  it stay on the page: SAM often takes the stretch of line under a body, and
+  closing the body would then fill the strip between its wheels and the line.
+* A block keeps its own rectangle (its corners, which an opening rounds), plus
+  solid parts joined to it along an edge (a cart's bumper or cab). A ball or bob
+  keeps its disc.
 
 The candidate that agrees best with the detection and is solid is used. When SAM
 is unavailable, switched off (MECHANICS_SAM=0) or offers no acceptable body, the
@@ -78,7 +82,81 @@ def _fill_holes(mask):
     return out > 0
 
 
-def clean(mask, bbox, kind):
+def _supports(mask, bbox, lines):
+    """Where each support line runs, and everything beyond it, in a local window.
+
+    The line's stroke width is measured where the raw SAM mask took it. The
+    region is removed from the cleaned body only, after its outline is closed, so
+    a wheel resting on the line keeps its rim. `lines` are ((x0, y0), (x1, y1))
+    in the mask's own coordinates. A line that runs through the body (a block
+    sunk into its slope) is left alone.
+    """
+    drop = np.zeros(mask.shape, bool)
+    x0, y0, x1, y1 = bbox
+    side = min(x1 - x0, y1 - y0)
+    c = np.array([(x0 + x1) / 2, (y0 + y1) / 2])
+    h, w = mask.shape
+    yy, xx = np.mgrid[0:h, 0:w]
+    for a, b in lines:
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        length = float(np.linalg.norm(b - a))
+        if length < 4:
+            continue
+        u = (b - a) / length
+        n = np.array([-u[1], u[0]])
+        t = (xx - a[0]) * u[0] + (yy - a[1]) * u[1]
+        d = (xx - a[0]) * n[0] + (yy - a[1]) * n[1]
+        sign = 1.0 if float((c - a) @ n) >= 0 else -1.0
+        clearance = sign * float((c - a) @ n)
+        along = (t >= -2) & (t <= length + 2)
+        near = mask & along & (np.abs(d) <= 8)
+        if not near.any():
+            continue
+        # Stroke thickness of the line where the mask has taken it.
+        thickness = near.sum() / max(1, len(np.unique(np.rint(t[near]))))
+        band = min(0.25 * side, 0.5 * thickness + 2.5)
+        if clearance <= band + 0.15 * side:
+            continue
+        drop |= along & (sign * d <= band)
+    return drop
+
+
+def _attachments(mask, main, radius, r):
+    """Solid parts of the filled mask outside the body's rectangle that join it
+    along an edge: a cart's bumper or cab. Strokes vanish under a small opening;
+    an arrowhead that only touches the body with its tip has no edge contact."""
+    r2 = max(2, int(round(0.15 * radius)))
+    if r2 >= r:
+        return main
+    disc = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r2 + 1, 2 * r2 + 1))
+    fine = cv2.morphologyEx(mask.astype(np.uint8), cv2.MORPH_OPEN, disc) > 0
+    rest = (fine & ~main).astype(np.uint8)
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(rest, connectivity=8)
+    if count <= 1:
+        return main
+    rim = cv2.dilate(main.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    limit = 0.5 * main.sum()
+    out = main.copy()
+    for i in range(1, count):
+        if stats[i, cv2.CC_STAT_AREA] > limit:
+            continue
+        x, y, w, h = stats[i, :4]
+        part = labels[y : y + h, x : x + w] == i
+        contact = int((part & rim[y : y + h, x : x + w]).sum())
+        if not contact:
+            continue
+        width = 2.0 * float(cv2.distanceTransform(np.pad(part, 1).astype(np.uint8), cv2.DIST_L2, 3).max())
+        # A real part survived the opening, so it is at least the disc wide; a
+        # sliver of the body just outside its rectangle is not one.
+        if width < 2 * r2 or contact < 0.6 * width:
+            continue
+        piece = np.zeros(mask.shape, np.uint8)
+        piece[y : y + h, x : x + w] = part
+        out |= (cv2.dilate(piece, disc) > 0) & mask
+    return out
+
+
+def clean(mask, bbox, kind, lines=()):
     """The compact body inside one SAM candidate, or None.
 
     Strokes (strings, arrow shafts, support lines) are thinner than the body and
@@ -98,7 +176,13 @@ def clean(mask, bbox, kind):
     Y = int(max(0, min(ys.min(), np.floor(y0)) - c - 3))
     Z = int(min(w, max(xs.max() + 1, np.ceil(x1) + 1) + c + 3))
     V = int(min(h, max(ys.max() + 1, np.ceil(y1) + 1) + c + 3))
-    local = _clean(mask[Y:V, X:Z], [x0 - X, y0 - Y, x1 - X, y1 - Y], kind, c)
+    box = [x0 - X, y0 - Y, x1 - X, y1 - Y]
+    local = _clean(mask[Y:V, X:Z], box, kind, c)
+    if local is not None and lines:
+        shifted = [((a[0] - X, a[1] - Y), (b[0] - X, b[1] - Y)) for a, b in lines]
+        local = local & ~_supports(mask[Y:V, X:Z], box, shifted)
+        if local.sum() < 12:
+            return None
     if local is None:
         return None
     full = np.zeros(mask.shape, bool)
@@ -138,7 +222,7 @@ def _clean(mask, bbox, kind, c):
     rect = np.zeros(mask.shape, np.uint8)
     corners = cv2.boxPoints(((rx, ry), (rw + 2, rh + 2), angle))
     cv2.fillPoly(rect, [np.rint(corners).astype(np.int32)], 1)
-    return mask & (rect > 0)
+    return _attachments(mask, mask & (rect > 0), radius, r)
 
 
 def quality(body, bbox):
@@ -186,11 +270,11 @@ def edge_support(body, edge_map):
     return float(found[points[:, 1], points[:, 0]].mean())
 
 
-def pick(candidates, bbox, kind, edge_map=None):
+def pick(candidates, bbox, kind, edge_map=None, lines=()):
     """The best cleaned candidate as (mask, box IoU, solidity, edge support), or None."""
     best = None
     for mask, score in candidates:
-        body = clean(mask, bbox, kind)
+        body = clean(mask, bbox, kind, lines)
         if body is None:
             continue
         iou, solidity = quality(body, bbox)
@@ -223,9 +307,13 @@ def outline(body, shape, rim=1):
     return box, polygon.tolist()
 
 
-def _key(image, detections):
+def _key(image, detections, lines=()):
     digest = hashlib.sha1(np.ascontiguousarray(image).tobytes()).hexdigest()
-    return digest, tuple((d.type, tuple(round(v, 1) for v in d.bbox)) for d in detections)
+    return (
+        digest,
+        tuple((d.type, tuple(round(v, 1) for v in d.bbox)) for d in detections),
+        tuple(tuple(round(float(v), 1) for p in line for v in p) for line in lines),
+    )
 
 
 def window(bbox, shape, context=CONTEXT):
@@ -269,13 +357,15 @@ def candidates(image, detections):
     return out
 
 
-def body_outlines(image, detections):
+def body_outlines(image, detections, lines=()):
     """{detection id: {"bbox", "polygon", "box_iou", "solidity"}} for the bodies SAM cut
-    out cleanly. Empty when SAM is off or unavailable; bodies it misses are absent."""
+    out cleanly. Empty when SAM is off or unavailable; bodies it misses are absent.
+    `lines` are the support lines ((x0, y0), (x1, y1)) that stay on the page."""
     bodies = [d for d in detections if d.type in BODIES]
     if not bodies or not enabled():
         return {}
-    key = _key(image, bodies)
+    lines = tuple(lines)
+    key = _key(image, bodies, lines)
     with _cache_lock:
         if key in _cache:
             _cache.move_to_end(key)
@@ -283,7 +373,7 @@ def body_outlines(image, detections):
     found = candidates(image, bodies)
     result = {}
     for d in bodies if found else ():
-        picked = pick(found.get(d.id, []), d.bbox, d.type, edges(image, d.bbox))
+        picked = pick(found.get(d.id, []), d.bbox, d.type, edges(image, d.bbox), lines)
         if picked is None:
             continue
         body, iou, solidity, support = picked

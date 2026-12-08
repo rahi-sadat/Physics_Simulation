@@ -46,6 +46,27 @@ def arc_points(scene, near, reach):
     return result
 
 
+def incline_angle(surface, token, measured):
+    """The incline's rise angle for a printed angle label.
+
+    A label at the foot is the rise angle. A label at the top vertex measures the
+    slope against the vertical drop there (90° minus the rise) or, by alternate
+    angles, against a horizontal top edge (the rise itself). The drawn slope
+    decides which: the reading closer to the measured angle is used.
+    """
+    number = token.number
+    line = surface.get("polyline") or []
+    if surface.get("type") != "incline" or len(line) < 2 or not 0 < number < 90:
+        return number
+    at = centre(token.bbox)
+    if math.dist(at, line[-1]) >= math.dist(at, line[0]):
+        return number
+    if not measured or measured.get("number") is None or measured.get("source") != "geometry":
+        return number
+    drawn = measured["number"]
+    return 90.0 - number if abs(90.0 - number - drawn) < abs(number - drawn) else number
+
+
 def val(token, confidence):
     return dict(
         number=token.number,
@@ -248,7 +269,11 @@ def sole_owner(scene, possible, token, row, report):
     if any(r["accepted"] and r.get("path") == path for r in report):
         return
     confidence = token.confidence * 0.8
-    if not put(scene, path, val(token, confidence)):
+    value = val(token, confidence)
+    if token.kind == "angle":
+        surface = next((s for s in scene["surfaces"] if s["id"] == target["ref"]), {})
+        value["number"] = incline_angle(surface, token, surface.get("angle_deg"))
+    if not put(scene, path, value):
         return
     row.update(
         ref=target["ref"], path=path, accepted=True, reason="sole_owner", confidence=confidence
@@ -355,13 +380,14 @@ def associate(scene, tokens, detection_confidences=None):
                 )
             elif target["path"]:
                 old = None
+                value = val(token, confidence)
                 if token.kind == "angle":
-                    old = next((s for s in scene["surfaces"] if s["id"] == target["ref"]), {}).get(
-                        "angle_deg"
-                    )
-                if not put(scene, target["path"], val(token, confidence)):
+                    surface = next((s for s in scene["surfaces"] if s["id"] == target["ref"]), {})
+                    old = surface.get("angle_deg")
+                    value["number"] = incline_angle(surface, token, old)
+                if not put(scene, target["path"], value):
                     row.update(accepted=False, reason="user_value_preserved")
-                elif old and old["number"] is not None and abs(old["number"] - token.number) > 5:
+                elif old and old["number"] is not None and abs(old["number"] - value["number"]) > 5:
                     scene["warnings"].append(
                         dict(
                             code="angle_mismatch",
