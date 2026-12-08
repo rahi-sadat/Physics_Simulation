@@ -174,8 +174,15 @@ export function solve(
   }
   const ids = net.nodes.filter((n) => n.id !== ground).map((n) => n.id),
     index = new Map(ids.map((n, i) => [n, i]));
+  // Ammeters are branch elements (Va - Vb = r I) with their current solved
+  // directly, as a real ammeter sits in series and reads the branch current. A
+  // near-zero resistance as a huge conductance would turn round-off in the node
+  // voltages into phantom current (about 1 nA through an open circuit).
   const vs = cs.filter(
-    (c) => voltageTypes.has(c.type) || (c.type === "inductor" && dt),
+    (c) =>
+      voltageTypes.has(c.type) ||
+      meters.has(c.type) ||
+      (c.type === "inductor" && dt),
   );
   const branches = new Map(vs.map((c, i) => [c.id, ids.length + i]));
   const size = ids.length + vs.length;
@@ -215,7 +222,6 @@ export function solve(
       h = 0;
     if (resistive.has(c.type)) g = 1 / Math.max(Math.abs(value), 1e-9);
     else if (c.type === "switch") g = c.switch_closed ? 1000 : 0;
-    else if (meters.has(c.type)) g = 1 / Math.max(c.value.number ?? 0, 1e-6);
     else if (c.type === "voltmeter") g = 1e-9;
     else if (c.type === "inductor" && !dt) g = 1e6;
     else if (c.type === "capacitor" && dt) {
@@ -247,6 +253,9 @@ export function solve(
         const r = Math.max(value, 1e-15) / dt!;
         A[k][k] = -r;
         z[k] = -r * (state[c.id] ?? c.initial_current);
+      } else if (meters.has(c.type)) {
+        // Its own resistance only; an ideal meter (r = 0) drops no voltage.
+        A[k][k] = -Math.max(c.value.number ?? 0, 0);
       } else {
         let r = c.internal_resistance || 0;
         if (path !== null) {
@@ -292,7 +301,10 @@ export function solve(
         A[branches.get(c.id)!][branches.get(c.id)!] = -0.001;
         internal[c.id] = 0.001;
         warn("conflicting_sources", c.id);
-      }
+      } else if (meters.has(c.type) && !A[branches.get(c.id)!][branches.get(c.id)!])
+        // A loop of ideal meters alone (no resistance anywhere) splits its
+        // current arbitrarily; a micro-ohm each makes it share equally.
+        A[branches.get(c.id)!][branches.get(c.id)!] = -1e-6;
     x = gaussian(A, z);
   }
   const voltages: Record<string, number> = Object.fromEntries(
