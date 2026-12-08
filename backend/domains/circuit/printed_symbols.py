@@ -513,9 +513,20 @@ def open_contacts(image):
     h, w = ink.shape
     tree = cKDTree(centers)
 
+    steps = np.arange(18, dtype=float)
+
     def samples(a, b):
-        pts = np.linspace(a, b, 18).round().astype(int)
-        return (ink[pts[:, 1].clip(0, h - 1), pts[:, 0].clip(0, w - 1)] > 0).mean()
+        """Ink fraction along each segment a[k]→b[k] (18 points, as np.linspace)."""
+        a, b = np.atleast_2d(a), np.atleast_2d(b)
+        pts = steps[None, :, None] * ((b - a) / 17)[:, None, :] + a[:, None, :]
+        pts[:, -1] = b
+        pts = pts.round().astype(int)
+        return (ink[pts[..., 1].clip(0, h - 1), pts[..., 0].clip(0, w - 1)] > 0).mean(axis=1)
+
+    # Every blade direction is tried at once (same order as one angle at a time).
+    thetas = np.arange(0, 2 * np.pi, np.pi / 24)
+    axes = np.stack((np.cos(thetas), np.sin(thetas)), axis=1)
+    normals = np.stack((-axes[:, 1], axes[:, 0]), axis=1)
 
     result = []
     used = set()
@@ -529,26 +540,24 @@ def open_contacts(image):
             gap = np.linalg.norm(tip - fixed)
             if not (0.65 * radius < other < 1.55 * radius and 2.7 * radius < gap < 7 * radius):
                 continue
-            if samples(fixed + (tip - fixed) * 0.33, fixed + (tip - fixed) * 0.68) > 0.27:
+            if samples(fixed + (tip - fixed) * 0.33, fixed + (tip - fixed) * 0.68)[0] > 0.27:
                 continue
+            # The fixed contact's own lead, and the blade lying across the gap.
+            lead = samples(fixed + axes * radius * 1.5, fixed + axes * radius * 3.4) >= 0.85
+            lateral = np.abs((normals * (tip - fixed)).sum(axis=1))
+            ok = axes[lead & (0.30 * gap < lateral) & (lateral < 1.02 * gap)]
             best = None
-            for theta in np.arange(0, 2 * np.pi, np.pi / 24):
-                axis = np.array([np.cos(theta), np.sin(theta)])
-                if samples(fixed + axis * radius * 1.5, fixed + axis * radius * 3.4) < 0.85:
-                    continue
-                lateral = abs((tip - fixed) @ np.array([-axis[1], axis[0]]))
-                if not 0.30 * gap < lateral < 1.02 * gap:
-                    continue
-                for length in np.linspace(gap * 0.85, gap * 2.05, 10):
-                    hinge = fixed - axis * length
-                    if samples(hinge - axis * radius, hinge - axis * radius * 3.2) < 0.80:
-                        continue
-                    open_gap = samples(fixed - axis * radius * 1.5, hinge + axis * radius)
-                    blade = samples(hinge, tip)
-                    if blade > 0.65 and open_gap < 0.35:
-                        score = blade - open_gap
-                        if best is None or score > best[0]:
-                            best = (score, hinge)
+            if len(ok):
+                lengths = np.linspace(gap * 0.85, gap * 2.05, 10)
+                axis = np.repeat(ok, len(lengths), axis=0)
+                hinge = fixed - axis * np.tile(lengths, len(ok))[:, None]
+                pivot = samples(hinge - axis * radius, hinge - axis * radius * 3.2) >= 0.80
+                open_gap = samples(fixed - axis * radius * 1.5, hinge + axis * radius)
+                blade = samples(hinge, np.broadcast_to(tip, hinge.shape))
+                good = pivot & (blade > 0.65) & (open_gap < 0.35)
+                if good.any():
+                    score = np.where(good, blade - open_gap, -np.inf)
+                    best = (score.max(), hinge[int(np.argmax(score))])
             if best:
                 hinge = best[1]
                 pts = np.vstack((fixed, tip, hinge))
