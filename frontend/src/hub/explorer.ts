@@ -39,6 +39,8 @@ interface Sim {
   /** Mechanics on the page loops its motion; the chip pauses or resumes it. */
   playing?: boolean;
   needsValues?: boolean;
+  /** "Try again" on a failed figure: the server must not answer from its cache. */
+  retry?: boolean;
   cancelFrameWait?: () => void;
 }
 
@@ -114,8 +116,8 @@ export class Explorer {
     return url.pathname + url.search;
   }
 
-  private async prepare(url: string) {
-    const response = await fetch(url + "&summary=true", { method: "POST" });
+  private async prepare(url: string, retry = false) {
+    const response = await fetch(url + "&summary=true" + (retry ? "&retry=true" : ""), { method: "POST" });
     if (!response.ok) throw new Error("Could not prepare this figure.");
     return await response.json() as {state: string; reason?: string; analysis_seconds?: number; needs_values?: boolean};
   }
@@ -582,6 +584,7 @@ export class Explorer {
       sim.state === "analysing"
     )
       return;
+    sim.retry = sim.state === "failed";
     sim.state = "queued";
     this.renderSim(sim);
   }
@@ -620,7 +623,8 @@ export class Explorer {
     if (prepared) {
       let reason: string | undefined;
       try {
-        const report = await this.prepare(prepared);
+        const report = await this.prepare(prepared, sim.retry);
+        sim.retry = false;
         if (!this.sims.includes(sim) || sim.domain !== domain) return;
         sim.seconds = report.analysis_seconds;
         sim.needsValues = report.needs_values;

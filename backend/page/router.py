@@ -175,6 +175,7 @@ def prepare_figure(
     v: str,
     lang: str = "en",
     summary: bool = False,
+    retry: bool = False,
 ):
     from ..app.analysis import run_analysis
     from ..domains import get
@@ -197,6 +198,10 @@ def prepare_figure(
         lock = doc.setdefault("prepare_locks", {}).setdefault(key, threading.Lock())
     with lock:
         cache = doc.setdefault("prepared", {})
+        if retry and key in cache and cache[key][0]:
+            # "Try again" after a failure: a transient error (OCR out of memory) or
+            # a fixed server must get a fresh analysis, not the stored failure.
+            del cache[key]
         if key not in cache:
             x, y, r, b = figure["bbox"]
             page = _page_image(doc, index)
