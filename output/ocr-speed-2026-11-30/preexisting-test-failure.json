@@ -1,7 +1,0 @@
-{
-  "test": "test_circuit_implementation_fixtures_and_original_tests_match_import",
-  "first_failing_file": "backend/domains/circuit/annotations.py",
-  "working_file_equals_HEAD": true,
-  "HEAD_already_mismatches_manifest": true,
-  "scope": "Existing historical M7 structural manifest; file and manifest not modified by OCR work."
-}
