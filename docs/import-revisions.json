@@ -65,6 +65,13 @@
       "text_sha256_lf": "81fdc7f6839db91c4e93fd4e7a726085df3dfa6d9b45059d3896fb5440e05681",
       "commit": "06015dc7068075fdd04b301ab134594f0a01e77d",
       "reason": "Already committed change: perf(analysis): analyse the figures of a PDF in parallel. Tests pin one OCR worker and reset the analysis slots so the queue behaviour they check is unchanged."
+    },
+    {
+      "path": "frontend/public/demos/index.json",
+      "source_sha256": "021de24c968c6685d088180d0549695403e8248c3c13e3105acfc813a38aec14",
+      "text_sha256_lf": "4112845d8540d314184e9281c0aabf1853eac9707853e070e3739505c8cadc7e",
+      "commit": "3f4a3b2cfacdd1ab68b828876886ad684ef5fcec",
+      "reason": "Committed change: fix(assets): replace sample and test figures with project-drawn ones. Three circuit demos leave the demo menu; their files are listed under 'removed'."
     }
   ],
   "removed": [
