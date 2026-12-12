@@ -379,8 +379,7 @@ Pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 - Md. Torikul Islam, Khulna University of Engineering & Technology
 
 The project began as a CSE 3200 project at the Department of Computer Science and
-Engineering, KUET, supervised by Safin Ahmmed. The circuit module grew out of Md.
-Torikul Islam's earlier circuit simulator; see [docs/IMPORT.md](docs/IMPORT.md).
+Engineering, KUET, supervised by Safin Ahmmed.
 
 ## Licence
 
