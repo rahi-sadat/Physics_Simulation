@@ -376,13 +376,13 @@
       "id": "mixed_page",
       "split": "calibration",
       "path": "fixtures/pages/mixed_page.png",
-      "sha256": "ec920c0d9ec7a5f19e41b6b4c496f0794b880cfd952e777cd3e56e503a06f524",
+      "sha256": "52d25d2f068c0cf4330a5afa4a2675bda4e4aa7ff6a260d8281512b6fdd0f379",
       "figures": [
         [
-          85,
-          215,
-          700,
-          565
+          76,
+          277,
+          699,
+          582
         ],
         [
           805,
@@ -399,16 +399,16 @@
       ],
       "required_labels": [
         [
-          90,
-          405,
-          200,
-          470
+          81,
+          412,
+          142,
+          440
         ],
         [
-          590,
-          355,
-          670,
-          400
+          635,
+          427,
+          694,
+          474
         ],
         [
           460,

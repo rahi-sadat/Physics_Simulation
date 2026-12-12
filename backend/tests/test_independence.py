@@ -150,8 +150,19 @@ def test_circuit_implementation_fixtures_and_original_tests_match_import():
     revisions = {row["path"]: row for row in ledger["revisions"]}
     assert len(revisions) == len(ledger["revisions"])
     assert set(revisions) <= {row["path"] for row in manifest["files"]}
+    # Imported files deleted on purpose (for example third-party artwork). The
+    # ledger keeps their import hash and reason; the file must really be gone.
+    removed = {row["path"]: row for row in ledger.get("removed", [])}
+    assert set(removed) <= {row["path"] for row in manifest["files"]}
+    assert not set(removed) & set(revisions)
 
     def check_file(item):
+        if item["path"] in removed:
+            row = removed[item["path"]]
+            assert row["source_sha256"] == item.get("text_sha256_lf", item["sha256"]), item["path"]
+            assert row["reason"], item["path"]
+            assert not (ROOT / item["path"]).exists(), item["path"]
+            return
         data = (ROOT / item["path"]).read_bytes()
         expected = item.get("text_sha256_lf", item["sha256"])
         revision = revisions.get(item["path"])

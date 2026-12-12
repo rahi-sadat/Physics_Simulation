@@ -12,12 +12,8 @@ bug: a 15 m/s, 60 degree launch, a dashed trajectory, and a solid hatched ground
 line. Its regression checks that rejecting a floor-like fit does not discard the
 valid printed arc, and that the arc remains registered to the launch ball.
 
-`ncert-pendulum.png` is the NCERT Fig. 13.17(a) crop that was the textbook pendulum
-example before the owner's Bengali diagram replaced it (see
-`fixtures/mechanics/textbook/README.md` for its source).
-
-`body_masks.json` holds masks of the bodies that move in 8 real figures. The
-figures are these assets, the textbook examples and the homepage samples. It is
+`body_masks.json` holds masks of the bodies that move in 6 figures (5 images). The
+figures are these assets, the pendulum example and the homepage samples. It is
 used by `test_sam_cutouts.py` and `backend.tools.mechanics.eval_masks` to compare
 the SAM 2 and classical cut-outs. Each mask is a circle or rotated rectangle. It
 was measured from the body's fill and outline, including the printed outline,
