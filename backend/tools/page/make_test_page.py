@@ -13,7 +13,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
 FIGURES = [
-    ("circuit", ROOT / "frontend/public/demos/series-parallel.png"),
+    ("circuit", ROOT / "frontend/public/samples/parallel-circuit.png"),
     ("optics", ROOT / "frontend/public/optics/library/03_convex_lens_between_F_2F.png"),
     ("mechanics", ROOT / "backend/tests/mechanics/assets/user-pendulum.png"),
 ]
@@ -76,7 +76,7 @@ def second_page(out=ROOT / "fixtures/pages"):
     items = [
         (ROOT / "frontend/public/optics/library/06_concave_mirror_beyond_C.png", (80, y, 700)),
         (ROOT / "frontend/public/samples/incline.png", (840, y + 40, 580)),
-        (ROOT / "frontend/public/demos/parallel-three.png", (300, y + 760, 820)),
+        (ROOT / "frontend/public/samples/series-parallel.png", (300, y + 760, 820)),
     ]
     for path, (x, top, width) in items:
         fig = fit(cv2.imread(str(path)), width)

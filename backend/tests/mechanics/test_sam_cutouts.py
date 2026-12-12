@@ -122,7 +122,7 @@ def test_sam_cutouts_beat_classical_on_real_figures(monkeypatch):
         by.setdefault((r["image"], r["body"]), {})[r["method"]] = r
     summary = eval_masks.summary(rows)
     classical, sam = summary["classical"], summary["sam2"]
-    assert sam["n"] == classical["n"] == 8
+    assert sam["n"] == classical["n"] == 6
     assert sam["mean_iou"] >= classical["mean_iou"] + 0.05
     assert sam["min_iou"] > classical["min_iou"]
     assert sam["max_moved_ink"] <= 0.5  # % of the body's area

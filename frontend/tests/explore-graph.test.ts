@@ -62,8 +62,8 @@ test("prediction score: the right curve beats the wrong trend", () => {
 
 test("circuit sweep: series current falls as a resistor grows", () => {
   const net: Netlist = JSON.parse(
-    readFileSync(new URL("../public/demos/series-parallel.json", import.meta.url), "utf8"),
-  );
+    readFileSync(new URL("../../fixtures/series.json", import.meta.url), "utf8"),
+  ).netlist;
   const r = net.components.find((c) => c.type === "resistor")!;
   const source = net.components.find((c) => ["dc_source", "battery"].includes(c.type))!;
   const before = readSolution(net, solve(net))[`${source.id}.i`];

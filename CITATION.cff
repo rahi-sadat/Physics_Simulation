@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "Living Physics: interactive simulation of textbook figures by using object detection"
+type: software
+authors:
+  - family-names: "Ruhan"
+    given-names: "Rahi Sadat"
+    affiliation: "Khulna University of Engineering & Technology"
+  - family-names: "Islam"
+    given-names: "Md. Torikul"
+    affiliation: "Khulna University of Engineering & Technology"
+version: "0.1.0"
+license: AGPL-3.0-only
+repository-code: "https://github.com/rahi-sadat/Physics_Simulation"
+keywords:
+  - physics education
+  - interactive simulation
+  - object detection
+  - document image analysis
+  - circuit analysis
+  - ray optics
+  - classical mechanics
+  - Bangla

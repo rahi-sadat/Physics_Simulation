@@ -65,6 +65,45 @@
       "text_sha256_lf": "81fdc7f6839db91c4e93fd4e7a726085df3dfa6d9b45059d3896fb5440e05681",
       "commit": "06015dc7068075fdd04b301ab134594f0a01e77d",
       "reason": "Already committed change: perf(analysis): analyse the figures of a PDF in parallel. Tests pin one OCR worker and reset the analysis slots so the queue behaviour they check is unchanged."
+    },
+    {
+      "path": "frontend/public/demos/index.json",
+      "source_sha256": "021de24c968c6685d088180d0549695403e8248c3c13e3105acfc813a38aec14",
+      "text_sha256_lf": "4112845d8540d314184e9281c0aabf1853eac9707853e070e3739505c8cadc7e",
+      "commit": "3f4a3b2cfacdd1ab68b828876886ad684ef5fcec",
+      "reason": "Committed change: fix(assets): replace sample and test figures with project-drawn ones. Three circuit demos leave the demo menu; their files are listed under 'removed'."
+    }
+  ],
+  "removed": [
+    {
+      "path": "frontend/public/demos/parallel-three.png",
+      "source_sha256": "167ebff80d00595c8f56ec3352ccc73165205c1ba2849a758e071247c0e7b6ec",
+      "reason": "Removed 2026-12-12: scan of a circuit figure from an NCTB textbook. Publisher artwork is not redistributed; see docs/ASSET_SOURCES.md."
+    },
+    {
+      "path": "frontend/public/demos/parallel-three.json",
+      "source_sha256": "3beb433cd6157ab9c2f7cfde046d6cef448b5b80e6f9d312a579c095f1f5aa7b",
+      "reason": "Removed 2026-12-12: netlist aligned to that scan. Publisher artwork is not redistributed; see docs/ASSET_SOURCES.md."
+    },
+    {
+      "path": "frontend/public/demos/parallel-two.png",
+      "source_sha256": "21e520de9e4b8ae0d00c44579c2f2c158d9066ebb402eda2c3f3babd90a12775",
+      "reason": "Removed 2026-12-12: scan of a circuit figure from an NCTB textbook. Publisher artwork is not redistributed; see docs/ASSET_SOURCES.md."
+    },
+    {
+      "path": "frontend/public/demos/parallel-two.json",
+      "source_sha256": "9316142190452c7b9ef351871f94179df27fbf5debc71a83afc627e64968922f",
+      "reason": "Removed 2026-12-12: netlist aligned to that scan. Publisher artwork is not redistributed; see docs/ASSET_SOURCES.md."
+    },
+    {
+      "path": "frontend/public/demos/series-parallel.png",
+      "source_sha256": "b266375a46383cf35300a5ecbb1a37cc7db7609c5a6d11a24643ec2eaa04c79c",
+      "reason": "Removed 2026-12-12: scan of a circuit figure from an NCTB textbook. Publisher artwork is not redistributed; see docs/ASSET_SOURCES.md."
+    },
+    {
+      "path": "frontend/public/demos/series-parallel.json",
+      "source_sha256": "b6fd27ccca637b08425409a48d6275e0e2daafdd346998f14e0b99c289686e48",
+      "reason": "Removed 2026-12-12: netlist aligned to that scan. Publisher artwork is not redistributed; see docs/ASSET_SOURCES.md."
     }
   ]
 }

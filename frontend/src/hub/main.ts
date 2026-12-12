@@ -15,8 +15,8 @@ const SAMPLES: { file: string; title: string; domains: string[]; preview?: strin
   { file: "exercise-page.png", title: "Textbook page with three figures", domains: ["circuit", "optics", "mechanics"] },
   { file: "two-page-chapter.pdf", preview: "chapter-preview.png", title: "PDF chapter, two pages", domains: ["optics", "mechanics", "circuit"] },
   { file: "parallel-circuit.png", title: "Parallel resistor network", domains: ["circuit"] },
-  { file: "convex-lens.png", title: "Convex lens: object at the focus", domains: ["optics"] },
-  { file: "block-inclined-plane.png", title: "Block on an inclined plane", domains: ["mechanics"] },
+  { file: "concave-mirror.png", title: "Concave mirror: object beyond C", domains: ["optics"] },
+  { file: "incline.png", title: "Rolling cylinder on an incline", domains: ["mechanics"] },
 ];
 
 const LABS = [
