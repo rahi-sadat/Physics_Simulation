@@ -74,3 +74,6 @@ tmp/
 # Editor settings are per-machine.
 .vscode/
 .idea/
+
+# Exported form answers stay local.
+docs/study/trial/*.csv

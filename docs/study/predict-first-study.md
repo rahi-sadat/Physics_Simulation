@@ -1,5 +1,8 @@
 # Predict-first study: protocol, quiz and analysis
 
+> This was the first pilot design (app versus a chat model, with classmates). For the
+> student and teacher feedback forms, use [trial/README.md](trial/README.md).
+
 A small pilot that turns the Predict feature into a measured contribution. It asks one
 question: after ten minutes on the same problems, do students who **predict, then
 observe, then explain** in Living Physics learn more than students who read a ChatGPT
