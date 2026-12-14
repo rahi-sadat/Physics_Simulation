@@ -1,0 +1,392 @@
+{
+  "circuit_active_cvat2740033": {
+    "all": {
+      "precision": 0.891,
+      "recall": 0.764,
+      "mAP50": 0.882,
+      "mAP50-95": 0.665,
+      "per_class": {
+        "resistor": {
+          "precision": 0.988,
+          "recall": 0.891,
+          "mAP50": 0.971,
+          "mAP50-95": 0.696
+        },
+        "voltage_source": {
+          "precision": 0.857,
+          "recall": 0.929,
+          "mAP50": 0.954,
+          "mAP50-95": 0.776
+        },
+        "switch": {
+          "precision": 0.764,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50-95": 0.608
+        },
+        "ammeter": {
+          "precision": 0.845,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50-95": 0.895
+        },
+        "voltmeter": {
+          "precision": 1.0,
+          "recall": 0.0,
+          "mAP50": 0.497,
+          "mAP50-95": 0.348
+        }
+      }
+    },
+    "conf025": {
+      "precision": 0.722,
+      "recall": 0.764,
+      "mAP50": 0.762,
+      "mAP50-95": 0.584,
+      "per_class": {
+        "resistor": {
+          "precision": 0.988,
+          "recall": 0.891,
+          "mAP50": 0.905,
+          "mAP50-95": 0.656
+        },
+        "voltage_source": {
+          "precision": 0.857,
+          "recall": 0.929,
+          "mAP50": 0.916,
+          "mAP50-95": 0.76
+        },
+        "switch": {
+          "precision": 0.764,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50-95": 0.608
+        },
+        "ammeter": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50-95": 0.895
+        },
+        "voltmeter": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "mAP50": 0.0,
+          "mAP50-95": 0.0
+        }
+      }
+    }
+  },
+  "circuit_new_textbook_reviewed": {
+    "all": {
+      "precision": 0.855,
+      "recall": 0.763,
+      "mAP50": 0.831,
+      "mAP50-95": 0.545,
+      "per_class": {
+        "resistor": {
+          "precision": 0.923,
+          "recall": 0.887,
+          "mAP50": 0.951,
+          "mAP50-95": 0.573
+        },
+        "voltage_source": {
+          "precision": 0.73,
+          "recall": 0.929,
+          "mAP50": 0.884,
+          "mAP50-95": 0.639
+        },
+        "switch": {
+          "precision": 0.809,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50-95": 0.55
+        },
+        "ammeter": {
+          "precision": 0.811,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50-95": 0.796
+        },
+        "voltmeter": {
+          "precision": 1.0,
+          "recall": 0.0,
+          "mAP50": 0.332,
+          "mAP50-95": 0.166
+        }
+      }
+    },
+    "conf025": {
+      "precision": 0.756,
+      "recall": 0.762,
+      "mAP50": 0.744,
+      "mAP50-95": 0.495,
+      "per_class": {
+        "resistor": {
+          "precision": 0.943,
+          "recall": 0.883,
+          "mAP50": 0.87,
+          "mAP50-95": 0.526
+        },
+        "voltage_source": {
+          "precision": 0.839,
+          "recall": 0.929,
+          "mAP50": 0.859,
+          "mAP50-95": 0.605
+        },
+        "switch": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50-95": 0.55
+        },
+        "ammeter": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50-95": 0.796
+        },
+        "voltmeter": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "mAP50": 0.0,
+          "mAP50-95": 0.0
+        }
+      }
+    }
+  },
+  "mechanics_active": {
+    "all": {
+      "precision": 0.776,
+      "recall": 0.786,
+      "mAP50": 0.756,
+      "mAP50-95": 0.52,
+      "per_class": {
+        "block": {
+          "precision": 1.0,
+          "recall": 0.96,
+          "mAP50": 0.995,
+          "mAP50-95": 0.835
+        },
+        "ball": {
+          "precision": 0.591,
+          "recall": 0.8,
+          "mAP50": 0.755,
+          "mAP50-95": 0.595
+        },
+        "bob": {
+          "precision": 0.871,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50-95": 0.928
+        },
+        "incline": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50-95": 0.932
+        },
+        "floor": {
+          "precision": 0.31,
+          "recall": 0.365,
+          "mAP50": 0.175,
+          "mAP50-95": 0.068
+        },
+        "wall": {
+          "precision": 0.736,
+          "recall": 0.667,
+          "mAP50": 0.665,
+          "mAP50-95": 0.499
+        },
+        "ceiling": {
+          "precision": 0.393,
+          "recall": 0.667,
+          "mAP50": 0.679,
+          "mAP50-95": 0.343
+        },
+        "pivot": {
+          "precision": 1.0,
+          "recall": 0.948,
+          "mAP50": 0.995,
+          "mAP50-95": 0.472
+        },
+        "ground_hatch": {
+          "precision": 0.333,
+          "recall": 0.31,
+          "mAP50": 0.204,
+          "mAP50-95": 0.091
+        },
+        "pulley": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50-95": 0.895
+        },
+        "rope": {
+          "precision": 1.0,
+          "recall": 0.833,
+          "mAP50": 0.855,
+          "mAP50-95": 0.471
+        },
+        "arrow_force": {
+          "precision": 0.872,
+          "recall": 0.867,
+          "mAP50": 0.808,
+          "mAP50-95": 0.493
+        },
+        "arrow_velocity": {
+          "precision": 0.833,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50-95": 0.764
+        },
+        "angle_mark": {
+          "precision": 0.849,
+          "recall": 0.818,
+          "mAP50": 0.806,
+          "mAP50-95": 0.473
+        },
+        "axis": {
+          "precision": 0.562,
+          "recall": 0.5,
+          "mAP50": 0.33,
+          "mAP50-95": 0.066
+        },
+        "trajectory_arc": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50-95": 0.655
+        },
+        "dimension_line": {
+          "precision": 0.709,
+          "recall": 0.5,
+          "mAP50": 0.495,
+          "mAP50-95": 0.223
+        },
+        "text_label": {
+          "precision": 0.916,
+          "recall": 0.907,
+          "mAP50": 0.875,
+          "mAP50-95": 0.553
+        }
+      }
+    },
+    "conf025": {
+      "precision": 0.835,
+      "recall": 0.744,
+      "mAP50": 0.703,
+      "mAP50-95": 0.493,
+      "per_class": {
+        "block": {
+          "precision": 1.0,
+          "recall": 0.8,
+          "mAP50": 0.795,
+          "mAP50-95": 0.715
+        },
+        "ball": {
+          "precision": 0.667,
+          "recall": 0.8,
+          "mAP50": 0.755,
+          "mAP50-95": 0.595
+        },
+        "bob": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50-95": 0.928
+        },
+        "incline": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50-95": 0.932
+        },
+        "floor": {
+          "precision": 0.2,
+          "recall": 0.2,
+          "mAP50": 0.039,
+          "mAP50-95": 0.012
+        },
+        "wall": {
+          "precision": 1.0,
+          "recall": 0.667,
+          "mAP50": 0.665,
+          "mAP50-95": 0.499
+        },
+        "ceiling": {
+          "precision": 0.5,
+          "recall": 0.667,
+          "mAP50": 0.555,
+          "mAP50-95": 0.244
+        },
+        "pivot": {
+          "precision": 1.0,
+          "recall": 0.75,
+          "mAP50": 0.745,
+          "mAP50-95": 0.347
+        },
+        "ground_hatch": {
+          "precision": 0.25,
+          "recall": 0.2,
+          "mAP50": 0.098,
+          "mAP50-95": 0.039
+        },
+        "pulley": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50-95": 0.895
+        },
+        "rope": {
+          "precision": 1.0,
+          "recall": 0.714,
+          "mAP50": 0.715,
+          "mAP50-95": 0.445
+        },
+        "arrow_force": {
+          "precision": 0.929,
+          "recall": 0.867,
+          "mAP50": 0.808,
+          "mAP50-95": 0.489
+        },
+        "arrow_velocity": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50-95": 0.764
+        },
+        "angle_mark": {
+          "precision": 0.9,
+          "recall": 0.818,
+          "mAP50": 0.806,
+          "mAP50-95": 0.473
+        },
+        "axis": {
+          "precision": 0.667,
+          "recall": 0.5,
+          "mAP50": 0.33,
+          "mAP50-95": 0.066
+        },
+        "trajectory_arc": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "mAP50": 0.995,
+          "mAP50-95": 0.655
+        },
+        "dimension_line": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "mAP50": 0.495,
+          "mAP50-95": 0.223
+        },
+        "text_label": {
+          "precision": 0.925,
+          "recall": 0.907,
+          "mAP50": 0.875,
+          "mAP50-95": 0.548
+        }
+      }
+    }
+  }
+}

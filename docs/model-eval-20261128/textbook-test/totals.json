@@ -1,0 +1,70 @@
+{
+  "diagrams": {
+    "gt": 103,
+    "found": 86,
+    "false": 9,
+    "missed": 11,
+    "wrongclass": 6,
+    "galv_gt": 4,
+    "by_class": {
+      "resistor": {
+        "gt": 71,
+        "found": 62
+      },
+      "switch": {
+        "gt": 3,
+        "found": 1
+      },
+      "voltage_source": {
+        "gt": 23,
+        "found": 21
+      },
+      "galvanometer": {
+        "gt": 4,
+        "found": 0
+      },
+      "ammeter": {
+        "gt": 2,
+        "found": 2
+      }
+    },
+    "recall": 0.835,
+    "precision": 0.851
+  },
+  "photos": {
+    "gt": 865,
+    "found": 376,
+    "false": 341,
+    "missed": 476,
+    "wrongclass": 13,
+    "galv_gt": 14,
+    "by_class": {
+      "resistor": {
+        "gt": 571,
+        "found": 236
+      },
+      "voltage_source": {
+        "gt": 229,
+        "found": 132
+      },
+      "ammeter": {
+        "gt": 12,
+        "found": 7
+      },
+      "galvanometer": {
+        "gt": 14,
+        "found": 0
+      },
+      "switch": {
+        "gt": 37,
+        "found": 1
+      },
+      "voltmeter": {
+        "gt": 2,
+        "found": 0
+      }
+    },
+    "recall": 0.435,
+    "precision": 0.515
+  }
+}
