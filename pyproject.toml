@@ -15,6 +15,14 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F63", "F7", "F82"]
 
+[tool.ruff.lint.per-file-ignores]
+# Older report and diagram scripts written in a compact style; new code is checked in full.
+"analyze.py" = ["E701", "E702"]
+"tools/build_mixed_training.py" = ["E741"]
+"backend/domains/optics/optics_text.py" = ["E402"]
+"backend/domains/optics/rays.py" = ["E702", "E731", "E741"]
+"backend/tools/optics/*.py" = ["E401", "E701", "E702", "E731"]
+
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}
 
