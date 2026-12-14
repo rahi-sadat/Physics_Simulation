@@ -344,6 +344,10 @@ def detect(image, threshold=None, tiled=False, check=lambda: None):
                 )
 
     kept, measured, lead_axes = resolve_boxes(image, boxes)
+    # detector.disabled_classes (config.local.yaml) switches part types off, e.g.
+    # [resistor]. Filtered after resolve_boxes, which also adds printed zig-zags.
+    off = set(cfg.get("disabled_classes") or [])
+    kept = [k for k in kept if k[0] not in off]
     cs = []
     annotations = []
     counts = {}
