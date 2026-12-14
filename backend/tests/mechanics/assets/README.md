@@ -18,8 +18,8 @@ used by `test_sam_cutouts.py` and `backend.tools.mechanics.eval_masks` to compar
 the SAM 2 and classical cut-outs. Each mask is a circle or rotated rectangle. It
 was measured from the body's fill and outline, including the printed outline,
 and checked by eye on overlays. Arrows, strings, support lines and labels outside
-the body are not part of it. Claude measured these masks; they are not
-human-reviewed gold. The stored detections are the output of
+the body are not part of it. The masks were measured with an AI coding assistant
+and have not yet been reviewed by a person, so they are not gold labels. The stored detections are the output of
 `models/mechanics.pt` on 2026-12-05, kept so that the comparison does not depend
 on retraining.
 

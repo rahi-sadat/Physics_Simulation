@@ -1,7 +1,7 @@
 {
  "kind": "mechanics-body-mask-gold",
  "version": 1,
- "note": "Masks of the body that moves, measured from each body's fill and outline (circle or rotated rectangle including its printed outline) and checked by eye on overlays. Arrows, strings, support lines and labels outside the body are not part of it. Measured by Claude for the SAM 2 cut-out evaluation; not human-reviewed gold. Detections are the output of models/mechanics.pt on 2026-12-05.",
+ "note": "Masks of the body that moves, measured from each body's fill and outline (circle or rotated rectangle including its printed outline) and checked by eye on overlays. Arrows, strings, support lines and labels outside the body are not part of it. Measured with an AI coding assistant for the SAM 2 cut-out evaluation; not yet reviewed by a person. Detections are the output of models/mechanics.pt on 2026-12-05.",
  "images": [
   {
    "image": "fixtures/mechanics/textbook/pendulum.png",
