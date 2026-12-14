@@ -1,0 +1,25 @@
+{
+  "figures": [
+    {
+      "file": "c01.jpg",
+      "domain": "circuit",
+      "kind": "resistor",
+      "values": [6, 3, 2, 12],
+      "source": "Drawn by the authors on paper, photographed 2026-12-15"
+    },
+    {
+      "file": "o01.png",
+      "domain": "optics",
+      "kind": "concave_mirror",
+      "values": [10, 15],
+      "source": "OpenStax College Physics, chapter 25, figure 25.38 (CC BY 4.0)"
+    },
+    {
+      "file": "m01.jpg",
+      "domain": "mechanics",
+      "kind": "pendulum",
+      "values": [30, 28],
+      "source": "Photo of an HSC physics textbook page (not published)"
+    }
+  ]
+}
