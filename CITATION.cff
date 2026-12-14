@@ -9,6 +9,9 @@ authors:
   - family-names: "Islam"
     given-names: "Md. Torikul"
     affiliation: "Khulna University of Engineering & Technology"
+  - family-names: "Ahmmed"
+    given-names: "Safin"
+    affiliation: "Khulna University of Engineering & Technology"
 version: "0.1.0"
 license: AGPL-3.0-only
 repository-code: "https://github.com/rahi-sadat/Physics_Simulation"

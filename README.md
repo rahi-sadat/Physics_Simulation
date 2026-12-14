@@ -377,9 +377,10 @@ Pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - Rahi Sadat Ruhan, Khulna University of Engineering & Technology
 - Md. Torikul Islam, Khulna University of Engineering & Technology
+- Safin Ahmmed, Khulna University of Engineering & Technology (supervisor)
 
 The project began as a CSE 3200 project at the Department of Computer Science and
-Engineering, KUET, supervised by Safin Ahmmed.
+Engineering, KUET.
 
 ## Licence
 
