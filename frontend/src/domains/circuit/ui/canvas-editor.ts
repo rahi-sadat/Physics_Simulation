@@ -573,8 +573,15 @@ export class CanvasEditor {
         `${t(group.key)} (${group.count}) ${group.refs.join(", ")}`;
   }
   private down(e: PointerEvent) {
+    // The first finger of a gesture starts afresh: a finger whose lift was never
+    // seen (the page scrolled, the finger left the canvas) must not turn the next
+    // one-finger scroll into a pinch that zooms the circuit.
+    if (e.isPrimary) {
+      this.pointers.clear();
+      this.pinch = undefined;
+    }
     this.pointers.set(e.pointerId, [e.clientX, e.clientY]);
-    if (this.pointers.size === 2) {
+    if (this.pointers.size === 2 && e.pointerType === "touch") {
       const [a, b] = [...this.pointers.values()];
       this.pinch = { length: distance(a, b), zoom: this.zoomValue() };
       this.drag = undefined;
