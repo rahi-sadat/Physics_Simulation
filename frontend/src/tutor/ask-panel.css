@@ -13,7 +13,9 @@
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
 }
 .ask-open[hidden],
-.ask-panel[hidden] {
+.ask-panel[hidden],
+html[data-embed="overlay"]:not([data-slot="open"]) .ask-open,
+html[data-embed="overlay"]:not([data-slot="open"]) .ask-panel {
   display: none;
 }
 .ask-panel {

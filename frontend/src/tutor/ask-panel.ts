@@ -109,7 +109,8 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", conte
 
 /** Mounts the panel. `pick` returns the lab's source, or null while no lab can be asked. */
 export function mountAskPanel(pick: () => AskSource | null) {
-  if (new URLSearchParams(location.search).get("embed") === "overlay") return;
+  // Embedded in the home page, the same frame moves from the printed figure (overlay)
+  // to the slot and focus views; the CSS hides the panel only while it sits on the page.
   const style = el("style");
   style.textContent = css;
   document.head.append(style);
