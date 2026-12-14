@@ -97,6 +97,9 @@ export class Renderer {
   }
   view(net: Netlist) {
     const mobile = innerWidth < 768;
+    // The layout viewport, not innerHeight: on a phone innerHeight grows as the
+    // address bar hides while scrolling, which rescaled the circuit mid-scroll.
+    const screenHeight = document.documentElement.clientHeight || innerHeight;
     const base = fitView(
       this.canvas.clientWidth / this.zoom,
       net.image.width,
@@ -106,7 +109,7 @@ export class Renderer {
         mobile ? 420 : 400,
         Math.min(
           mobile ? 620 : 720,
-          innerHeight * (innerWidth < 900 ? 0.68 : 0.76),
+          screenHeight * (innerWidth < 900 ? 0.68 : 0.76),
         ),
       ),
     );
