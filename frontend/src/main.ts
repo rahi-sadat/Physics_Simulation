@@ -602,6 +602,7 @@ function resetEdit() {
   appState.net = cloneForEdit(appState.automatic);
   appState.state = {};
   appState.time = 0;
+  appState.graphHistory.length = 0;
   refresh();
   if (appState.editing) canvasEditor?.changed();
 }
@@ -798,9 +799,12 @@ $("overlay").addEventListener("click", (e) => {
   }
   appState.interaction = "none";
 });
+// Set once a figure's analysis has loaded, so the opening example never replaces it.
+let figureLoaded = false;
 const uploadWorkspace = new UploadWorkspace(
   $("upload-name").parentElement!,
   (result, file) => {
+    figureLoaded = true;
     appState.imageBlob = file;
     appState.regions = result.regions?.map((r) => r.netlist) || [
       result.netlist,
@@ -1198,10 +1202,9 @@ async function init() {
     uploadWorkspace.example();
     $("regions").innerHTML = "";
   };
-  loadNet(
-    await (await fetch("/demos/mixed-network.json")).json(),
-    "Mixed network",
-  );
+  const opening = await (await fetch("/demos/mixed-network.json")).json();
+  // A figure uploaded (or sent by the home page) while the example was loading wins.
+  if (!figureLoaded) loadNet(opening, "Mixed network");
   graph();
   document.addEventListener("workspace:tab", () => {
     graph();
