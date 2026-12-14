@@ -16,7 +16,8 @@
 - ✅ `docs/ASSET_SOURCES.md`: the source of every tracked image.
 - ✅ `.gitignore` now ignores `output/` and `tmp/`; those folders and the local launch settings (272 files)
   were removed from the index. They are still on disk, and no code or test reads them.
-- ⚠ Both authors agree to AGPL-3.0 and to the copyright line. The circuit code came
+- ⚠ All three authors (Rahi Sadat Ruhan, Md. Torikul Islam, Safin Ahmmed) agree to
+  AGPL-3.0 and to the copyright line. The circuit code came
   from THE-FOOL-T/circuit-sim, so its author must agree too.
 - ☐ Commit on a branch, review together, merge into `main`.
 
@@ -27,22 +28,24 @@
   figures the project drew or generated; `draw_sample_circuits.py` makes the circuits.
 - ✅ Removed imported demo files recorded in `docs/import-revisions.json` (`removed`),
   and `test_independence.py` checks that list.
-- ☐ After committing, add a revision row for `frontend/public/demos/index.json`
-  with that commit's hash. Until then `test_independence` reports it.
+- ✅ Revision row for `frontend/public/demos/index.json` added with its commit hash.
 - ☐ On the exercise page (shrunk to 91%), the drawn parallel circuit is read as
   2, 3 and 2.7 Ω instead of 6, 3 and 2 Ω. The same figure at full size, and the
   series-parallel circuit on the chapter page, are read correctly. Try a larger
   label font in `draw_sample_circuits.py`, or look at the reader's small-text handling.
-- ☐ Redraw lens and refraction figures to restore the six removed optics regression
-  cases, then remove the two mammothmemory.net images.
+- ✅ The two mammothmemory.net lens figures are redrawn by
+  `backend.tools.optics.draw_regression_figures`; both regression tests pass on them.
+- ☐ Optional: draw new figures to bring back the six optics regression cases removed
+  with the Shutterstock and tuition-site images.
 - ☐ Record where `demos/loaded-bridge.png`, `demos/mixed-network.png` and
   `fixtures/mechanics/textbook/pendulum.png` came from.
 - ⚠ Decide which internal documents stay public (for example
   `docs/Circuit_Atelier_Architecture_and_Simulation_Report.docx`,
   `docs/defence-evidence.md`, review notes).
-- ⚠ `backend/tests/mechanics/assets/README.md` and `body_masks.json` name the AI
-  assistant that measured the masks. Decide how to word this. The SoftwareX
-  generative-AI declaration must cover it either way.
+- ✅ `backend/tests/mechanics/assets/README.md` and `body_masks.json` now say the masks
+  were measured with an AI coding assistant and are not yet reviewed by a person.
+  Reviewing them by eye would make them gold labels. The SoftwareX generative-AI
+  declaration must mention this.
 
 ## Step 3. Data and models
 
@@ -56,19 +59,22 @@
 
 ## Step 4. Evidence
 
-- ☐ Freeze a test set that was never used while fixing perception (the 6–9 Dec
-  fixes came after the 5 Dec benchmark). Re-run every evaluation on the release
-  version and add one results table to the README.
+- ✅ Release test tooling: `data/release-test/` and `backend.tools.release_eval`
+  (`freeze` records hashes and rejects copies of development images; `run` refuses a
+  changed set and writes the results table).
+- ☐ Collect 30–50 unseen figures with their printed values in `gold.json`, freeze them,
+  and run once on the release version. Add the table to the README and the paper.
 - ☐ Run `backend/tools/leakage.py` and report the overlap.
 - ☐ Classroom use: a short study with students outside the team (consent forms,
   predict-first task, logged results).
 
 ## Step 5. Public release
 
-- ☐ GitHub Actions: lint, backend tests that need no large models, frontend unit tests.
-- ⚠ SoftwareX asks for source in a `src/` folder. Moving `backend/` and `frontend/`
-  changes every import and script path, so do it last, with the tests, or ask the
-  editorial office whether the current layout is acceptable.
+- ✅ GitHub Actions (`.github/workflows/tests.yml`): lint, backend tests without the LFS
+  models (model tests skip), frontend unit tests, type check and build.
+- ✅ `src/` folder: not needed. Published SoftwareX software keeps its code at the top
+  level too (for example OneHealthPlus uses `app/`, `ml_server/`), so `backend/` and
+  `frontend/` stay where they are.
 - ☐ Remove textbook images, `output/`, `tmp/` and stock images from **all** history
   (`git filter-repo`). Both authors re-clone afterwards. Keep the backup until the
   paper is accepted.

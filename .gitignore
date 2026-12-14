@@ -77,3 +77,12 @@ tmp/
 
 # Exported form answers stay local.
 docs/study/trial/*.csv
+
+# Release test images: some cannot be published (see data/release-test/README.md).
+data/release-test/images/
+
+# Model-evaluation images that show textbook pages stay local.
+docs/model-eval-*/textbook-test/diagrams/
+docs/model-eval-*/textbook-test/photos/
+docs/model-eval-*/textbook-test/ultralytics/
+docs/model-eval-*/*sample_predictions.jpg
