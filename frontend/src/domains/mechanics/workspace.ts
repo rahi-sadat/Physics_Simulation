@@ -1504,7 +1504,7 @@ export class MechanicsWorkspace implements DomainHandle {
           this.clock.displayTime,
           numberText,
           '"Geist Mono LP", ui-monospace, monospace',
-          { live: true, columns: true },
+          { live: true, columns: true, fit: true },
         );
     } else this.readouts.textContent = t("mech.unsupported");
     this.root.dataset.ready = "true";

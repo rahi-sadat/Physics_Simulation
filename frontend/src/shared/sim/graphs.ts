@@ -13,6 +13,11 @@ export interface GraphOptions {
   columns?: boolean;
   /** Text and axis colour; defaults to the canvas's CSS colour. */
   ink?: string;
+  /**
+   * Match the bitmap to the canvas's on-screen width (its CSS must fix the width),
+   * so text keeps its size on a phone; a narrow canvas stacks the series.
+   */
+  fit?: boolean;
 }
 
 export function drawGraphs(
@@ -26,18 +31,33 @@ export function drawGraphs(
   options: GraphOptions = {},
 ) {
   const ctx = canvas.getContext("2d")!;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const n = Math.max(1, series.length);
+  let width = canvas.width,
+    height = canvas.height,
+    columns = !!options.columns;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (options.fit && canvas.clientWidth > 0) {
+    const dpr = window.devicePixelRatio || 1;
+    width = canvas.clientWidth;
+    columns = columns && width / n >= 220;
+    height = columns ? 200 : n * 130;
+    const w = Math.round(width * dpr),
+      h = Math.round(height * dpr);
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  ctx.clearRect(0, 0, width, height);
   const ink =
     options.ink ||
     (canvas.isConnected && getComputedStyle(canvas).color) ||
     "#102b44";
-  const n = Math.max(1, series.length);
-  const cw = options.columns ? canvas.width / n : canvas.width,
-    ch = options.columns ? canvas.height : canvas.height / n;
+  const cw = columns ? width / n : width,
+    ch = columns ? height : height / n;
   const duration = times.at(-1) || 1;
   series.forEach((line, index) => {
-    const left = options.columns ? index * cw : 0,
-      top = options.columns ? 0 : index * ch;
+    const left = columns ? index * cw : 0,
+      top = columns ? 0 : index * ch;
     const x0 = left + 52,
       x1 = left + cw - 14,
       y0 = top + 28,
