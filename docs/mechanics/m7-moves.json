@@ -23,7 +23,7 @@
       "from": "backend/pipeline/detect.py",
       "to": "backend/domains/circuit/detect.py",
       "source_sha256": "c5bad205008981fe97a29a3899912333e881af078e2c1f5aa02bff106268978c",
-      "structure_sha256": "5fcb794e10f19f0edd546dc99a5a5f405b22349b6418ed53d96b38dbd1a1c339",
+      "structure_sha256": "ec1c566550f674e1c2ea6ee562ab62a16c08f7e00290ff66abff0536c9f20d77",
       "resource_roots": {
         "Path(__file__).resolve().parents[3]": "."
       }
@@ -257,7 +257,7 @@
       "from": "frontend/src/ui/canvas-editor.ts",
       "to": "frontend/src/domains/circuit/ui/canvas-editor.ts",
       "source_sha256": "0ef975c8988cd898a823717cc5f39ecda80584ed4cce9b5ba1bcc7b9f867bcad",
-      "structure_sha256": "a8b2d08216e2e5c9da89aa482aea3382a9ae4d3d9e0c86b6e16f9128bacf3a87"
+      "structure_sha256": "e0041e0a33e1d8979e5a6ad8871352bda2cd1036c6da1c80351162a69e4428ba"
     },
     {
       "from": "frontend/src/ui/dom.ts",
@@ -419,7 +419,7 @@
       "from": "frontend/src/overlay/renderer.ts",
       "to": "frontend/src/domains/circuit/overlay/renderer.ts",
       "source_sha256": "50fad5f45fa19c0b8ba1a72b26d3587faffd3f82d623b3f15b4662b1b7cd25eb",
-      "structure_sha256": "21b19807785ce87a8c78cc413e6d84ea82c46fd29e053774c93e3ba00160804b"
+      "structure_sha256": "869f5ca8f0ab6af8057fa2afbaf0ad5b86b9c92e9c188737b557aeb25d507b58"
     },
     {
       "from": "frontend/src/overlay/text-evidence.ts",
@@ -715,7 +715,7 @@
       "from": "frontend/src/main.ts",
       "to": "frontend/src/main.ts",
       "source_sha256": "c0588e888a9b323ad39b850f166b72ec48789ef13144ed0248a97a47a8774810",
-      "structure_sha256": "2758dd570abda61c25556db11b447419d00c8a639bb84e448fa870709172e2d2"
+      "structure_sha256": "a05d28219c25edd31f44c473aab5e285bc18e7922dfb8da6711c8dcad424e22e"
     },
     {
       "from": "frontend/src/shell/domain-switch.ts",
@@ -1313,6 +1313,34 @@
       "structure_sha256": "4a1f032483dbbbb89f9958103284bcf07d4d44ff1e8ba2e35370684c81462d78",
       "commit": "71c71c6fa73215d33bb5da71de9e3a6e9c62a8e0",
       "reason": "Already committed change: fix(circuit): model ammeters as branch elements so open circuits read zero. Commit 71c71c6fa73215d33bb5da71de9e3a6e9c62a8e0."
+    },
+    {
+      "date": "2026-12-09",
+      "path": "backend/domains/circuit/detect.py",
+      "previous_structure_sha256": "5fcb794e10f19f0edd546dc99a5a5f405b22349b6418ed53d96b38dbd1a1c339",
+      "structure_sha256": "ec1c566550f674e1c2ea6ee562ab62a16c08f7e00290ff66abff0536c9f20d77",
+      "reason": "Optional detector.disabled_classes setting drops chosen part types (e.g. resistor) after resolve_boxes, so printed zig-zags are dropped too. Empty by default: class ids, thresholds and all detections unchanged."
+    },
+    {
+      "date": "2026-12-13",
+      "path": "frontend/src/domains/circuit/ui/canvas-editor.ts",
+      "previous_structure_sha256": "a8b2d08216e2e5c9da89aa482aea3382a9ae4d3d9e0c86b6e16f9128bacf3a87",
+      "structure_sha256": "e0041e0a33e1d8979e5a6ad8871352bda2cd1036c6da1c80351162a69e4428ba",
+      "reason": "A one-finger scroll on a phone no longer zooms the diagram. Commit fbae9d84e225cbe8548ba425cb0b6a4110064489."
+    },
+    {
+      "date": "2026-12-13",
+      "path": "frontend/src/domains/circuit/overlay/renderer.ts",
+      "previous_structure_sha256": "21b19807785ce87a8c78cc413e6d84ea82c46fd29e053774c93e3ba00160804b",
+      "structure_sha256": "869f5ca8f0ab6af8057fa2afbaf0ad5b86b9c92e9c188737b557aeb25d507b58",
+      "reason": "Current badges stay clear of printed values on small screens, and the diagram keeps its size while a phone scrolls. Commits 42e3f67a131b23028022a6d848e9fbbcca86268a and 53408f7158ea851090ac31ff6470e25b71fb4ed9."
+    },
+    {
+      "date": "2026-12-13",
+      "path": "frontend/src/main.ts",
+      "previous_structure_sha256": "2758dd570abda61c25556db11b447419d00c8a639bb84e448fa870709172e2d2",
+      "structure_sha256": "a05d28219c25edd31f44c473aab5e285bc18e7922dfb8da6711c8dcad424e22e",
+      "reason": "An uploaded figure is kept when the opening example finishes loading after it. Commit 623e4f5d05854623482c70eeb6ca02a67d2fd55e."
     }
   ]
 }
