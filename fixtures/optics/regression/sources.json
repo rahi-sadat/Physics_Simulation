@@ -1,11 +1,11 @@
 {
-  "concave-lens-eye.jpg": {
-    "source": "https://mammothmemory.net/images/user/base/Physics/Lenses/Concave/Object%20at%20different%20distances%20from%20the%20lens/object-at-different-distances-from-the-lens-24-4.f9a2641.jpg",
+  "concave-lens.jpg": {
+    "source": "drawn by backend/tools/optics/draw_regression_figures.py",
     "expected_domain": "optics",
     "expected_element": "concave_lens"
   },
   "compound-lenses.jpg": {
-    "source": "https://mammothmemory.net/images/user/base/Physics/Lenses/Concave/Practical%20ways%20to%20find%20principal%20focal%20length%20of%20a%20concave%20lens%20using%20a%20convex%20lens/practical-ways-to-find-principal-focal-length-of-a-concave-lens-using-a-convex-lens-19-4.914d8ad.jpg",
+    "source": "drawn by backend/tools/optics/draw_regression_figures.py",
     "expected_domain": "optics",
     "expected_state": "review",
     "description": "Both lenses must remain recognised. The current canvas cannot simulate a coupled lens system."

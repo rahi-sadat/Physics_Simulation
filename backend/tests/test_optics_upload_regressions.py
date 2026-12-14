@@ -27,7 +27,7 @@ pytestmark = pytest.mark.skipif(not HAS_MODELS, reason="local perception models 
 @pytest.mark.parametrize(
     "file,kind",
     [
-        ("concave-lens-eye.jpg", "concave_lens"),
+        ("concave-lens.jpg", "concave_lens"),
     ],
 )
 def test_actual_textbook_lens_artwork_reconstructs_its_optical_element(monkeypatch, file, kind):
