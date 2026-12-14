@@ -8,7 +8,7 @@ import {
   type GhostPart,
 } from "../ui/trace-issues";
 import { format, t } from "../../../shell/language";
-import { placeBadge, placePartBadge, type Rect } from "./labels";
+import { overlap, placeBadge, placePartBadge, type Rect } from "./labels";
 import { supported } from "../solver/mna";
 export const imageToCanvas = (
   p: number[],
@@ -213,7 +213,9 @@ export class Renderer {
       }
     }
     ctx.globalAlpha = 1;
-    const fontSize = Math.max(10, 11 / scale);
+    // On a phone the figure is drawn small: a smaller badge keeps the readings
+    // from covering the printed values beside them.
+    const fontSize = Math.max(10, (width < 520 ? 9 : 11) / scale);
     for (const warning of net.warnings) {
       if (
         warning.code !== "inferred_junction" &&
@@ -235,13 +237,16 @@ export class Renderer {
       c.bbox[3] + 3,
     ]);
     occupied.push(...this.texts.map((item) => item.bbox as Rect));
+    // Printed values and the badges already drawn: text that must not be covered.
+    const writing: Rect[] = this.texts.map((item) => item.bbox as Rect);
     // Printed values in the bundled example have no OCR evidence: protect the
     // usual above-body label zone too, rather than hiding them with readings.
     for (const c of net.components) {
       const [x, y, r, b] = c.bbox;
-      occupied.push(
-        r - x >= b - y ? [x - 8, y - 25, r + 8, y] : [r, y - 5, r + 70, b + 5],
-      );
+      const zone: Rect =
+        r - x >= b - y ? [x - 8, y - 25, r + 8, y] : [r, y - 5, r + 70, b + 5];
+      occupied.push(zone);
+      if (!this.texts.length) writing.push(zone);
     }
     for (const s of net.wire_graph.segments)
       for (let k = 1; k < s.polyline.length; k++) {
@@ -375,25 +380,31 @@ export class Renderer {
         if (placement.compact) text = compact;
         const textWidth = ctx.measureText(text).width + 12,
           placed = placement.rect;
-        occupied.push(placed);
-        const bx = placed[0],
-          by = placed[1] + fontSize + 3;
-        ctx.fillStyle = selected
-          ? "#203e3b"
-          : c.value.status === "assumed"
-            ? "#fff3d4"
-            : c.value.status === "solved"
-              ? "#def1e5"
-              : "#f0f5f3";
-        ctx.beginPath();
-        ctx.roundRect(bx, by - fontSize - 3, textWidth, fontSize + 8, 4);
-        ctx.fill();
-        ctx.fillStyle = selected
-          ? "white"
-          : c.value.status === "assumed"
-            ? "#775f26"
-            : "#23433d";
-        ctx.fillText(text, bx + 6, by);
+        // No free spot left: leave the reading to the readouts panel rather than
+        // print it over another value. The selected part always shows its badge.
+        const covers = writing.some((o) => overlap(placed, o));
+        if (!covers || selected || edited) {
+          occupied.push(placed);
+          writing.push(placed);
+          const bx = placed[0],
+            by = placed[1] + fontSize + 3;
+          ctx.fillStyle = selected
+            ? "#203e3b"
+            : c.value.status === "assumed"
+              ? "#fff3d4"
+              : c.value.status === "solved"
+                ? "#def1e5"
+                : "#f0f5f3";
+          ctx.beginPath();
+          ctx.roundRect(bx, by - fontSize - 3, textWidth, fontSize + 8, 4);
+          ctx.fill();
+          ctx.fillStyle = selected
+            ? "white"
+            : c.value.status === "assumed"
+              ? "#775f26"
+              : "#23433d";
+          ctx.fillText(text, bx + 6, by);
+        }
       }
       if (c.type === "capacitor" && reading) {
         const ratio = Math.min(
