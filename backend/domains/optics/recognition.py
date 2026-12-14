@@ -146,6 +146,97 @@ def _lens_shapes(gray, ink):
         yield kind, (cx - glass_width / 2, y, cx + glass_width / 2, y + bh)
 
 
+MIRRORS = {"concave_mirror", "convex_mirror", "plane_mirror"}
+
+
+def recover_mirror(image, detections):
+    """Recover a hatched mirror the detector missed: a long stroke across the
+    principal axis with hatching along its back. Its bow gives the type.
+
+    Only for an optics figure that already shows an object or image arrow and no
+    optical body at all, so a hatched wall in another drawing is never a mirror.
+    """
+    from .optics_geometry import detect_optical_axis
+
+    found = [dict(d) for d in detections]
+    if any(d["kind"] in LENSES | MIRRORS | {"prism_body"} for d in found):
+        return found
+    if not any(d["kind"] in {"object_arrow", "image_arrow"} for d in found):
+        return found
+    h, w = image.shape[:2]
+    scale = min(1.0, 1200 / max(h, w))
+    sample = cv2.resize(image, None, fx=scale, fy=scale) if scale < 1 else image
+    gray = cv2.cvtColor(sample, cv2.COLOR_BGR2GRAY)
+    H, W = gray.shape
+    axis = detect_optical_axis(gray, None)
+    if not axis:
+        return found
+    slope = (axis.end["y"] - axis.start["y"]) / max(1, W - 1)
+    ink = np.uint8(gray < 160)
+    # Near-vertical strokes only: hatching, rays and the axis fall away; the slight
+    # bow of a curved mirror survives a short vertical window.
+    k = max(9, round(H * 0.03))
+    stroke = cv2.morphologyEx(ink, cv2.MORPH_OPEN, np.ones((k, 1), np.uint8))
+    stroke = cv2.morphologyEx(stroke, cv2.MORPH_CLOSE, np.ones((k, 1), np.uint8))
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(stroke)
+    arrows = [[v * scale for v in d["bbox"]] for d in found if d["kind"] in {"object_arrow", "image_arrow"}]
+    best = None
+    for index in range(1, count):
+        x, y, bw, bh, _ = stats[index]
+        if bh < 0.35 * H or bw > 0.15 * bh:
+            continue
+        if min(x, y, W - x - bw, H - y - bh) < 2:
+            continue  # a frame or page edge, not a mirror
+        if any(a[0] - 3 <= x + bw / 2 <= a[2] + 3 for a in arrows):
+            continue  # an arrow shaft
+        ay = axis.start["y"] + slope * (x + bw / 2)
+        if not (y + 0.25 * bh <= ay <= y + 0.75 * bh):
+            continue  # the axis must cross it, with mirror on both sides
+        rows, xs = [], []
+        for yy in range(y, y + bh):
+            cols = np.flatnonzero(labels[yy, x : x + bw] == index)
+            if len(cols):
+                rows.append(yy)
+                xs.append(x + cols.mean())
+        if len(rows) < 0.6 * bh:
+            continue
+        rows, xs = np.array(rows, float), np.array(xs, float)
+        # Hatching: short marks touching most rows on one side of the surface.
+        residual = ink & ~cv2.dilate(np.uint8(labels == index), np.ones((5, 5), np.uint8))
+        band = max(6, round(0.06 * bh))
+        sides = [0, 0]
+        for yy, xx in zip(rows.astype(int), xs):
+            c = int(round(xx))
+            sides[0] += residual[yy, max(0, c - band) : max(0, c - 2)].any()
+            sides[1] += residual[yy, c + 3 : c + band + 1].any()
+        back = int(np.argmax(sides))
+        if sides[back] < 0.45 * len(rows) or sides[back] < 2.5 * sides[1 - back]:
+            continue
+        a = np.polyfit(rows - ay, xs, 2)[0]
+        sag = a * (bh / 2) ** 2
+        if abs(sag) < max(1.5, 0.012 * bh):
+            kind = "plane_mirror"
+        else:
+            front = -1 if back == 1 else 1
+            # Ends bowed towards the reflecting side: the centre of curvature is
+            # in front of the mirror, so it is concave.
+            kind = "concave_mirror" if np.sign(sag) == front else "convex_mirror"
+        if best is None or bh > best[0]:
+            box = [xs.min() - 2, float(y), xs.max() + 2, float(y + bh)]
+            best = (bh, kind, [float(v / scale) for v in box])
+    if best:
+        found.append(
+            {
+                "id": f"mirror{len(found)}",
+                "kind": best[1],
+                "bbox": best[2],
+                "confidence": 0.7,
+                "source": "hatched printed mirror on the principal axis",
+            }
+        )
+    return found
+
+
 def recover_optics(image, detections):
     """Recover lenses and the upright printed objects that sit on their axes."""
     from .optics_geometry import detect_optical_axis

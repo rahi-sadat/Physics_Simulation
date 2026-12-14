@@ -14,7 +14,7 @@ from .optics_geometry import OpticalAxis, detect_optical_axis, extract_prism_geo
 from .interface import _ink as ink_mask, fit_interface
 from .rays import fit_prism, prism_from_segments, vectorize
 from .segmentation import SAM
-from .recognition import interface_detection, recover_optics
+from .recognition import interface_detection, recover_mirror, recover_optics
 
 ROOT = Path(__file__).resolve().parents[3]  # repository root (backend/domains/optics -> root)
 MODEL = Path(os.environ.get("OPTICS_MODEL", ROOT / "models/optics.pt"))
@@ -48,7 +48,7 @@ def detect(image):
             result.boxes.xyxy.tolist(), result.boxes.cls.tolist(), result.boxes.conf.tolist()
         ))
     ]
-    return recover_optics(image, rows)
+    return recover_mirror(image, recover_optics(image, rows))
 
 
 @lru_cache(maxsize=1)
