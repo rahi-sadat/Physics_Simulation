@@ -1,1 +1,1 @@
-"""Physimu: local source-aligned physics, with the preserved circuit workspace."""
+"""Living Physics: interactive simulation of textbook figures."""
