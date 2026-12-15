@@ -21,7 +21,7 @@ every time (13 of 13 images), takes unprinted values from the drawing itself, an
 
 ## 1. What was tested
 
-**Figures.** 13 images supplied by the project owner (`C:\Users\saher\Downloads\Responses from AI`).
+**Figures.** 13 images supplied by the project owner.
 Eight have AI simulations *and* an image, so both the reading and the physics can be checked:
 
 | # | Figure | Printed values |
@@ -299,7 +299,7 @@ Per-file details: [`findings.json`](findings.json). Living Physics outputs:
 ## 8. Reproduce
 
 ```powershell
-.venv\Scripts\python.exe docs\ai-sim-benchmark\run_system.py "C:\Users\saher\Downloads\Responses from AI" run1
+.venv\Scripts\python.exe docs\ai-sim-benchmark\run_system.py "<folder with the 13 test images>" run1
 .venv\Scripts\python.exe docs\ai-sim-benchmark\make_charts.py
 ```
 

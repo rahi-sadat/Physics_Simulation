@@ -63,7 +63,7 @@ Only these two full-page photographs received this electrical comparison. The br
 Run from the project root in PowerShell using the project environment.
 
 ```powershell
-$archive = 'C:\Users\saher\Downloads\circuit textbook diagram.zip'
+$archive = '<path to the labelled textbook archive>.zip'
 .venv\Scripts\python.exe tools\export_textbook_labels.py $archive output\circuit-textbook\circuit-textbook-labeled.zip
 .venv\Scripts\python.exe tools\train_textbook_detector.py $archive .cache\textbook-retrain --epochs 8 --batch 2
 .venv\Scripts\python.exe tools\check_textbook_simulation.py $archive .cache\textbook-simulation-results.json
