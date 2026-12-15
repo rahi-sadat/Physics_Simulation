@@ -1,6 +1,6 @@
 # Augmented Optics — Work Report
 
-**Date:** 17–18 Nov 2026 · **Project:** `D:\optics-simulation\optics-sim`
+**Date:** 17–18 Nov 2026 · **Project:** `optics-sim`
 
 ## Update 18 Nov — SAM 2 + ray vectorizer (fully automatic, no VLM)
 
@@ -47,7 +47,7 @@ The same arrowhead reader now also chooses the prism's incident ray. That fixed 
 | TIR (light from below) | i = 55° | 55.00° → total internal reflection |
 | `7.png` (air → water, no numbers) | i = 45°, r = 28° | 45.00° → 32.12° with water = 1.33 (the printed 28° is schematic) |
 
-**Measured on 45 unknown figures** in `D:\optics_images` (21 textbook screenshots, 4 scans, 20 AI-generated). Each was uploaded, analysed, dragged and graded by eye after all changes. Screenshots and `summary.json` are in `evaluation/unknown_all_v2/`.
+**Measured on 45 unknown figures** in a local folder (21 textbook screenshots, 4 scans, 20 AI-generated). Each was uploaded, analysed, dragged and graded by eye after all changes. Screenshots and `summary.json` are in `evaluation/unknown_all_v2/`.
 
 | Grade | Before (first SAM run) | Now | Notes |
 |---|---|---|---|
@@ -97,7 +97,7 @@ No SAM and no generative or vision AI does the augmentation itself. The pipeline
 The approach is segment, remove, re-insert as live sprites, with SAM for segmentation. *(17 Nov state. Since 18 Nov, SAM 2 is connected for uploads; see the update above.)*
 
 **Where are the diagrams I generated?**
-`D:\optics-simulation\optics-sim\textbook_diagrams\` holds 13 PNGs plus one JSON per figure with the exact answers. They are also in the **"Textbook figure"** dropdown of the app. The generator is `tools\make_textbook_diagrams.py`.
+`optics-sim\textbook_diagrams\` holds 13 PNGs plus one JSON per figure with the exact answers. They are also in the **"Textbook figure"** dropdown of the app. The generator is `tools\make_textbook_diagrams.py`.
 
 **Does it work for any unknown diagram?**
 **No.** It works when the detector correctly finds one lens or mirror, the object arrow and the principal axis. It works well on clean figures and acceptably on many NCERT/NCTB scans, with some printed leftovers. It does **not** work reliably on prism scans, figures with several optical elements, or figures where the object is not an arrow. Details are in section 4.
@@ -147,7 +147,7 @@ Screenshots: `evaluation/augmented/` (generated figures and `5.png`/`6.png`) and
 
 ## 4. Results on unknown scans (honest)
 
-| Scan (`D:\optics_images\`) | Recognised | Result |
+| Scan | Recognised | Result |
 |---|---|---|
 | `5.png` convex lens | yes, f = 15 cm read | works; correct image (lands off the page because the book's figure is not to scale) |
 | `6.png` concave mirror | yes, R = 20 cm → f = 10 cm | works; the printed C dashed guide stays |

@@ -3,7 +3,7 @@
 Local Windows workspace for turning textbook diagrams into editable, source-aligned ray simulations.
 
 ```powershell
-cd D:\optics-simulation\optics-sim
+cd optics-sim
 .\setup.ps1
 .\run.ps1
 ```

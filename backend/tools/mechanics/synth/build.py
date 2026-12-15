@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Generate a synthetic mechanics detection dataset with exact boxes.
 
-    python -m backend.tools.mechanics.synth --out D:\\Physics_Mecha\\data\\generated_mechanics\\v2 --count 400
+    python -m backend.tools.mechanics.synth --out data\\generated_mechanics\\v2 --count 400
 
 Writes YOLO images/labels (train/val), data.yaml, manifest.json (the contract
 checked by backend.tools.mechanics.train), per-image canonical JSON, CVAT 1.1 XML

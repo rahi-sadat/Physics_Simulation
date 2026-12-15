@@ -3,7 +3,7 @@
 // node tools/report_capture_browser.cjs <image> <out_dir> [base_url]
 const fs = require('node:fs');
 const path = require('node:path');
-const {chromium} = require(process.env.OPTICS_BROWSER_MODULE || 'D:/SimuVerse/frontend/node_modules/playwright');
+const {chromium} = require(process.env.OPTICS_BROWSER_MODULE || 'playwright');
 const [image, out, base = 'http://127.0.0.1:8765'] = process.argv.slice(2);
 fs.mkdirSync(out, {recursive: true});
 const save = (name, dataUrl) => fs.writeFileSync(path.join(out, name), Buffer.from(dataUrl.split(',')[1], 'base64'));

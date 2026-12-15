@@ -1049,7 +1049,7 @@
       "method": "model",
       "model_status": "ready",
       "checkpoint": {
-       "path": "D:\\Physics simulation\\models\\mechanics.pt",
+       "path": "models\\mechanics.pt",
        "expected_class_count": 21,
        "expected_classes": [
         "block",
@@ -1106,7 +1106,7 @@
        "method": "model",
        "model_status": "ready",
        "checkpoint_status": "ready",
-       "checkpoint_path": "D:\\Physics simulation\\models\\mechanics.pt",
+       "checkpoint_path": "models\\mechanics.pt",
        "fallback_reason": null
       }
      },
@@ -1501,7 +1501,7 @@
        "method": "model",
        "model_status": "ready",
        "checkpoint": {
-        "path": "D:\\Physics simulation\\models\\mechanics.pt",
+        "path": "models\\mechanics.pt",
         "expected_class_count": 21,
         "expected_classes": [
          "block",
@@ -1558,7 +1558,7 @@
         "method": "model",
         "model_status": "ready",
         "checkpoint_status": "ready",
-        "checkpoint_path": "D:\\Physics simulation\\models\\mechanics.pt",
+        "checkpoint_path": "models\\mechanics.pt",
         "fallback_reason": null
        }
       },

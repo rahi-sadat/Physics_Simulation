@@ -8,7 +8,7 @@ const {chromium} = require(process.env.OPTICS_BROWSER_MODULE);
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto(process.env.OPTICS_URL || 'http://127.0.0.1:8765');
- await page.locator('#file').setInputFiles('D:/optics_images/5.png');
+ await page.locator('#file').setInputFiles(process.env.OPTICS_SAMPLE || 'optics_images/5.png');
  await page.waitForFunction(()=>!document.querySelector('#kind').disabled,{},{timeout:180000});
  assert.equal(await page.locator('#kind').inputValue(),'convex_lens');
  const results=page.locator('#results');

@@ -193,35 +193,35 @@ dataset to a service until you have decided its terms. Choose a GPU runtime and
 verify CUDA; these commands have **not** been tested on Linux/Colab/Kaggle here.
 The training wrapper refuses full training without 20 frozen images per style.
 
-Colab cell, assuming your uploaded checkout is `/content/physimu`:
+Colab cell, assuming your uploaded checkout is `/content/Physics_Simulation`:
 
 ```bash
 %%bash
 set -eu
-cd /content/physimu
+cd /content/Physics_Simulation
 python --version
 python -m pip install -r requirements.txt
 python -m pip install -e . --no-deps --no-build-isolation
 python -c "import torch; assert torch.cuda.is_available(), 'Select/install a compatible CUDA runtime first'"
 python -m backend.tools.mechanics.gold
-python -m backend.tools.mechanics.make_synthetic --out /content/physimu/data/generated_mechanics/r1-gpu-new --count 600 --seed 42
-YOLO_OFFLINE=true python -m backend.tools.mechanics.train --data /content/physimu/data/generated_mechanics/r1-gpu-new --pretrained /content/physimu/models/yolo26n.pt --out /content/physimu/.cache/m4-gpu-new --epochs 50 --imgsz 960 --seed 42 --device 0 --execute
+python -m backend.tools.mechanics.make_synthetic --out /content/Physics_Simulation/data/generated_mechanics/r1-gpu-new --count 600 --seed 42
+YOLO_OFFLINE=true python -m backend.tools.mechanics.train --data /content/Physics_Simulation/data/generated_mechanics/r1-gpu-new --pretrained /content/Physics_Simulation/models/yolo26n.pt --out /content/Physics_Simulation/.cache/m4-gpu-new --epochs 50 --imgsz 960 --seed 42 --device 0 --execute
 ```
 
 Kaggle cell, assuming the uploaded checkout/data have been copied to the writable
-directory `/kaggle/working/physimu`:
+directory `/kaggle/working/Physics_Simulation`:
 
 ```bash
 %%bash
 set -eu
-cd /kaggle/working/physimu
+cd /kaggle/working/Physics_Simulation
 python --version
 python -m pip install -r requirements.txt
 python -m pip install -e . --no-deps --no-build-isolation
 python -c "import torch; assert torch.cuda.is_available(), 'Select/install a compatible CUDA runtime first'"
 python -m backend.tools.mechanics.gold
-python -m backend.tools.mechanics.make_synthetic --out /kaggle/working/physimu/data/generated_mechanics/r1-gpu-new --count 600 --seed 42
-YOLO_OFFLINE=true python -m backend.tools.mechanics.train --data /kaggle/working/physimu/data/generated_mechanics/r1-gpu-new --pretrained /kaggle/working/physimu/models/yolo26n.pt --out /kaggle/working/physimu/.cache/m4-gpu-new --epochs 50 --imgsz 960 --seed 42 --device 0 --execute
+python -m backend.tools.mechanics.make_synthetic --out /kaggle/working/Physics_Simulation/data/generated_mechanics/r1-gpu-new --count 600 --seed 42
+YOLO_OFFLINE=true python -m backend.tools.mechanics.train --data /kaggle/working/Physics_Simulation/data/generated_mechanics/r1-gpu-new --pretrained /kaggle/working/Physics_Simulation/models/yolo26n.pt --out /kaggle/working/Physics_Simulation/.cache/m4-gpu-new --epochs 50 --imgsz 960 --seed 42 --device 0 --execute
 ```
 
 Use Python 3.12 and the pinned requirements. Installing dependencies is a setup

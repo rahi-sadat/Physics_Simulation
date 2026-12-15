@@ -4,7 +4,7 @@
 
 The app runs on your PC; Cloudflare gives it a public https address. Nothing is
 installed: `cloudflared.exe` is one file from Cloudflare's GitHub releases
-(`cloudflared-windows-amd64.exe`), for example in `E:\tools\cloudflared\`.
+(`cloudflared-windows-amd64.exe`), for example in `C:\tools\cloudflared\`.
 
 Start the public copy of the app (public mode, port 7860):
 
@@ -16,7 +16,7 @@ Then open the tunnel in a second terminal and share the `https://….trycloudfla
 address it prints:
 
 ```powershell
-& 'E:\tools\cloudflared\cloudflared.exe' tunnel --no-autoupdate --protocol http2 --url http://127.0.0.1:7860
+& 'C:\tools\cloudflared\cloudflared.exe' tunnel --no-autoupdate --protocol http2 --url http://127.0.0.1:7860
 ```
 
 - `--protocol http2` is needed on networks that block QUIC (UDP).

@@ -3,7 +3,7 @@ import { chromium } from "@playwright/test";
 const base = "http://127.0.0.1:8010";
 const fs = await import("node:fs");
 const form = new FormData();
-form.append("image", new Blob([fs.readFileSync("E:/Physics_Simulation/fixtures/pages/two_pages.pdf")]), "p.pdf");
+form.append("image", new Blob([fs.readFileSync(new URL("../../fixtures/pages/two_pages.pdf", import.meta.url))]), "p.pdf");
 const doc = await (await fetch(base + "/api/doc", { method: "POST", body: form })).json();
 const figs = (await (await fetch(`${base}/api/doc/${doc.doc_id}/page/1/figures`, { method: "POST" })).json()).figures;
 const f = figs.find((x) => x.domain === "circuit");

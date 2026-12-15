@@ -9,7 +9,7 @@ Imported on 2026-11-12 (Asia/Dhaka) into the Physimu workspace.
 ## Origin and baseline
 
 - Origin: https://github.com/THE-FOOL-T/circuit-sim
-- Read-only local source: `D:/Circuit Simu/circuit_sim`.
+- Read-only local source: a clean checkout of that commit.
 - Branch: `main`; clean working tree before copying.
 - Exact commit: `97702f2bbfd42f15f434b0acffdc1fc4bc678400`.
 - Subject: `Bundle working inference models and portable hybrid setup`.
@@ -75,9 +75,9 @@ placeholder. These references document provenance; they are not app inputs:
 - Its former download URL was
   `https://github.com/THE-FOOL-T/circuit-sim/releases/download/portable-2026-11-11/circuit-sim-portable-2026-11-11.zip`.
 - `docs/decisions.md` formerly identified the source build directory as
-  `D:/Circuit Simu/circuit_sim`.
+  a local checkout path.
 - `docs/recon.json` and the JSON example in `docs/recon.md` formerly recorded
-  the copied model as `D:/Circuit Simu/circuit_sim/models/v2_original.pt`.
+  the copied model by its local checkout path.
 - `docs/mechanics/recon.md` originally identified the same source checkout and
   configured Git origin. Its local provenance references now point to this note.
 
@@ -145,9 +145,9 @@ Verification servers were stopped after their checks.
 Exact isolation commands, run from the destination root with its local Python:
 
 ```powershell
-.\.venv\Scripts\python.exe tools/verify_independence.py --source 'D:\Circuit Simu\circuit_sim' --browser
-.\.venv\Scripts\python.exe tools/verify_independence.py --source 'D:\Circuit Simu\circuit_sim' --browser --browser-only --browser-filter 'keyboard operation' --browser-repeat 5 --out .cache/m0-keyboard
-.\.venv\Scripts\python.exe tools/verify_independence.py --source 'D:\Circuit Simu\circuit_sim' --out .cache/m0-final
+.\.venv\Scripts\python.exe tools/verify_independence.py --source '<circuit-sim checkout>' --browser
+.\.venv\Scripts\python.exe tools/verify_independence.py --source '<circuit-sim checkout>' --browser --browser-only --browser-filter 'keyboard operation' --browser-repeat 5 --out .cache/m0-keyboard
+.\.venv\Scripts\python.exe tools/verify_independence.py --source '<circuit-sim checkout>' --out .cache/m0-final
 ```
 
 The first command's nonzero exit is retained with its chooser timeout; the

@@ -21,7 +21,7 @@ outside gold/training, and include explicit quality/source exclusions.
 Create a null-scene scaffold **outside** the frozen tree:
 
 ```powershell
-.\.venv\Scripts\python.exe -m backend.tools.mechanics.make_gold_template YOUR_IMAGE --out 'D:\Physimu-Interactive Augmented simulation\.cache\human-authoring-001'
+.\.venv\Scripts\python.exe -m backend.tools.mechanics.make_gold_template YOUR_IMAGE --out '.cache\human-authoring-001'
 ```
 
 The output says NOT GOLD, copies the image unchanged, records its hash and leaves
@@ -66,7 +66,7 @@ Validate one scene, then freeze **hash metadata only**:
 
 ```powershell
 .\.venv\Scripts\python.exe -m backend.tools.mechanics.gold --scene YOUR_REVIEWED_GOLD_JSON
-.\.venv\Scripts\python.exe -m backend.tools.mechanics.gold --freeze-out 'D:\Physimu-Interactive Augmented simulation\data\eval\mechanics\frozen.json'
+.\.venv\Scripts\python.exe -m backend.tools.mechanics.gold --freeze-out 'data\eval\mechanics\frozen.json'
 ```
 
 The tool refuses absent/unreviewed scenes, mismatched actual image dimensions,
@@ -79,8 +79,8 @@ but full training refuses fewer than 20 images in either style partition.
 ## R1: synthetic bootstrap
 
 ```powershell
-.\.venv\Scripts\python.exe -m backend.tools.mechanics.make_synthetic --out 'D:\Physimu-Interactive Augmented simulation\data\generated_mechanics\r1-new' --count 600 --seed 42
-.\.venv\Scripts\python.exe -m backend.tools.mechanics.leakage 'D:\Physimu-Interactive Augmented simulation\data\generated_mechanics\r1-new' --out 'D:\Physimu-Interactive Augmented simulation\.cache\r1-leakage.json'
+.\.venv\Scripts\python.exe -m backend.tools.mechanics.make_synthetic --out 'data\generated_mechanics\r1-new' --count 600 --seed 42
+.\.venv\Scripts\python.exe -m backend.tools.mechanics.leakage 'data\generated_mechanics\r1-new' --out '.cache\r1-leakage.json'
 ```
 
 Outputs must be explicitly absolute, inside this checkout, new or empty, and
@@ -108,7 +108,7 @@ Target about 100 or more real training diagrams, 25–40 instances per class and
 10 or more images per archetype. Rare classes need deliberate collection.
 
 ```powershell
-.\.venv\Scripts\python.exe -m backend.tools.mechanics.prelabel YOUR_REAL_IMAGES --weights YOUR_ABSOLUTE_MECHANICS_PT --out 'D:\Physimu-Interactive Augmented simulation\.cache\proposals-new' --imgsz 640 --confidence 0.25
+.\.venv\Scripts\python.exe -m backend.tools.mechanics.prelabel YOUR_REAL_IMAGES --weights YOUR_ABSOLUTE_MECHANICS_PT --out '.cache\proposals-new' --imgsz 640 --confidence 0.25
 ```
 
 The fresh output includes images, YOLO labels, class list and unreviewed manifest.
@@ -134,9 +134,9 @@ mapping from **every** source class name to a canonical name or `null` to drop
 it; case/meaning are not guessed. Record class-map decisions with the source.
 
 ```powershell
-.\.venv\Scripts\python.exe -m backend.tools.mechanics.import_reviewed YOUR_EXPORT --review YOUR_REVIEW_JSON --out 'D:\Physimu-Interactive Augmented simulation\data\generated_mechanics\reviewed-real-new'
+.\.venv\Scripts\python.exe -m backend.tools.mechanics.import_reviewed YOUR_EXPORT --review YOUR_REVIEW_JSON --out 'data\generated_mechanics\reviewed-real-new'
 # Add --class-map YOUR_MAPPING_YAML when source classes differ.
-.\.venv\Scripts\python.exe -m backend.tools.mechanics.eval_detector --quota 'D:\Physimu-Interactive Augmented simulation\data\generated_mechanics\reviewed-real-new' --out 'D:\Physimu-Interactive Augmented simulation\.cache\real-quotas.json'
+.\.venv\Scripts\python.exe -m backend.tools.mechanics.eval_detector --quota 'data\generated_mechanics\reviewed-real-new' --out '.cache\real-quotas.json'
 ```
 
 Importer checks every image/label hash, finite in-image boxes, attestation,

@@ -1404,8 +1404,8 @@ YOLO26n summary (fused): 121 layers, 2,390,950 parameters, 0 gradients, 5.4 GFLO
 Speed: 6.4ms preprocess, 192.7ms inference, 0.0ms loss, 1.8ms postprocess per image
 Results saved to .\.cache\circuit-cvat-2740033-20261124\v2_finetune_960
 {
-  "best": "D:\\Physics simulation\\.cache\\circuit-cvat-2740033-20261124\\v2_finetune_960\\weights\\best.pt",
-  "last": "D:\\Physics simulation\\.cache\\circuit-cvat-2740033-20261124\\v2_finetune_960\\weights\\last.pt",
+  "best": ".cache\\circuit-cvat-2740033-20261124\\v2_finetune_960\\weights\\best.pt",
+  "last": ".cache\\circuit-cvat-2740033-20261124\\v2_finetune_960\\weights\\last.pt",
   "training_seconds": 1575.1372115000122,
   "epochs_completed": 50,
   "baseline_mAP50": 0.48191019752416303,

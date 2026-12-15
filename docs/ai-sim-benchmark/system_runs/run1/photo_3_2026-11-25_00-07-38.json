@@ -447,7 +447,7 @@
       }
      ],
      "masks": {},
-     "segmenter": "classical (SAM 2 Python not found at D:\\Physics simulation\\.venv-sam\\Scripts\\python.exe)"
+     "segmenter": "classical (SAM 2 Python not found at .venv-sam\\Scripts\\python.exe)"
     },
     "scene": {
      "version": 1,

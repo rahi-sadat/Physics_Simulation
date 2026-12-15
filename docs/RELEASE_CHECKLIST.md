@@ -4,7 +4,7 @@
 
 ## Step 1. Safety and repository basics (no code changes)
 
-- ✅ Backup in `E:\Physics_Simulation_backup`: `repo-mirror.git` (every branch and
+- ✅ Backup in a separate local folder: `repo-mirror.git` (every branch and
   LFS object), `uncommitted-changes.patch`, `untracked-files.tar`, `HEAD-at-backup.txt`.
   The older 23 Nov copy was moved to `old-snapshot-20261123/`.
 - ✅ `LICENSE.txt`: GNU AGPL-3.0, required because the detectors use Ultralytics.

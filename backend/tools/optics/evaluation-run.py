@@ -3,7 +3,7 @@ import json,os,time,urllib.request,uuid
 from pathlib import Path
 base=os.getenv('OPTICS_EVAL_URL','http://127.0.0.1:8765/api/optics')
 ds=Path(os.getenv('OPTICS_DATASET_ROOT', 'data/optics_mixed_v1/data')) / 'images' / 'test'
-files=[Path(r'D:\optics_images')/name for name in ('5.png','6.png','7.png','8.png','Screenshot 2026-11-13 002320.png','Screenshot 2026-11-13 003948.png','Screenshot 2026-11-13 004106.png')]
+files=[Path(os.getenv('OPTICS_IMAGES', 'optics_images'))/name for name in ('5.png','6.png','7.png','8.png','Screenshot 2026-11-13 002320.png','Screenshot 2026-11-13 003948.png','Screenshot 2026-11-13 004106.png')]
 files.extend(next(ds.glob('*'+kind+'*')) for kind in ('thin_lens','spherical_mirror','prism','interface'))
 out=Path('evaluation')
 out.mkdir(exist_ok=True)

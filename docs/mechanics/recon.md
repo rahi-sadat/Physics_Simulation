@@ -10,7 +10,7 @@ inference, training, or server were run.
 
 ## Source inspected and reproducible evidence
 
-The destination, `D:/Physimu-Interactive Augmented simulation`, was empty and
+The destination folder was empty and
 was not a Git repository at the start. A local baseline was discovered at
 the source path now recorded in `docs/IMPORT.md` and inspected read-only. No source path was
 explicitly supplied in the request; discovering this checkout does not select

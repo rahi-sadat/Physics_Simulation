@@ -8,15 +8,15 @@ deliberate change to imported files.
 
 | Part | Source | Now lives in |
 | --- | --- | --- |
-| Circuit + mechanics lab, shared OCR, jobs, models | `D:\Physics_Mecha` (Physimu; its circuit domain is circuit-sim refactored into `domains/circuit`) | whole repository base |
-| Optics perception (detector, OCR association, axis/prism geometry, ray vectorizer, SAM 2 client) | `D:\optics-simulation\optics-sim\backend` | `backend/domains/optics/` |
+| Circuit + mechanics lab, shared OCR, jobs, models | the mechanics workspace (Physimu; its circuit domain is circuit-sim refactored into `domains/circuit`) | whole repository base |
+| Optics perception (detector, OCR association, axis/prism geometry, ray vectorizer, SAM 2 client) | `optics-sim\backend` | `backend/domains/optics/` |
 | Augmented optics view and ray engines | `optics-sim\web` | `frontend/public/optics/` (served at `/optics/`) |
 | Optics textbook library | `optics-sim\textbook_diagrams` | `frontend/public/optics/library/` |
 | Optics detector + class list | `optics-sim\models` | `models/optics.pt`, `models/optics_data.yaml` |
 | SAM 2.1 tiny checkpoint | `<prototype-workspace>\checkpoints` | `models/sam2/` |
 | Optics evaluation outputs | `optics-sim\evaluation` | `data/eval/optics/` |
 | Optics engine tests | `optics-sim\tests` | `frontend/tests/optics/` (`npm run test:optics`) |
-| CVAT mechanics annotations | `D:\Physics_Mecha\mechanics_annotated_from_cvat_20261120.zip` | `data/datasets/` |
+| CVAT mechanics annotations | `mechanics_annotated_from_cvat_20261120.zip` | `data/datasets/` |
 
 The OCR models (RapidOCR ONNX, Bengali `bengali.pth`) were byte-identical in both
 projects and are kept once in `models/ocr/`.

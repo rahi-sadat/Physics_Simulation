@@ -8,7 +8,7 @@ Model and image inventory (observed, not assumed):
 
 ```json
 {
-  "weights": "D:\\earlier prototype\\runs\\earlier prototype\\circuits_real_v2_20261031\\weights\\last.pt",
+  "weights": "runs\\circuits_real_v2_20261031\\weights\\last.pt",
   "copy": "models/v2_original.pt",
   "sha256": "f301767b07e75c3337a0a6917466302e5d57405334fa66df390cc9c6b14c0cd7",
   "task": "detect",
