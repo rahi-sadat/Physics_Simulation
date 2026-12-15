@@ -13,6 +13,7 @@ authors:
     given-names: "Safin"
     affiliation: "Khulna University of Engineering & Technology"
 version: "0.1.0"
+doi: "10.5281/zenodo.25246239"
 license: AGPL-3.0-only
 repository-code: "https://github.com/rahi-sadat/Physics_Simulation"
 keywords:
