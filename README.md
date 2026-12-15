@@ -20,13 +20,13 @@ to any service.
 | --- | --- | --- |
 | C1 | Current code version | v0.1.0 |
 | C2 | Permanent link to code/repository used for this code version | <https://github.com/rahi-sadat/Physics_Simulation> |
-| C3 | Permanent link to reproducible capsule | None yet |
-| C4 | Legal code licence | GNU AGPL-3.0 (code); CC BY 4.0 (images and annotations made by the authors) |
-| C5 | Code versioning system used | git |
-| C6 | Software code languages, tools and services used | Python 3.12, TypeScript, JavaScript; FastAPI, PyTorch, Ultralytics YOLO, ONNX Runtime, RapidOCR, OpenCV, SAM 2.1, Vite; Docker; optional Ollama |
-| C7 | Compilation requirements, operating environments and dependencies | Windows 10/11 with Python 3.12 and Node.js 22.12+, or any OS with Docker; CPU is enough, NVIDIA GPU optional; pinned in `requirements.txt` and `frontend/package-lock.json` |
-| C8 | Link to developer documentation/manual | This README and [docs/](docs/) |
-| C9 | Support for questions | [GitHub issues](https://github.com/rahi-sadat/Physics_Simulation/issues) |
+| C3 | Permanent link to reproducible capsule | None |
+| C4 | Legal code licence | GNU AGPL-3.0 (code and trained detectors); CC BY 4.0 (images, annotations and synthetic data made by the authors) |
+| C5 | Code versioning system used | Git, with Git LFS for model weights |
+| C6 | Software code languages, tools and services used | Python 3.12, TypeScript; FastAPI, PyTorch, Ultralytics YOLO26, ONNX Runtime, RapidOCR, OpenCV, SAM 2.1, Vite; Docker; GitHub Actions |
+| C7 | Compilation requirements, operating environments and dependencies | Windows 10/11 with Python 3.12 and Node.js 22.12+, or any OS with Docker. A CPU is enough; an NVIDIA GPU is optional. Dependencies are pinned in `requirements.txt` and `frontend/package-lock.json`. |
+| C8 | Link to developer documentation/manual | <https://github.com/rahi-sadat/Physics_Simulation/blob/main/README.md> |
+| C9 | Support email for questions | rahisadat7@gmail.com, or [GitHub issues](https://github.com/rahi-sadat/Physics_Simulation/issues) |
 
 ---
 
