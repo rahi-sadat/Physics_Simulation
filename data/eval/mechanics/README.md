@@ -2,8 +2,8 @@
 
 This tree contains no gold scenes or images. A person supplies at least 20
 printed and 20 handwritten diagrams, with three or more per archetype where
-possible, separated by book/page/drafter source groups. No automatic output or
-Codex-authored QA example is ground truth. Dataset/source licences are HUMAN
+possible, separated by book/page/drafter source groups. No automatic or
+machine-generated output is ground truth. Dataset/source licences are HUMAN
 decisions. See docs/mechanics/labeling.md and the M3 authoring guide.
 
 Each style contains `<id>.gold.json` and its relative `images/<id>.png` source.
