@@ -293,7 +293,7 @@ Per-file details: [`findings.json`](findings.json). Living Physics outputs:
 - **"As drawn" references** for F4–F6 come from Living Physics' own geometry measurement (checked
   by hand for F4: incline 30.2° in the photo minus a 6.5° floor tilt). The F5 value (92.4 cm) scales
   the drawing by the printed 50 cm.
-- **Model versions** were not recorded. Record them before quoting the numbers.
+- **Model versions:** Claude Sonnet 5.5 and GPT-6 (through ChatGPT) on their free tiers, and Gemini Hydrogen on a Gemini Pro plan.
 - AI timing was not measured. File times are download times.
 
 ## 8. Reproduce
