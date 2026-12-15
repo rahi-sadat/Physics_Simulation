@@ -1,0 +1,116 @@
+{
+  "purpose": "Release test set. Never used for training, tuning or debugging.",
+  "frozen": "2026-12-15",
+  "app_commit": "9ac9158",
+  "count": 27,
+  "images": [
+    {
+      "file": "c01.jpg",
+      "sha256": "ff3644d9cd65cf2f9d63e8b368b4e0d219e26e0809171fc5d8ef4417c2865cff"
+    },
+    {
+      "file": "c02.jpg",
+      "sha256": "a3fe7d1c7c20c051dcdcd2eed25b5179265b380fa89f3148a212fe97a339000e"
+    },
+    {
+      "file": "c03.jpg",
+      "sha256": "e4aed3caa31a2804688a1b5c87a220fb11055ee042d8ec64f802fb0264aa6ab3"
+    },
+    {
+      "file": "c04.png",
+      "sha256": "b8cd537691e6c4663b4adb28c426755e681f9f60d646237c947d7b70a46b4580"
+    },
+    {
+      "file": "c05.jpg",
+      "sha256": "36474495d4ce149cfc8aec54682bbb5862d6c63937a9beeee9d80382fa61bb5e"
+    },
+    {
+      "file": "c06.png",
+      "sha256": "3283c418941f7b791d0ccf9b72fd1d8755f3f4e64fc5bcc3ecbac37d7558c87b"
+    },
+    {
+      "file": "c07.jpg",
+      "sha256": "bd59d6807f9f8c4e67f456cb6f520f69069dad794fa1f25f55f542de9d0cde05"
+    },
+    {
+      "file": "c08.png",
+      "sha256": "e988eb3cb69c71c499f03cd7f518332394d23603992dfe369fc4d1aa32fd1818"
+    },
+    {
+      "file": "c09.png",
+      "sha256": "199850fe7e80959660794fb472a982b1f54e3c3360bec53952854581935f5f29"
+    },
+    {
+      "file": "c10.png",
+      "sha256": "730a44589050ca8a69a64e14e78f418b642ba5cd527d76d45e062409cd2b6e5b"
+    },
+    {
+      "file": "c11.png",
+      "sha256": "4b152026d43401ca9c0c80b3435e0bef940b8af617f6a3f340aad6959bfbbc66"
+    },
+    {
+      "file": "c12.png",
+      "sha256": "1660cf7a69bb1020469df7d9c5e30f958a3d60166fe5ea179e528a6ba91605a3"
+    },
+    {
+      "file": "c13.png",
+      "sha256": "c89108b92bf2d3a52995f7ac3f767e2da63f0ebfd301f4b591d0d2840793b620"
+    },
+    {
+      "file": "m01.png",
+      "sha256": "eab94b520055765e67443036acce0d2ff0e3d1d9a3e48c4e872e8fa817940319"
+    },
+    {
+      "file": "m02.png",
+      "sha256": "a57cbb35cd0500e6c999a7e483bc2c44fcc9f9bf3729e9d9b980417d2a06762c"
+    },
+    {
+      "file": "m06.png",
+      "sha256": "d4da21d1fc72ecfe49013fb8df02684ff36e926353d0f7623bf8c813f095ea5c"
+    },
+    {
+      "file": "m08.png",
+      "sha256": "2cbbc6b01965a59e240b93b55e0bd30e7293de52a5cd648d69a8dbbf30795d2e"
+    },
+    {
+      "file": "m09.png",
+      "sha256": "16a1c7dee60bd24aaf16371a3e03dfed3979df91d7e918f752fbd8dafa93f9e2"
+    },
+    {
+      "file": "o01.png",
+      "sha256": "cd918a720c2f15a8dc9550f1390367c1bcca87b5094b4dc5aa3d81cfaaf7af80"
+    },
+    {
+      "file": "o02.png",
+      "sha256": "3a4ae4d1763608d809918b6ecdb9803c2ca7d65ccd5c31a631c92cd170258fe4"
+    },
+    {
+      "file": "o03.png",
+      "sha256": "d6d34f1b7f0098cf36fe48ddbe47235896ecf08637a6afd9ef2d19a2754e3ce0"
+    },
+    {
+      "file": "o04.png",
+      "sha256": "958d1b061a3ee73da1c641fe98b5a62413fb9dd4b04dcbe9c9011b2ea38cb1d4"
+    },
+    {
+      "file": "o05.png",
+      "sha256": "02f7fb91c8d9202b9e22e911168c8c0cfe4db994d47b15804a451fae4cd64148"
+    },
+    {
+      "file": "o06.png",
+      "sha256": "08a4369ba31e8b1187fc8aa6d9492151e41d66be5c4fde4d2c3a242ead5fd607"
+    },
+    {
+      "file": "o07.png",
+      "sha256": "789bd3851ceb3a33ecd1f45056efc2faafaf0418c085870838eec32fd51b50a3"
+    },
+    {
+      "file": "o08.png",
+      "sha256": "1bd8e41b89ab896148a130615d86bc0653247cf31aa4e2b239e637727bb41b4c"
+    },
+    {
+      "file": "o09.png",
+      "sha256": "598fa33dc4297e86577a1d3d3021929a82c6f3cab957de6f940dc5004ccdf8cf"
+    }
+  ]
+}

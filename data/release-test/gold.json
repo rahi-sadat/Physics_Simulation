@@ -1,0 +1,260 @@
+{
+  "figures": [
+    {
+      "file": "c01.jpg",
+      "domain": "circuit",
+      "kind": "resistor",
+      "values": [
+        6,
+        6,
+        6,
+        3,
+        6
+      ],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: c.png (1).jpg)"
+    },
+    {
+      "file": "c02.jpg",
+      "domain": "circuit",
+      "kind": "resistor",
+      "values": [
+        6,
+        10,
+        20
+      ],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: images (1).jpg)"
+    },
+    {
+      "file": "c03.jpg",
+      "domain": "circuit",
+      "kind": "resistor",
+      "values": [
+        90,
+        0.25,
+        3,
+        6,
+        1.5
+      ],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: images (2).jpg)"
+    },
+    {
+      "file": "c04.png",
+      "domain": "circuit",
+      "kind": "resistor",
+      "values": [],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: images (2).png)"
+    },
+    {
+      "file": "c05.jpg",
+      "domain": "circuit",
+      "kind": "resistor",
+      "values": [
+        3,
+        10,
+        5,
+        9
+      ],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: images (3).jpg)"
+    },
+    {
+      "file": "c06.png",
+      "domain": "circuit",
+      "kind": "resistor",
+      "values": [],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: images (3).png)"
+    },
+    {
+      "file": "c07.jpg",
+      "domain": "circuit",
+      "kind": "resistor",
+      "values": [
+        3,
+        10,
+        5,
+        9
+      ],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: images.jpg)"
+    },
+    {
+      "file": "c08.png",
+      "domain": "circuit",
+      "kind": "resistor",
+      "values": [],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: images.png)"
+    },
+    {
+      "file": "c09.png",
+      "domain": "circuit",
+      "kind": "resistor",
+      "values": [
+        9,
+        100,
+        220,
+        330
+      ],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: parallelCircuit.avif)"
+    },
+    {
+      "file": "c10.png",
+      "domain": "circuit",
+      "kind": "resistor",
+      "values": [
+        8,
+        8,
+        1,
+        7
+      ],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: Screenshot 2026-12-15 201440.png)"
+    },
+    {
+      "file": "c11.png",
+      "domain": "circuit",
+      "kind": "resistor",
+      "values": [
+        3,
+        2,
+        6,
+        1.5
+      ],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: Screenshot 2026-12-15 201456.png)"
+    },
+    {
+      "file": "c12.png",
+      "domain": "circuit",
+      "kind": "resistor",
+      "values": [
+        10,
+        10,
+        10
+      ],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: Screenshot 2026-12-15 201526.png)"
+    },
+    {
+      "file": "c13.png",
+      "domain": "circuit",
+      "kind": "resistor",
+      "values": [
+        10,
+        4,
+        10,
+        2
+      ],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: Screenshot 2026-12-15 201546.png)"
+    },
+    {
+      "file": "m01.png",
+      "domain": "mechanics",
+      "kind": "pendulum",
+      "values": [
+        30,
+        1.2,
+        2
+      ],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: Angled Pendulum Physics Diagram.png)"
+    },
+    {
+      "file": "m02.png",
+      "domain": "mechanics",
+      "kind": "incline",
+      "values": [],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: clipboard_e1d0e87dadd7b6645fa39c5da77d87665.png)"
+    },
+    {
+      "file": "m06.png",
+      "domain": "mechanics",
+      "kind": "pendulum",
+      "values": [],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: images (5).png)"
+    },
+    {
+      "file": "m08.png",
+      "domain": "mechanics",
+      "kind": "pendulum",
+      "values": [
+        30,
+        1.2,
+        2
+      ],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: Pendulum Diagram with 30° Angle and Labels.png)"
+    },
+    {
+      "file": "m09.png",
+      "domain": "mechanics",
+      "kind": "projectile",
+      "values": [
+        500,
+        30
+      ],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: Screenshot 2026-12-15 202710.png)"
+    },
+    {
+      "file": "o01.png",
+      "domain": "optics",
+      "kind": "concave_mirror",
+      "values": [],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: Screenshot 2026-12-15 202156.png)"
+    },
+    {
+      "file": "o02.png",
+      "domain": "optics",
+      "kind": "concave_lens",
+      "values": [],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: Screenshot 2026-12-15 202217.png)"
+    },
+    {
+      "file": "o03.png",
+      "domain": "optics",
+      "kind": "concave_lens",
+      "values": [],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: Screenshot 2026-12-15 202231.png)"
+    },
+    {
+      "file": "o04.png",
+      "domain": "optics",
+      "kind": "concave_lens",
+      "values": [],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: Screenshot 2026-12-15 202245.png)"
+    },
+    {
+      "file": "o05.png",
+      "domain": "optics",
+      "kind": "convex_lens",
+      "values": [],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: Screenshot 2026-12-15 202403.png)"
+    },
+    {
+      "file": "o06.png",
+      "domain": "optics",
+      "kind": "convex_lens",
+      "values": [],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: Screenshot 2026-12-15 204417.png)"
+    },
+    {
+      "file": "o07.png",
+      "domain": "optics",
+      "kind": "concave_lens",
+      "values": [],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: Screenshot 2026-12-15 204430.png)"
+    },
+    {
+      "file": "o08.png",
+      "domain": "optics",
+      "kind": "interface",
+      "values": [
+        30,
+        23
+      ],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: Screenshot 2026-12-15 204610.png)"
+    },
+    {
+      "file": "o09.png",
+      "domain": "optics",
+      "kind": "interface",
+      "values": [
+        30,
+        23
+      ],
+      "source": "Collected by the authors from web and textbook images, 2026-12-15 (original file: Screenshot 2026-12-15 204647.png)"
+    }
+  ]
+}
