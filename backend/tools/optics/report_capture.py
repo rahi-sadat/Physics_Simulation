@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Capture every pipeline stage for one figure, for the teacher report.
 
 Usage: python tools/report_capture.py <image> <out_dir>

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Frozen HUMAN scene evaluation. Empty partitions have null metrics, never invented scores."""
 
 import argparse

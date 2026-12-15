@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 from functools import lru_cache
 @lru_cache(maxsize=2)
 def local_engine(detector, recognizer, classifier, keys, threads):

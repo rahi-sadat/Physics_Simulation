@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import type { Scene, State } from "./types";
 import { t } from "../../shell";
 import { componentName } from "./upload-panel";

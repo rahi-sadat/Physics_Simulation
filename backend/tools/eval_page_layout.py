@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Compare local figure boxes with a frozen manifest; write JSON, overlays and an HTML review."""
 
 import argparse

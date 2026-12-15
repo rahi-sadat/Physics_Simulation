@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import { t, language } from "../../shell";
 import type { Scene, BBox } from "./types";
 import type { BindingEngine } from "./bindings";

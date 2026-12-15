@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Colour-coded annotation overlays and contact sheets (never written into training images)."""
 
 import colorsys

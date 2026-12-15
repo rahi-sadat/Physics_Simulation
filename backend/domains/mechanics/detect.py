@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Local-only, independently cached mechanics detector. Boxes are not geometry."""
 
 from dataclasses import dataclass, asdict

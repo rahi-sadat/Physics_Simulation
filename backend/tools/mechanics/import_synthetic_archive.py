@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Convert canonical synthetic annotations to the application's ordered detector taxonomy.
 
 Archive metadata is used only for offline supervision, never for recognition.

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Resume an interrupted mechanics training run (Ultralytics last.pt), optionally on the GPU.
 
 Keeps Windows awake while it runs: a sleeping laptop silently freezes training.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Types for the lesson player, which bundles these plain-JS optics formulas.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export function num(x: number, digits?: number): string;

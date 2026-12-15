@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Lesson player: presents a lesson page by page. The same bundle runs inside the app
 // (/lesson.html?id=...) and as the downloaded single-file lesson, offline: circuits and
 // optics stay live (their solvers run in the browser), mechanics shows its capture.

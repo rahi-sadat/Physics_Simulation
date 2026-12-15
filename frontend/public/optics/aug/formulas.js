@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Step-by-step worked numericals for the formula panel. Returns plain HTML strings
 // (no DOM access) so the same code runs in node tests.
 import {closed} from './physics.js';

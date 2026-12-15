@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Left-facing systems are the same physics mirrored, not unsupported scenes.
 
 Synthetic fixtures with controlled detector boxes and printed label strings.

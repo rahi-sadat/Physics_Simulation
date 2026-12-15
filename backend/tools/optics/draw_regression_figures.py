@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Draw the two lens figures used by the optics upload regression tests.
 
 They replace third-party diagrams, so every regression figure is the project's own

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import schema from "../../../../docs/mechanics/schema.json";
 import type { Scene, Value } from "./types";
 

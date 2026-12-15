@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Explore graph: the whole relationship behind one figure, not just one value.
 //
 // A domain gives the graph its inputs (sliders), its outputs (readouts) and a pure

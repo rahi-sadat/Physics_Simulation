@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """User raster regression: controlled compiler evidence and real local OCR separate."""
 
 import math

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import type { Scene } from "./types";
 import { valuePaths, objects } from "./authoring";
 import { valueAt } from "./validate";

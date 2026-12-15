@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 /** optics/engines/prismEngine.js
  * Pure mathematical solver for polygonal prism refraction via Snell's Law.
  * Does not depend on DOM, canvas, or p5.

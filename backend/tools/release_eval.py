@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Frozen release test: run unseen figures through the real upload pipeline.
 
 The test set lives in data/release-test (see its README). It is frozen once, before

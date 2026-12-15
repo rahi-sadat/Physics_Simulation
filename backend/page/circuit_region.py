@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Isolate a connected wiring diagram within a large printed exercise."""
 
 import cv2

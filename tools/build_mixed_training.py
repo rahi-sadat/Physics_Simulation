@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Build the mixed (synthetic + real) YOLO training lists for the mechanics detector.
 
 1. Re-box an older synthetic set to the current annotation convention (lossless: its

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Embedding contract with the page explorer (hub). The lab runs inside an iframe:
 //   ?embed=overlay  only the live simulation, pixel-aligned over the printed figure
 //   ?embed=focus    the full workspace inside the focus canvas

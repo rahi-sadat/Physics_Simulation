@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Build a 7-class circuit dataset for a 960 px fine-tune with a held-out test split.
 
 Sources:

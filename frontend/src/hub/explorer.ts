@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Page explorer: the uploaded page (or PDF page) with every figure found on it.
 // Each recognised figure is brought to life in place: its domain workspace runs in an
 // iframe laid exactly over the printed figure. Clicking a figure pops the same live

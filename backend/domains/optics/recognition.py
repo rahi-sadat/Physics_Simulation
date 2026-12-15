@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Printed optical structure shared by page routing and optics reconstruction.
 
 The detector has no plane-interface class. Geometry supplies that evidence, and

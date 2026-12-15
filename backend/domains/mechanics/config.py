@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Independent mechanics settings, resolved locally through the shared facade."""
 
 import os

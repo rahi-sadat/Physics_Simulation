@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import type { Params, Scene, State, Trajectory } from "./types";
 import { gravity, inclineOf, mass, read, RAD } from "./archetypes/common";
 import { canonical, isMirrored, reflectState } from "./mirror";

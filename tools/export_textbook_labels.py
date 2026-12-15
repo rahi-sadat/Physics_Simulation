@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Export the textbook archive with YOLO labels and explicit annotation provenance."""
 
 import argparse

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Compose a synthetic textbook page: paragraph text and three figures from three domains.
 
 Used by the page-pipeline tests (figure layout + domain routing). Output:

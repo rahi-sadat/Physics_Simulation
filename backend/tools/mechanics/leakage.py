@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Mechanics split audit: source groups, exact hashes, near duplicates, frozen integrity."""
 
 import argparse

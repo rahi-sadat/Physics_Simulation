@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Recover missed detector classes from pixels, with explicit measured provenance.
 
 A recovered box is a measurement of ink that the detector did not label, never

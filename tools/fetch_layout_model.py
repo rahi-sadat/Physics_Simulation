@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Install the pinned official ONNX layout model, explicitly and with SHA-256 verification."""
 
 import argparse

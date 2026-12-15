@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 /** test/test_optics_engines.js
  * Automated unit test suite verifying physics calculations for:
  * 1. Thin Lens Engine (all 5 core textbook cases)

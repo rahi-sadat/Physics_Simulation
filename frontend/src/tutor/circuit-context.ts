@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Circuit scene → short plain-text facts for the tutor. Only what the solver knows:
 // component values as read or edited, and the solved voltage, current and power.
 import type { CircuitSnapshot } from "./lab-bridge";

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Fine-tune a separate circuit candidate on an audited, reviewed CVAT train/val split."""
 
 import argparse

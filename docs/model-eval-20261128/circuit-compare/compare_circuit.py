@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Compare the active circuit detector with the two textbook fine-tunes on three image sets."""
 import json
 import shutil

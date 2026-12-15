@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 export { SimulationClock, SIM_DT, bracket } from "./clock";
 export { nativeToCss, cssToNative, canvasDpr } from "./mapping";
 export type { ViewMapping } from "./mapping";

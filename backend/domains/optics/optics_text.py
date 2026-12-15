@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """OCR label detection and physical-unit calibration for optics diagrams.
 
 Detects and localises text labels commonly found on NCTB optics diagrams:

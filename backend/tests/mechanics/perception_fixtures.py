@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Synthetic TEST oracles expose boxes/raw printed text only, never a result scene."""
 
 import copy

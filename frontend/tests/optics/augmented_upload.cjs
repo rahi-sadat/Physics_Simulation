@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Upload real or unknown figures through the full local pipeline
 // (YOLO + OCR -> ray vectorizer -> SAM 2 masks) into the augmented view, drag the object,
 // and record per-image results in <out>/summary.json.

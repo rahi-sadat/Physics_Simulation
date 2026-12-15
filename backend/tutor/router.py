@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """/api/ask: queue, per-device limits, an answer cache, and a streamed reply.
 
 The reply is newline-delimited JSON, one event per line:

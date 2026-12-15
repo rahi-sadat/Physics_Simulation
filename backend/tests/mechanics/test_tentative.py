@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Missing evidence yields a flagged tentative interpretation; conflicts stay unsupported.
 
 Synthetic fixtures only. A tentative scene is never reported as extracted.

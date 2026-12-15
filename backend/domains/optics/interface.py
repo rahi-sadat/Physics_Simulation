@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Refraction at a plane surface, read from the printed figure.
 
 Works in both directions (air to glass, glass to air, total internal

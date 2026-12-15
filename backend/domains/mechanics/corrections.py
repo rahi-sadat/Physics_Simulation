@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Explicit opt-in correction storage; these are unreviewed, never gold."""
 
 import json

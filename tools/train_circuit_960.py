@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Fine-tune a circuit checkpoint at 960 px on the dataset from prepare_circuit_960.py.
 
 A six-class checkpoint gets a seven-class head (galvanometer added); matching weights

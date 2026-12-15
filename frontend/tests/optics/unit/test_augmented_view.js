@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Checks the augmented-view physics against the independently generated
 // ground truth in textbook_diagrams/*.json (Python generator) and against
 // textbook closed forms. Run: node tests/unit/test_augmented_view.js

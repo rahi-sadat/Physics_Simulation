@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Owner rule: every upload ends in a running simulation, with visible assumptions.
 
 Each synthetic fixture is analysed with each detected class removed, plus blank

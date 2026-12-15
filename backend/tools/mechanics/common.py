@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Mechanics-only data contracts and contained, non-destructive output helpers."""
 
 import hashlib

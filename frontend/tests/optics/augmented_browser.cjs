@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Browser acceptance test for the augmented view.
 // OPTICS_BROWSER_MODULE=<path to playwright> node tests/augmented_browser.cjs [screenshotDir]
 const assert = require('node:assert/strict');

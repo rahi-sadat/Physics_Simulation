@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Compact teacher report (about 11 pages) in the black-and-grey "Optics Diagram Pipeline Report" style.
 // Uses the same stage-card images as the full report.
 // node tools/build_report_docx_compact.cjs [docx module path]

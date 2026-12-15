@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """SAM 2 mask worker.
 
 Runs in an environment that has SAM 2 + PyTorch (by default the repository's

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """The detector taxonomy, the archive importer and perception must agree on classes.
 
 This test fails when a class is consumed by perception that no data source can

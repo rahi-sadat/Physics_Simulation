@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Routing and reconstruction regressions for textbook lens/refraction drawings."""
 
 import cv2

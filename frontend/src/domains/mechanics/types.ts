@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 /** Canonical v1 documents include every default (Python serialization schema). */
 export type Point = [number, number];
 export type BBox = [number, number, number, number];

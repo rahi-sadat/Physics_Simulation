@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 export interface ExploreInput {
   id: string;
   label: string;

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import { t } from "../../shell";
 import type { Scene } from "./types";
 import { el, button, select } from "./workspace-dom";

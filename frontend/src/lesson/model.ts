@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // A lesson is an ordered set of pages, each one a live figure captured from the page
 // explorer with the teacher's (or student's) own words around it. Everything a page
 // needs travels inside it (images as data URLs), so a lesson works as one offline file.

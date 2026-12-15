@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Verification-only Node guard. Local browser/server sockets and named pipes work.
 const net = require("node:net");
 const fs = require("node:fs");

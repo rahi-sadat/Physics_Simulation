@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Spatial mechanics label grammar. Bare names never acquire a physical unit."""
 
 from dataclasses import dataclass, asdict

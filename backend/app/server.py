@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Living Physics server: the imported circuit + mechanics app (backend.app.main, kept
 byte-identical) extended with the optics domain, the page explorer and phone hand-off.
 

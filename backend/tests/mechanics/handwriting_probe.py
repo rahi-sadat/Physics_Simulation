@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Known synthetic handwriting measurements and detector/OCR-stub evidence, never real accuracy."""
 
 import copy

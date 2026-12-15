@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Hero specimen: three real systems drawn like a textbook plate, each in its domain colour.
 //  - optics: parallel rays refracted by a thin lens through its focus F
 //  - mechanics: a nonlinear pendulum, theta'' = -(g/L) sin(theta), integrated with RK4

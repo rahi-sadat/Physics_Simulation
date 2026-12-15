@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Refine detector proposals against complete body outlines in a padded neighbourhood."""
 
 import math

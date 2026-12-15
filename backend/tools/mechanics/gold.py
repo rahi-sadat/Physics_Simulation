@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Read/validate HUMAN gold; record immutable hashes without writing any scene."""
 
 import argparse

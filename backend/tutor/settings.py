@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Tutor settings: built-in defaults, an optional `tutor:` section in config.local.yaml,
 then environment variables (TUTOR_PROVIDER, TUTOR_URL, TUTOR_MODEL, TUTOR_API_KEY,
 TUTOR_ENABLED)."""

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Compile observed quantities to the single Value path consumed by each solver.
 
 Association happens before topology is resolved. Move ownership afterwards, keeping

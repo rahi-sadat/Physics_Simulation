@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Physics plausibility, alternative scoring and provenance; never numerical simulation."""
 
 import copy

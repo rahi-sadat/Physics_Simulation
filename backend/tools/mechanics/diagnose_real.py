@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Run real diagrams through the full mechanics pipeline and the browser solver.
 
     python -m backend.tools.mechanics.diagnose_real --images data/real_pool/mechanics_cvat60/images \

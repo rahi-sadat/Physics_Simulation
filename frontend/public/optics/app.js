@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import {solveScene} from './solve.js';
 
 const $ = id => document.getElementById(id);

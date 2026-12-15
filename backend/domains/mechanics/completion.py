@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Always reach a simulation: complete a scene with visible, assumed parts.
 
 The owner's rule for mechanics: every upload must end in a running simulation.

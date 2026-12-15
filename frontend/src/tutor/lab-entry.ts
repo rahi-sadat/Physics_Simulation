@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Ask panel in the lab page (circuit and mechanics share it through the domain switch).
 // Loaded by lab.html as its own script.
 import { mountAskPanel, type AskSource } from "./ask-panel";

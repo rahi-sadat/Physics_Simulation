@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Styled M2 primitives with explicit object masks; this is rendering, not perception."""
 
 import math

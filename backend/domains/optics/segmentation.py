@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Client for the SAM 2 worker (sam_worker.py beside this file).
 
 The worker runs in a separate Python environment that has SAM 2 and PyTorch. It is

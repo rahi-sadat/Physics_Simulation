@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Supersampled drawing canvas that records every drawn element's exact ink.
 
 Every primitive is drawn inside an ``element`` context. The element's pixels are

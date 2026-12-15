@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Bounded, memory-only, cooperative analysis jobs. No upload persistence."""
 
 from concurrent.futures import ThreadPoolExecutor

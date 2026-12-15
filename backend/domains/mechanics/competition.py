@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """One drawn object cannot be two things: resolve competing detector classes.
 
 A detector can report a block and a cart, or a bob and a pulley, on the same

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Page pipeline: multi-figure layout, domain routing, figure crops, phone hand-off."""
 
 import io

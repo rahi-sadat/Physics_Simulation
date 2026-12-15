@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Rich labels (roman/italic/super/subscript runs + shaped Bangla sprites) as RGBA ink.
 
 Latin runs are drawn by Pillow from real TrueType fonts. Bangla runs come from

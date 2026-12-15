@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Rival readings of one drawn object never become two physical objects."""
 
 from circuit_sim.backend.domains.mechanics.competition import resolve

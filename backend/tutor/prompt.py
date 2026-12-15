@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Turns a lab's scene facts and the student's question into chat messages."""
 
 LANGUAGES = {"en": "English", "bn": "Bangla (বাংলা), using Bangla script"}

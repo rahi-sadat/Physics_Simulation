@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Run one image through the running app's API and save its result (incl. SAM 2 masks).
 
 Usage: python tools/report_capture_api.py <image> <out_dir> [base_url]

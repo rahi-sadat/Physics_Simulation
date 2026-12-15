@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Coarse native figure proposals; these are layout hypotheses, not recognition."""
 
 import cv2

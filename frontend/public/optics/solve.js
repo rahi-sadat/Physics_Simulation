@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import {solveThinLens} from './engine/thinLensEngine.js';
 import {solveMirror} from './engine/mirrorEngine.js';
 import {solvePrismRefraction} from './engine/prismEngine.js';

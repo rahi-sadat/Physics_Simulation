@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Typed, global label assignment. Rejections stay visible as unplaced Values."""
 
 import math

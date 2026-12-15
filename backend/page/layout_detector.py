@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Offline document-layout inference, separate from physics-domain classification.
 
 PP-DocLayout's exported graph returns class, score and page-space xyxy boxes.

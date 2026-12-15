@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Pixel recovery of missed classes is measured ink with its own provenance."""
 
 import cv2

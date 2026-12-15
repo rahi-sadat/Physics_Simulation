@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Motion graphics for the home page, drawn like a textbook plate. Every figure is real
 // physics and has a "life" from 0 to 1: at 0 it is printed ink, still, as on the page; at 1
 // it moves in its domain colour with its live values beside it.

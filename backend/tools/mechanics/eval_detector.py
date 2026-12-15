@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Common mechanics per-class protocol. Synthetic scores are never real accuracy."""
 
 import argparse

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Build editable scene objects from measurements, then calibrate browser inputs."""
 
 import copy

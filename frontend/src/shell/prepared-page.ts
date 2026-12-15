@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 ﻿/** Only the initial crop supplied by the page explorer may use its cached result. */
 export function preparedPageResult(file: File): string | undefined {
   if (typeof location === "undefined") return;

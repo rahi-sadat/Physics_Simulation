@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 from collections import Counter
 from pathlib import Path
 import json

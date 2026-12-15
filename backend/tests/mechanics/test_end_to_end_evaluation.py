@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Metric contracts on synthetic TEST documents; no human gold is authored."""
 
 import copy

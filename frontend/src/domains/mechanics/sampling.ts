@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import { bracket } from "../../shell/simulation";
 import type { Trajectory, State, XY } from "./types";
 

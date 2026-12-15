@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Run Living Physics on the benchmark figures the same way the page API does.
 
 find figures -> route -> (print sample for photo circuits) -> run_analysis -> reconstruction check.

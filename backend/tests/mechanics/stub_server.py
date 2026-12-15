@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """TEST-OWNED loopback app: inject fixture boxes/raw OCR, never finished scenes.
 
 There is no production environment switch or HTTP endpoint enabling this oracle.

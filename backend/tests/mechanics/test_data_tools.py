@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """M4 contracts and review/leakage tools. All review records here are synthetic TEST mocks."""
 
 import copy

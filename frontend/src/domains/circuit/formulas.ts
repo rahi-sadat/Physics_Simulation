@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 ﻿import type { Component, Netlist, Solution } from "./types";
 import { reduceResistance } from "./solver/explain";
 import {

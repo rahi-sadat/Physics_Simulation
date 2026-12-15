@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // The top bar every page shares, and the light/dark choice every page follows.
 // Static pages (optics) load this file directly; Vite pages import it.
 

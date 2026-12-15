@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import { t } from "../../shell";
 
 export function el<K extends keyof HTMLElementTagNameMap>(

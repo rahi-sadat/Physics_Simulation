@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Image evidence -> editable scene. Unsupported is a result, never a demo."""
 
 import copy

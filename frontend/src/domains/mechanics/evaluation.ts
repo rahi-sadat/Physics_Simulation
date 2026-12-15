@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import type { Scene, Trajectory } from "./types";
 import { BindingEngine } from "./bindings";
 import { sample } from "./sampling";

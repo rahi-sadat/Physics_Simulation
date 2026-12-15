@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Optics scene → short plain-text facts for the tutor. The optics lab is plain static
 // JavaScript, so this reads what it already shows: the element, its sliders, the readout
 // table, the convention, and the worked formula, plus its read-only state hook for the

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Optics-specific geometry extraction.
 
 Builds on top of the shared geometry_utils.extract_geometry() to provide

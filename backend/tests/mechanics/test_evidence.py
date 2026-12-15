@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Controlled evidence is integration proof, not a detector accuracy benchmark."""
 
 import copy

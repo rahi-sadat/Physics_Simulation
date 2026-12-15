@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Geometric relationship candidates, independent of scene assembly and solvers."""
 
 import numpy as np

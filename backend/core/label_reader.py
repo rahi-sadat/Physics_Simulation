@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Generic opt-in crop transport. Callers own consent, crop limits and vocabulary."""
 
 import base64

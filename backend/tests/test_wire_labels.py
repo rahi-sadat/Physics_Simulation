@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Printed point and current names beside a wire never become part of the wire."""
 
 import cv2

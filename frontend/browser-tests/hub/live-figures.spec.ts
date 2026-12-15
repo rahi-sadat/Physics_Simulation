@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Live figures on an uploaded page must show the whole figure at every screen size:
 // nothing inside a figure's frame may cut off its own content, and the drawing must
 // fit the frame. This guards the bottom of circuits, which the lab's viewport cap cut.

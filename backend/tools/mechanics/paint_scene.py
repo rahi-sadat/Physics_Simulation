@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Deterministic printed primitives for authored fixtures (not a recognition benchmark).
 
 Run as a module with a scene JSON and output PNG. No random state, fonts downloaded,

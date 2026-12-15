@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Import reviewed YOLO exports only with per-image HUMAN attestations and provenance."""
 
 import argparse

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Verification-only Python guard: local IPC/loopback allowed, external IP denied."""
 
 import json

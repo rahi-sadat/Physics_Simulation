@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import { screenSlopeAngle } from "./archetypes/common";
 import type { Point, State } from "./types";
 import { BindingEngine } from "./bindings";

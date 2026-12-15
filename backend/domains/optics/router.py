@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Optics API, copied from optics-sim's standalone app and mounted into the unified server.
 
 Paths keep their original names (/api/optics/*, /library) so the augmented optics

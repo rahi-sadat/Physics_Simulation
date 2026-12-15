@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Build the stage images ("cards") and stage text for the teacher report.
 
 Reads the captured data in reports/convex_lens_5/raw and writes

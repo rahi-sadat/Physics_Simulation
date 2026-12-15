@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 /** Shared upload preview and stepper markup. Domain controllers own the evidence. */
 export type AnalysisStepStatus =
   | "pending"

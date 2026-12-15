@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Lesson drawer in the page explorer: every live figure can become a lesson page with
 // the author's own explanation. Lessons save in this
 // browser, present full screen, download as one offline HTML file or print to PDF.

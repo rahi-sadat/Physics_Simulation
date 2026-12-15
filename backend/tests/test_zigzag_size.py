@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Paper grain in a large photo must not read as printed resistors."""
 
 import cv2

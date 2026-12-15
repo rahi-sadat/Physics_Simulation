@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Bring oversized circuit drawings to the line thickness the tracer is tuned for.
 
 High-resolution originals (camera frames, 2x screenshots) draw wires 5-8 px wide. The

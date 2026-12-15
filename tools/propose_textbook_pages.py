@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Generate full-page YOLO proposals in original coordinates. Keep unreviewed boxes out of evaluation."""
 
 import argparse

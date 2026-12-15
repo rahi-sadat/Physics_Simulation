@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import { inclineOf } from "./common";
 import type { ArchetypeModule, Params, Scene } from "../types";
 import { valueAt } from "../validate";

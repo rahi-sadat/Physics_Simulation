@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Measure authored target sizes after aspect-preserving inference resize; no model scores."""
 
 import argparse

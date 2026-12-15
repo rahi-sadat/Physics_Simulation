@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Synthetic v2 engine: deterministic pages and boxes equal to rendered ink."""
 
 import numpy as np

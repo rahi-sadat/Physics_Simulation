@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Limited, measured classical recognition for clear single-pendulum diagrams.
 
 These are geometric proposals, never YOLO predictions. No caption, OCR value,

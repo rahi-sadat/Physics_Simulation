@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 /** optics/engines/snellInterfaceEngine.js
  * Physics solver for Single-Surface Plane Interface Refraction (Snell's Law).
  *

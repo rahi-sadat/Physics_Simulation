@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Structural validity, supported physics and evidence completeness are distinct."""
 
 from .validate import violations

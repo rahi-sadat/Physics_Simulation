@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Prepare an explicitly requested CVAT circuit experiment with audited train/val splits.
 
 This does not use or modify the legacy frozen-test training/promotion workflow.

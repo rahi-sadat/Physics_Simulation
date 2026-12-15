@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Evaluate detectors on their labelled held-out images and save Ultralytics plots."""
 import json
 import sys

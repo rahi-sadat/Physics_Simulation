@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import type { ArchetypeId, Scene } from "./types";
 import { parseScene } from "./validate";
 

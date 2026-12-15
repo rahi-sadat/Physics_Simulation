@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Reproduce M0 with the origin absent and external-network guards enabled."""
 
 import argparse

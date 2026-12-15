@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Build exactly ten authored synthetic fixtures and the canonical scene schema."""
 
 import json

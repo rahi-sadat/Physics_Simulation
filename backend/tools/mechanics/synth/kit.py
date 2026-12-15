@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Reusable mechanics parts. Each part is ONE canvas element with ONE class.
 
 Annotation conventions follow the CVAT reference set (mechanics_v1, 60 images):

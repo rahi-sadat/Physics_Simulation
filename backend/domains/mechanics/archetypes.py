@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Rank solver capabilities using measured topology and explicit contradictions.
 
 Every failed requirement is classified in code:

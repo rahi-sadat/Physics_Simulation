@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Page localisation regressions: text rejection, complete labels and native coordinates."""
 
 from pathlib import Path

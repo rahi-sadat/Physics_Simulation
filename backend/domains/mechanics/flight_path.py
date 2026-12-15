@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Measure a continuous or dashed printed flight path in native image coordinates."""
 
 import math

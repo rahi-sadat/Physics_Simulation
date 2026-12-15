@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Which recogniser ran, and why a fallback happened, is always reported."""
 
 import numpy as np

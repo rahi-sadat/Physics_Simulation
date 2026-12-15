@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Regression checks for progressive PDFs and page simulation acceptance."""
 
 import io

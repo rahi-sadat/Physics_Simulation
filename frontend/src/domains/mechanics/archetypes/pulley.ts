@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import { inclineOf, halfAlongSlope, screenSlopeAngle } from "./common";
 import type { ArchetypeModule, Scene, Params } from "../types";
 import {

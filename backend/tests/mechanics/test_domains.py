@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """M1 domain boundaries, with the M5 perception stage contract."""
 
 import ast

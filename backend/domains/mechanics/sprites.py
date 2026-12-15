@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Conservative native body cut-outs and measured static-line repairs."""
 
 import cv2

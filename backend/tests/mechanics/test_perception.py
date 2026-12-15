@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Measured synthetic evidence; oracle boxes/raw OCR are not recognition results."""
 
 import copy

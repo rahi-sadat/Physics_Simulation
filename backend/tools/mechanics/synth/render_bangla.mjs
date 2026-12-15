@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Shape Bangla phrases with a real browser text engine and save alpha sprites.
 // Usage (from repo root): node backend/tools/mechanics/synth/render_bangla.mjs <out_dir>
 // Requires the frontend's Playwright and an installed Edge (or CIRCUIT_BROWSER_CHANNEL).

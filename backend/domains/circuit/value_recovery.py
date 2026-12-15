@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Second, focused read for components whose printed value the page OCR missed.
 
 Text detectors are tuned for glyphs of a typical height. Small labels squeezed

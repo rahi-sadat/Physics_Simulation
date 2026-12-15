@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Verify the recorded M7 moves without importing models or application code."""
 
 import ast

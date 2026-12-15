@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Augmented-reality layers for a printed diagram.
 //
 // The segment-remove-reinsert approach (segment the printed objects, remove them

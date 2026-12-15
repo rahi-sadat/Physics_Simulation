@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Augmented textbook view: the printed figure itself becomes the simulation.
 import {solveImaging, traceRefraction, insidePolygon, IMAGING, REFRACTION, MIRRORS, axisAt, frame, objectForImage, deg, rad, vec} from './physics.js';
 import {lensMirrorSteps, refractionSteps, renderSteps, num} from './formulas.js';

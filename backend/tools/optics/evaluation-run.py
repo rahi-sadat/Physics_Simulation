@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 import json,os,time,urllib.request,uuid
 from pathlib import Path
 base=os.getenv('OPTICS_EVAL_URL','http://127.0.0.1:8765/api/optics')

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Score the predict-first pilot study and compare the two conditions.
 
     .venv\\Scripts\\python.exe docs\\study\\analyze.py docs\\study\\responses.csv

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import type { ArchetypeModule, ArchetypeId } from "../types";
 import { projectile } from "./projectile";
 import { inclineBlock } from "./incline_block";

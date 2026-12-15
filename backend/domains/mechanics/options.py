@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Request-local mechanics options without changing shared circuit orchestration."""
 
 

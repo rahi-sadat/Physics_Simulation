@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Rapid-only startup, health, batching, and native orientation regressions."""
 
 import json

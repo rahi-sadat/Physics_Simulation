@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 import cv2
 import numpy as np
 

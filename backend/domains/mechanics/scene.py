@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Version-one mechanics document. No extraction or physics runs in this module."""
 
 from typing import Annotated, Literal

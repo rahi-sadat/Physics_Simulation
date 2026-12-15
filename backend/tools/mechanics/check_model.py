@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Verify a configured local mechanics checkpoint, including its 21 classes."""
 
 import json

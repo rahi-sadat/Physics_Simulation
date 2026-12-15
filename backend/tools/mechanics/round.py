@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Repeatable mechanics review/fine-tune/evaluation rounds; never auto-approve labels or install models."""
 
 import argparse

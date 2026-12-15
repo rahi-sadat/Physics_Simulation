@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Mechanics vocabulary/crop/consent gate; provider coordinates never enter the scene."""
 
 import math

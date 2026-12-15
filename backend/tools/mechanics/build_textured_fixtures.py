@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Authored robustness fixtures: textured paper and mirrored (left-facing) systems.
 
 Textured fixtures reuse the pendulum and incline scene graphs exactly and only

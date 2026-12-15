@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Pure optics for the augmented textbook view. No DOM access.
 //
 // Lenses and spherical mirrors use the paraxial Gaussian model taught in school

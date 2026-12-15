@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """In-process domain plugins. Selection is explicit; no automatic routing."""
 
 from collections.abc import Callable

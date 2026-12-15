@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Fine-tune from a production checkpoint using reviewed crops, old labels and screened photo symbols."""
 
 import argparse

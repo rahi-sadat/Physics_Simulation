@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Per-archetype stage diagnosis on synthetic images. Synthetic, never real accuracy.
 
 For each manifest record the full mechanics pipeline runs with either the configured

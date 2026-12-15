@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Full-page screenshot: node scripts/shoot-full.mjs <url> <out.png> [width] [theme]
 import { chromium } from "@playwright/test";
 const [url, out, w = "1440", theme = ""] = process.argv.slice(2);

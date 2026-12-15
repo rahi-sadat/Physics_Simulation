@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Ownership regressions exercise production compilation, never fixture substitution."""
 
 import copy

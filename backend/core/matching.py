@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Unchanged shared helpers extracted during M7."""
 
 

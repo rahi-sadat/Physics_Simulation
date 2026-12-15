@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Mechanics candidate fusion over the shared local OCR engines' raw output.
 
 The shared circuit semantic rank/erasure decisions never choose mechanics values.

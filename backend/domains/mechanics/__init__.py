@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Mechanics perception plugin. Solving stays in the browser."""
 
 from .stages import STAGES

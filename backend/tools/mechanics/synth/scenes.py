@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Scene builders: geometry is physically consistent (drawn angles = labelled angles,
 parabolas from the chosen launch angle, ropes tangent to pulleys)."""
 

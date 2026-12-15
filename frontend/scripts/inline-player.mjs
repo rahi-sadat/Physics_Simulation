@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Fold the lesson player's script and stylesheet into one HTML file: dist/lesson-player.html.
 // Browsers refuse to load module scripts from file:// pages, so a downloaded lesson must
 // carry its code inline to open by double-click.

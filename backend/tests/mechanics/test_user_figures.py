@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Regressions from user-reported textbook figures (2026-11-21).
 
 Fig. 2 (simple pendulum, string at ~22 deg, legend "L = 20 cm, θ = 30°") and

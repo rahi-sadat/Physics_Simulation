@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // End-to-end check of the page explorer: opens a sample, waits for every figure to go live,
 // screenshots the page, opens a slot, then the focus canvas. Usage:
 //   node scripts/explore-run.mjs <outdir> [sampleIndex] [maxSeconds]

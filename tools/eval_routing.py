@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Route every image in labelled folders and report domain accuracy.
 
 Usage: python tools/eval_routing.py D:/optics_images=optics D:/mecha_images=mechanics

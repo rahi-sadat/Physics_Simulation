@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Mechanics training candidates. Local weights only; synthetic scores never qualify for release."""
 
 import argparse

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Page looks seen in the reference set, and pixel/geometry post-processing.
 
 Photometric effects never move pixels. The photo look applies one homography to

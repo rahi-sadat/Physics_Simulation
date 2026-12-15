@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import { esc } from "../shell/dom";
 
 export type NumberText = (value: number, places?: number) => string;

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Write local mechanics proposals to a fresh folder. Every proposal is unreviewed."""
 
 import argparse

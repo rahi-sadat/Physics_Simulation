@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Conservative page-only checks before starting an automatic simulation."""
 
 import cv2

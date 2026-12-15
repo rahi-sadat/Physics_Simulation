@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Generate mathematically exact, textbook-style optics diagrams.
 
 Every figure is drawn in native pixel coordinates (1 data unit = 1 output pixel),

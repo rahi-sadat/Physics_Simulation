@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Memory-only store for uploaded pages (images or PDF pages). Nothing touches disk."""
 
 import math

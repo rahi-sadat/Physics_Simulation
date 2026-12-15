@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 export const SIM_DT = 1 / 240;
 export class SimulationClock {
   time = 0;

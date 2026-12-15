@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Optics perception plugin (copied from optics-sim). Ray solving stays in the browser."""
 
 from .analysis import STAGES

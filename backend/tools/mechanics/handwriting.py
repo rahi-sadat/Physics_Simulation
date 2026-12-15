@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Seeded drawn glyphs and invertible smooth handwriting warp, with no learned assets."""
 
 import math

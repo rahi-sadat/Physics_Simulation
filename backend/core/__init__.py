@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Stable shared facade backed by local core implementations."""
 
 from .config import load_config

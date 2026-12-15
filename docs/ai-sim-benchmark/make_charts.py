@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Draw the benchmark charts from findings.json.
 
 Usage: .venv\\Scripts\\python.exe docs\\ai-sim-benchmark\\make_charts.py

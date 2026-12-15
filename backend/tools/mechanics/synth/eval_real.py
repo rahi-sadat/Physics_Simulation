@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Evaluate a mechanics checkpoint on real annotated diagrams (e.g. the 60 CVAT images).
 
     python -m backend.tools.mechanics.synth.eval_real --weights <best.pt> \

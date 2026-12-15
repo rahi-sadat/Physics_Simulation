@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Make an unreviewed human scaffold outside frozen folders; never create a gold scene."""
 
 import argparse

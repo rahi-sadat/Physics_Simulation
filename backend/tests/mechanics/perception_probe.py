@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Reproducible synthetic oracle/geometry report. No real accuracy or model recall."""
 
 import json

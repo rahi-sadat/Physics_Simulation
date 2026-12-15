@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Streaming chat clients: Ollama's native API and any OpenAI-compatible endpoint."""
 
 import json

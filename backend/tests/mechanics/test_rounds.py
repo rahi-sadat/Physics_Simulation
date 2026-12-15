@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Round TEST mocks, never real labels, real gold, licence approval or accuracy."""
 
 import copy

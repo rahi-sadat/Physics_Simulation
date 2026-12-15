@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Run the product BindingEngine on canonical scenes read from stdin (a JSON array)
 // and report whether each one simulates and whether a body actually moves.
 // Used by backend.tools.mechanics.diagnose_synthetic; no network, no DOM.

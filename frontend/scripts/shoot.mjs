@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Screenshot helper for visual review: node scripts/shoot.mjs <url> <out.png> [width] [height] [waitMs] [action]
 import { chromium } from "@playwright/test";
 const [url, out, w = "1440", h = "900", wait = "1500", action = ""] = process.argv.slice(2);

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // "Ask" panel shared by the labs: a student types a question and gets a short answer
 // based on the scene on screen. Each lab supplies an AskSource (its facts); the panel
 // shows only while /api/ask/status says a model can answer and a source is active.

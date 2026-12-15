@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 /** Local background reconstruction for vacated sprite regions.
  *
  * Every hole pixel is estimated from the nearest non-hole pixels in its row

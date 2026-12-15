@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Living Physics enhancement to the imported circuit reader (kept outside the
 hash-pinned import so the original files stay byte-identical).
 

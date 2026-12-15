@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Printed zigzag evidence using repeated turns and two exterior leads."""
 
 import cv2

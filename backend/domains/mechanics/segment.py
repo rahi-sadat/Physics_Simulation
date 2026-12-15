@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """SAM 2 body cut-outs: the object that moves, without the lines drawn onto it.
 
 A detector box gives where a body is; SAM 2 gives its outline from the picture

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Find every diagram on a page and route each one to its physics domain.
 
 1. Layout: an offline document-layout model proposes figures and paragraph

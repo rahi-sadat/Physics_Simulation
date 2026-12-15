@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Image-space regressions on generated diagrams independent of checkpoint predictions."""
 
 import cv2

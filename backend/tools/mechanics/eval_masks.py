@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Compare classical and SAM 2 body cut-outs against measured body masks.
 
 Each image in backend/tests/mechanics/assets/body_masks.json is measured twice by

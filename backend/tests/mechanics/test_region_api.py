@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """The optional panel field affects mechanics requests only."""
 
 from types import SimpleNamespace

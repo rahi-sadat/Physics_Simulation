@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """When the server listens on the LAN (phone hand-off), other devices reach only
 the phone capture page and its upload endpoint. Everything else stays local.
 

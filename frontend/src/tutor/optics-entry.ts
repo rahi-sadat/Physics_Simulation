@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Ask panel in the optics lab. The optics page is static (public/optics), so this entry
 // is built to a fixed file name, /assets/tutor-optics.js, that its index.html loads.
 import { mountAskPanel, type AskSource } from "./ask-panel";

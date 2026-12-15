@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Record the Living Physics merge's deliberate changes to M7-pinned files.
 
 Two kinds of change are accepted; any other fingerprint drift is reported and left failing:

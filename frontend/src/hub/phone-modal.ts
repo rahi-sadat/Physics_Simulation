@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // "Use your phone camera": show a QR for this computer's phone page, then wait for a photo.
 import QRCode from "qrcode";
 import { getDoc, phoneInbox, phoneSession, type DocSummary } from "./api";

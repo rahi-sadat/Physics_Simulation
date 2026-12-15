@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Independent pixel evidence for conventional printed electrical symbols."""
 
 import cv2

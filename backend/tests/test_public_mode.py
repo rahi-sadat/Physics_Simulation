@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Public deployment mode: everyone may use the app, nobody may write to the server."""
 
 import asyncio

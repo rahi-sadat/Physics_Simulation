@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Read-only view of a lab's live scene for the Ask panel. A lab registers a getter; the
 // panel calls it when the student asks. Kept on globalThis so separately loaded entry
 // scripts (main.ts and the panel) share one registry.

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Paragraph-aware figure boundaries; all coordinates remain in page pixels.
 
 Text is masked only on an analysis copy. Delivered crops always use original pixels.

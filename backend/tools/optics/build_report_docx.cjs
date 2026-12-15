@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Teacher report (Word) for the convex-lens figure, in the style of the Circuit v2 reports.
 // node tools/build_report_docx.cjs [docx module path]
 const fs = require('node:fs');

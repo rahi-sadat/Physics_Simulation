@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Mechanics synthetic pen/warp/mask/geometry/e2e checks, never real accuracy."""
 
 import random

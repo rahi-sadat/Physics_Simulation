@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import { t, format } from "../../shell";
 import { friendlyFilename } from "../../shell/filenames";
 import {

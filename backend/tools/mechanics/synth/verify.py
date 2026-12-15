@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Independent checks of a generated dataset + overlay previews + report.
 
 python -m backend.tools.mechanics.synth.verify <dataset_dir>

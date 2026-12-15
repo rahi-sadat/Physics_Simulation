@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Phone capture page: opened by scanning the lab's QR code. Takes or picks a photo,
 // sends it to the computer, and confirms. Nothing else on the lab is reachable from here.
 import "../../public/shared/theme.css";

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Mocked crop consent/transport/grammar tests. No real provider call or real accuracy."""
 
 import base64

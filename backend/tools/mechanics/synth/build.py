@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Generate a synthetic mechanics detection dataset with exact boxes.
 
     python -m backend.tools.mechanics.synth --out D:\\Physics_Mecha\\data\\generated_mechanics\\v2 --count 400

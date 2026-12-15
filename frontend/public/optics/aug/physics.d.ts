@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Types for the lesson player, which bundles this plain-JS optics engine.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export const IMAGING: Set<string>;

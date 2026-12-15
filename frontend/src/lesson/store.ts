@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Lessons live in this browser (IndexedDB): nothing is uploaded. Export and import as a
 // file to move them between computers.
 import type { Lesson } from "./model";

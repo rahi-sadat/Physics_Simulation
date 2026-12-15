@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Opt-in synthetic appearance diversity; never labels from a real image."""
 
 import math

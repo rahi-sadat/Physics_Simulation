@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Native-pixel measurements with explicit fit evidence; no detector-box angles."""
 
 from collections import deque

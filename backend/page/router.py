@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Page library, multi-figure detection, figure crops and phone hand-off."""
 
 import gzip

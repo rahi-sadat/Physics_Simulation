@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import { chromium } from "@playwright/test";
 const base = "http://127.0.0.1:8010";
 const fs = await import("node:fs");

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Optional "Ask" tutor: answers a student's question from the simulation they are looking at.
 
 The tutor is domain-neutral. Each lab sends a short list of facts about its current

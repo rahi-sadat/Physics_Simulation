@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 const assert = require('node:assert/strict');
 const {chromium} = require(process.env.OPTICS_BROWSER_MODULE);
 (async()=>{

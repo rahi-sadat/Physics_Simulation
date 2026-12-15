@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Actual user-example artwork through upload, page routing and preparation.
 
 These exercise the real models and OCR. A correct domain string alone is not

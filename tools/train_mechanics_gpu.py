@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Train the mechanics detector on the GPU from the mixed lists built by build_mixed_training.py,
 then score it on the held-out real test images.
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """One synthetic page: layout + scene + post-processing -> image and exact boxes."""
 
 import random

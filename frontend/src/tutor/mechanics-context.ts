@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Mechanics scene → short plain-text facts for the tutor, read from the workspace's own
 // read-only inspector (window.mechanicsWorkspace): the scene as edited, the parameters,
 // the solver's metrics and the state at the current playback time.

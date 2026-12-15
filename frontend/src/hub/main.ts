@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import "../../public/shared/theme.css";
 import "./style.css";
 import "./home.css";

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Typed, diagnostic-only evidence graph. Scene v1 remains the portable contract.
 
 Scores describe geometric/rule support, not calibrated recognition accuracy.

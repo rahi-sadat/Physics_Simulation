@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """SAM 2 body cut-outs: only the object that moves is cut out.
 
 Unit tests drive the cleaning and choice of SAM candidates with drawn masks, so

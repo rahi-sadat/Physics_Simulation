@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """One-pass page OCR for mechanics figures (the optics-sim reader).
 
 The whole page is read once by the local RapidOCR models, in this process, at a long

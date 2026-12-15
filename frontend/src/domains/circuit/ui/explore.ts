@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Explore tab for circuits: any component value against any result, solved across its
 // whole range by the same MNA solver the simulation uses. Dragging the point on the
 // curve changes the component on the figure.

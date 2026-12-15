@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Builds the lesson player as one self-contained bundle (no chunks, no external files),
 // which scripts/inline-player.mjs folds into dist/lesson-player.html. The page explorer
 // downloads that file with a lesson inside it: one HTML file that works offline.

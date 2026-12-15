@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Small models often answer with LaTeX (\frac{V}{R}, \text{ A}) and light markdown even
 // when told not to. Turn the common pieces into readable HTML; everything else stays
 // escaped text, so nothing the model writes can inject markup.

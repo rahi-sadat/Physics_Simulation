@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Draw the two circuit figures used by the home-page samples and the test pages.
 
 They replace scanned textbook circuits, so every sample figure is the project's own

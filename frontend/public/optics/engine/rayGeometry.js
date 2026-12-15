@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 /** optics/engines/rayGeometry.js
  * Shared 2D vector math for all optics solvers. No DOM, no canvas.
  */

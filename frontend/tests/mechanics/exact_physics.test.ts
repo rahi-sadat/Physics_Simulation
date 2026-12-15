@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Independent physics checks of the browser solvers against exact results, using
 // values printed on the real test diagrams (projectile u = 17 m/s, 48°, h = 3 m;
 // incline 30°; pendulum released at 35°). Expected values are derived here from

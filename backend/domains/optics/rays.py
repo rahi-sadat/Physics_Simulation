@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Ray vectorizer: turn the printed line work of an optics figure into segments.
 
 Solid lines come from a probabilistic Hough transform on the ink mask, merged

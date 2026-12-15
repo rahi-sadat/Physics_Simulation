@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import { inclineOf } from "./archetypes/common";
 import { canvasDpr } from "../../shell";
 import type {

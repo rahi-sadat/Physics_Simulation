@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Explicit assumed priors; these are not measurements or recognition results."""
 
 import copy

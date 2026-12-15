@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Capture the augmented view stages for the teacher report.
 // node tools/report_capture_browser.cjs <image> <out_dir> [base_url]
 const fs = require('node:fs');
