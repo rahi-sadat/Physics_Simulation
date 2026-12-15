@@ -21,7 +21,7 @@ and checked by eye on overlays. Arrows, strings, support lines and labels outsid
 the body are not part of it. The masks were measured with an AI coding assistant
 and have not yet been reviewed by a person, so they are not gold labels. The stored detections are the output of
 `models/mechanics.pt` on 2026-12-05, kept so that the comparison does not depend
-on retraining.
+on retraining. The result of `python -m backend.tools.mechanics.eval_masks --json docs/mechanics/cutout-eval.json`, run with SAM 2.1 on CPU, is saved in [docs/mechanics/cutout-eval.json](../../../../docs/mechanics/cutout-eval.json).
 
 Geometry and OCR must derive results from pixels. Production code must never
 branch on this filename, its hash, its coordinates or its expected parameter values.

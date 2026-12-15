@@ -1,0 +1,144 @@
+{
+ "rows": [
+  {
+   "image": "fixtures/mechanics/textbook/pendulum.png",
+   "body": "bob",
+   "method": "classical",
+   "box": "detector",
+   "variant": 0,
+   "iou": 0.9060980998674326,
+   "moved_ink": 0.0975371860521824,
+   "left_behind": 0.0
+  },
+  {
+   "image": "fixtures/mechanics/textbook/pendulum.png",
+   "body": "bob",
+   "method": "sam2",
+   "box": "detector",
+   "variant": 0,
+   "iou": 0.9600842795270982,
+   "moved_ink": 0.0,
+   "left_behind": 0.0
+  },
+  {
+   "image": "backend/tests/mechanics/assets/user-pendulum.png",
+   "body": "bob",
+   "method": "classical",
+   "box": "detector",
+   "variant": 0,
+   "iou": 0.8628088426527959,
+   "moved_ink": 0.0,
+   "left_behind": 0.0
+  },
+  {
+   "image": "backend/tests/mechanics/assets/user-pendulum.png",
+   "body": "bob",
+   "method": "sam2",
+   "box": "detector",
+   "variant": 0,
+   "iou": 0.9535971223021583,
+   "moved_ink": 0.0,
+   "left_behind": 0.0
+  },
+  {
+   "image": "backend/tests/mechanics/assets/user-projectile-dashed.png",
+   "body": "ball",
+   "method": "classical",
+   "box": "detector",
+   "variant": 0,
+   "iou": 0.9447340980187695,
+   "moved_ink": 0.0,
+   "left_behind": 0.0
+  },
+  {
+   "image": "backend/tests/mechanics/assets/user-projectile-dashed.png",
+   "body": "ball",
+   "method": "sam2",
+   "box": "detector",
+   "variant": 0,
+   "iou": 0.9208416833667334,
+   "moved_ink": 0.0,
+   "left_behind": 0.0
+  },
+  {
+   "image": "frontend/public/samples/incline.png",
+   "body": "cylinder",
+   "method": "classical",
+   "box": "detector",
+   "variant": 0,
+   "iou": 0.8508627479057779,
+   "moved_ink": 0.0,
+   "left_behind": 7.35304646667144
+  },
+  {
+   "image": "frontend/public/samples/incline.png",
+   "body": "cylinder",
+   "method": "sam2",
+   "box": "detector",
+   "variant": 0,
+   "iou": 0.949442119944212,
+   "moved_ink": 0.0,
+   "left_behind": 1.2386339228180712
+  },
+  {
+   "image": "frontend/public/samples/pulley.png",
+   "body": "m1",
+   "method": "classical",
+   "box": "gold+8%",
+   "variant": 0,
+   "iou": 0.9772679874869656,
+   "moved_ink": 0.052709255745308874,
+   "left_behind": 0.0
+  },
+  {
+   "image": "frontend/public/samples/pulley.png",
+   "body": "m2",
+   "method": "classical",
+   "box": "detector",
+   "variant": 0,
+   "iou": 0.7733158737087152,
+   "moved_ink": 0.0,
+   "left_behind": 13.240215335370289
+  },
+  {
+   "image": "frontend/public/samples/pulley.png",
+   "body": "m1",
+   "method": "sam2",
+   "box": "gold+8%",
+   "variant": 0,
+   "iou": 0.9796487603305785,
+   "moved_ink": 0.0,
+   "left_behind": 0.0
+  },
+  {
+   "image": "frontend/public/samples/pulley.png",
+   "body": "m2",
+   "method": "sam2",
+   "box": "detector",
+   "variant": 0,
+   "iou": 0.9764171047023725,
+   "moved_ink": 0.0,
+   "left_behind": 0.0
+  }
+ ],
+ "summary": {
+  "classical": {
+   "n": 6,
+   "mean_iou": 0.8858479416067429,
+   "min_iou": 0.7733158737087152,
+   "mean_moved_ink": 0.025041073632915214,
+   "max_moved_ink": 0.0975371860521824,
+   "mean_left_behind": 3.4322103003402886,
+   "max_left_behind": 13.240215335370289
+  },
+  "sam2": {
+   "n": 6,
+   "mean_iou": 0.9566718450288588,
+   "min_iou": 0.9208416833667334,
+   "mean_moved_ink": 0.0,
+   "max_moved_ink": 0.0,
+   "mean_left_behind": 0.2064389871363452,
+   "max_left_behind": 1.2386339228180712
+  }
+ }
+}
