@@ -1,5 +1,7 @@
 # Evidence for the defence: Living Physics against general AI models
 
+> Development-phase test of answering written questions, a task Living Physics does not do; superseded by [docs/ai-sim-benchmark](ai-sim-benchmark/README.md).
+
 *Measured 4–5 December 2026 on commit `a0c92b0` (main) plus the uncommitted `benchmark/`
 folder. Nothing in this report is committed.*
 
