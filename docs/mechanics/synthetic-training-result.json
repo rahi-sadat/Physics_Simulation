@@ -6,7 +6,7 @@
   "validation_objects": 1591,
   "dataset_manifest_sha256": "65107a668df0f07330a654b9de0f11cfd033c9292a7a82b6fc882550dcdc0d46",
   "weights": "models/mechanics-synthetic-20261113.pt",
-  "weights_sha256": "148ae88339fd607f6aa08456a7135f2a5e44e60260372426563161b846dfc8cd",
+  "weights_sha256": "f8bc2fab7c60dc7a46840d67dfaacaf6e84f07929f7c0d077a3c576ba7dd3556",
   "started_utc": "2026-11-13T10:06:17.404414+00:00",
   "finished_utc": "2026-11-13T15:03:56.575151+00:00",
   "wrapper_wall_seconds": 17859.170737,

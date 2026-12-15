@@ -78,7 +78,7 @@ Torch threads; recovery used two. The two memory failures below remain part of
 the record. No fresh run or changed training split was substituted.
 
 The experimental candidate is `models/mechanics-synthetic-20261113.pt`, SHA-256
-`148ae88339fd607f6aa08456a7135f2a5e44e60260372426563161b846dfc8cd`.
+`f8bc2fab7c60dc7a46840d67dfaacaf6e84f07929f7c0d077a3c576ba7dd3556`.
 It remains ignored and separate from the unchanged default mechanics path and
 circuit checkpoint. The [measured result JSON](synthetic-training-result.json)
 contains aggregate/per-class metrics, protocol, timing scope and provenance.

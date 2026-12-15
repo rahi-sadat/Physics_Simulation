@@ -39,6 +39,6 @@ GPU duration: **null**, unmeasured on this host. Estimate it on the owner GPU wi
 
 Round three host check: Windows, CUDA unavailable, zero CUDA devices. No paired
 training was run and no CPU training was substituted. Selected v2_original.pt
-SHA-256 remains e0ddbfcb025a526d2ee6cdbdc1bb9aca2b8bd1f5dd99cadb0a863830c4521032.
+SHA-256 remains f301767b07e75c3337a0a6917466302e5d57405334fa66df390cc9c6b14c0cd7.
 The GPU commands and frozen-99 promotion gate above remain the owner procedure;
 no new detector accuracy or GPU duration is claimed.

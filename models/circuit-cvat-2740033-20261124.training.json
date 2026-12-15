@@ -16,7 +16,7 @@
   "evaluation_note": "Train/validation experiment requested on the CVAT data. The legacy frozen99 set overlaps and is not an independent test for this candidate. Capacitors occur in one image, retained in training; capacitor validation is unavailable. DC collection variants stay in one split. Prior checkpoint training-set independence is not established. A filename-stem collision affecting one preliminary training image was corrected after the epoch-36 recovery checkpoint. Validation images/labels were unchanged. Training resumed on 99 distinct image-specific labels, and best-checkpoint selection restarted after the correction.",
   "runtime_model_changed": true,
   "independent_test_metrics": null,
-  "best_sha256": "7f1b40e15fbb22c22b0fccaed174bc6820dde05f4ee872b3f0cacbb604aca1af",
+  "best_sha256": "ab21440b6744106821b58463235e40cd978c51e1d4c2370820237d1db90861ec",
   "resumed_stage_seconds": 1575.1372115000122,
   "exported_weights": "models/circuit-cvat-2740033-20261124.pt",
   "best_epoch": 44,

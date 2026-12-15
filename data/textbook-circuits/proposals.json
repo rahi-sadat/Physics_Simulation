@@ -1,6 +1,6 @@
 {
   "review": "automatic proposals, unreviewed",
-  "model_sha256": "7f1b40e15fbb22c22b0fccaed174bc6820dde05f4ee872b3f0cacbb604aca1af",
+  "model_sha256": "ab21440b6744106821b58463235e40cd978c51e1d4c2370820237d1db90861ec",
   "names": {
     "0": "resistor",
     "1": "voltage_source",

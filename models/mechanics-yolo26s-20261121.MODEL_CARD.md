@@ -1,7 +1,7 @@
 # Mechanics detector — yolo26s, 2026-11-21
 
 Installed as `models/mechanics.pt` (copy: `models/mechanics-yolo26s-20261121.pt`).
-SHA-256: `a9b8e818e3ae78ac24c3e7d8456a43c693aad161f2120ec300f060eb46509dd7` · 20.4 MB.
+SHA-256: `02210e2648c1715b7925cf90b7bd237a25ff88c9776670bdd3514063dae061f1` · 20.4 MB.
 Replaces the owner600 model (SHA-256 `4b1fab05…`, removed 2026-11-21; in git history).
 
 - Architecture: YOLO26s (9.5M parameters, 20.8 GFLOPs), from `models/yolo26s.pt`; Ultralytics 8.4.193.

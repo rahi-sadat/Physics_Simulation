@@ -49,7 +49,7 @@ the original OCR text and bounding box.
 ## Detector checkpoint
 
 The uploaded `last.pt` SHA-256 is
-`e0ddbfcb025a526d2ee6cdbdc1bb9aca2b8bd1f5dd99cadb0a863830c4521032`, matching
+`f301767b07e75c3337a0a6917466302e5d57405334fa66df390cc9c6b14c0cd7`, matching
 the checkpoint recorded in `models/MODEL_CARD.md`. The repository expects this
 checkpoint at `models/v2_original.pt` (or via `CIRCUIT_MODEL`). Keep weights out
 of Git, as the repository already intends.

@@ -1,7 +1,7 @@
 {
   "weights": "D:\\earlier prototype\\runs\\earlier prototype\\circuits_real_v2_20261031\\weights\\last.pt",
   "copy": "models/v2_original.pt",
-  "sha256": "e0ddbfcb025a526d2ee6cdbdc1bb9aca2b8bd1f5dd99cadb0a863830c4521032",
+  "sha256": "f301767b07e75c3337a0a6917466302e5d57405334fa66df390cc9c6b14c0cd7",
   "task": "detect",
   "architecture": "DetectionModel",
   "names": {

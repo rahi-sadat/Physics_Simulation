@@ -98,7 +98,7 @@ Use each developer's own environment variables for credentials.
 ```
 
 All nine manifest entries must report `OK`. The active circuit SHA-256 is
-`7f1b40e15fbb22c22b0fccaed174bc6820dde05f4ee872b3f0cacbb604aca1af`.
+`ab21440b6744106821b58463235e40cd978c51e1d4c2370820237d1db90861ec`.
 Initial model loading can take tens
 of seconds after starting the server. At <http://127.0.0.1:8000/api/health>, expect
 `ocr_backend: hybrid`, `detector: ready`, `ocr: ready`, and both OCR workers ready

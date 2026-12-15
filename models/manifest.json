@@ -5,48 +5,48 @@
   "models": [
     {
       "path": "models/circuit-photos-960-20261204.pt",
-      "bytes": 5491077,
-      "sha256": "4807cd7fb954b72e225c6729bd42f2b2cdaec27c97e802f5cab49ea6db139051",
+      "bytes": 5533511,
+      "sha256": "72c78b9dd3317583734264f804fbdcf64f022415334cf0ace3365f1d2795b51b",
       "role": "Active circuit detector (YOLO26 nano, seven classes, 960 px training and inference)",
       "source": "Fine-tuned from circuit-cvat-2740033-20261124.pt on phone photos and textbook crops; see circuit-photos-960-20261204.MODEL_CARD.md",
       "license": "Ultralytics AGPL-3.0 / applicable Enterprise terms"
     },
     {
       "path": "models/circuit-textbook-hard-negatives.pt",
-      "bytes": 5454661,
-      "sha256": "645347bdb60d0d2a29b1c6504fc3c6923385e80255359c3517a7fc11210d6fa8",
+      "bytes": 5499967,
+      "sha256": "ecd2b1fcf688118a816911128a431644a35a21baa525e1118fb2d89aae427252",
       "role": "Seven-class textbook detector with hard negatives, retained for comparison",
       "source": "Fine-tuned from circuit-textbook-reviewed.pt with reviewed textbook background examples and historical replay. See data/textbook-circuits/README.md.",
       "license": "Ultralytics AGPL-3.0 / applicable Enterprise terms"
     },
     {
       "path": "models/circuit-textbook-reviewed.pt",
-      "bytes": 5454021,
-      "sha256": "a052a10dbbbb9663a19bb7a992aad04acbdcad3f9a719d75932797f49c98a49b",
+      "bytes": 5494955,
+      "sha256": "90f6fdf6ef57a0780ac4400da259d27e9b1052a3205325f4561a886212132800",
       "role": "Seven-class reviewed textbook baseline, retained for comparison",
       "source": "Fine-tuned from circuit-cvat-2740033-20261124.pt; see data/textbook-circuits/README.md",
       "license": "Ultralytics AGPL-3.0 / applicable Enterprise terms"
     },
     {
       "path": "models/circuit-cvat-2740033-20261124.pt",
-      "bytes": 5526341,
-      "sha256": "7f1b40e15fbb22c22b0fccaed174bc6820dde05f4ee872b3f0cacbb604aca1af",
+      "bytes": 5570339,
+      "sha256": "ab21440b6744106821b58463235e40cd978c51e1d4c2370820237d1db90861ec",
       "role": "Six-class circuit detector retained as the CVAT training baseline (YOLO26 nano, 960 px)",
       "source": "Fine-tuned from v2_original.pt; see circuit-cvat-2740033-20261124.MODEL_CARD.md",
       "license": "Ultralytics AGPL-3.0 / applicable Enterprise terms"
     },
     {
       "path": "models/v2_original.pt",
-      "bytes": 5530043,
-      "sha256": "e0ddbfcb025a526d2ee6cdbdc1bb9aca2b8bd1f5dd99cadb0a863830c4521032",
+      "bytes": 5524967,
+      "sha256": "f301767b07e75c3337a0a6917466302e5d57405334fa66df390cc9c6b14c0cd7",
       "role": "Original four-class circuit detector (retained baseline)",
       "source": "Local fine-tuned Ultralytics YOLO26 checkpoint; see MODEL_CARD.md",
       "license": "Ultralytics AGPL-3.0 / applicable Enterprise terms"
     },
     {
       "path": "models/mechanics.pt",
-      "bytes": 20460575,
-      "sha256": "a9b8e818e3ae78ac24c3e7d8456a43c693aad161f2120ec300f060eb46509dd7",
+      "bytes": 20455755,
+      "sha256": "02210e2648c1715b7925cf90b7bd237a25ff88c9776670bdd3514063dae061f1",
       "role": "Mechanics detector (yolo26s, 960 px, synthetic + 60 CVAT images, 2026-11-21)",
       "source": "Local fine-tuned Ultralytics YOLO26 checkpoint; see mechanics-yolo26s-20261121.MODEL_CARD.md",
       "license": "Ultralytics AGPL-3.0 / applicable Enterprise terms"
@@ -85,8 +85,8 @@
     },
     {
       "path": "models/optics.pt",
-      "bytes": 5541237,
-      "sha256": "87824cefedbdbd5c505a74d95f4f3be328061c0afc1a5c7d2cf4eb293edf0349",
+      "bytes": 5531937,
+      "sha256": "f1259711ff4c9aeda55756d8efa47216e77d94a89a347fb5f0e07a309a5dc4a7",
       "role": "Optics detector (lenses, mirrors, prism, object/image arrows, light source; 960 px)",
       "source": "Local fine-tuned Ultralytics YOLO checkpoint from optics-sim; classes in models/optics_data.yaml",
       "license": "Ultralytics AGPL-3.0 / applicable Enterprise terms"

@@ -93,7 +93,7 @@ The unchanged experimental checkpoint was evaluated on **120 new synthetic valid
 
 Macro precision **0.663588**, recall **0.678523**, AP50 **0.684247**, AP50:95 **0.474520**. These are **synthetic appearance-challenge baseline scores**, not new training results or real accuracy. The different input corpus prevents a direct improvement claim against the old R1 score.
 
-Checkpoint SHA-256: `148ae88339fd607f6aa08456a7135f2a5e44e60260372426563161b846dfc8cd`. No training ran and no weight was installed as the default.
+Checkpoint SHA-256: `f8bc2fab7c60dc7a46840d67dfaacaf6e84f07929f7c0d077a3c576ba7dd3556`. No training ran and no weight was installed as the default.
 
 | Class          | Objects | Precision | Recall |   AP50 | AP50:95 |
 | -------------- | ------: | --------: | -----: | -----: | ------: |

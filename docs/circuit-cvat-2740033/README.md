@@ -6,7 +6,7 @@ these class IDs: 0 resistor, 1 voltage_source, 2 capacitor, 3 switch,
 4 ammeter, 5 voltmeter. Both `config.example.yaml` and the tracked
 `config.local.yaml` select this checkpoint. Environment overrides still take priority.
 
-Model SHA-256: `7f1b40e15fbb22c22b0fccaed174bc6820dde05f4ee872b3f0cacbb604aca1af`.
+Model SHA-256: `ab21440b6744106821b58463235e40cd978c51e1d4c2370820237d1db90861ec`.
 `manage.py doctor` verifies this and the eight other runtime model entries.
 The [Windows setup guide](../portable_setup.md) covers installing and pulling the app.
 Training data is unnecessary for running it; Git LFS downloads the selected weights.

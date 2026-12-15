@@ -2,7 +2,7 @@
 
 Source: `<prototype-workspace>/circuits_real_v2_20261031/weights/last.pt`
 
-SHA-256: `e0ddbfcb025a526d2ee6cdbdc1bb9aca2b8bd1f5dd99cadb0a863830c4521032`
+SHA-256: `f301767b07e75c3337a0a6917466302e5d57405334fa66df390cc9c6b14c0cd7`
 
 `v2_original.pt` is distributed through Git LFS in this repository at the owner's
 request; see `docs/portable_setup.md`. Historical import details are in
